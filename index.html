@@ -1,744 +1,251 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<!DOCTYPE html> <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SOS Global | أنقذني شكراً</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>تطبيق نُورك - Norak v2.0</title>
     <script src="https://sdk.minepi.com/pi-sdk.js"></script>
-    <link rel="manifest" href='data:application/manifest+json,{"name": "SOS Global", "short_name": "SOS", "start_url": "/", "display": "standalone", "background_color": "#ffffff", "theme_color": "#0284c7"}'>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        :root {
-            --bg-gradient: linear-gradient(135deg, #f0fdf4 0%, #e0f2fe 100%);
-            --text-color: #1e293b;
-            --card-bg: rgba(255, 255, 255, 0.92);
-            --primary-color: #0284c7;
-            --accent-red: #dc2626;
-            --accent-yellow: #d97706;
-            --accent-green: #059669;
-            --border-color: #cbd5e1;
-            --shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
-        }
-
-        [data-theme="dark"] {
-            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-            --text-color: #f8fafc;
-            --card-bg: rgba(30, 41, 59, 0.95);
-            --primary-color: #38bdf8;
-            --border-color: #334155;
-            --shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-        }
-
-        [data-wallpaper="calm-green"] {
-            --bg-gradient: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
-        }
-
-        [data-wallpaper="warm-sand"] {
-            --bg-gradient: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
-        }
-
-        [data-wallpaper="clean-white"] {
-            --bg-gradient: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        body {
-            background: var(--bg-gradient);
-            background-attachment: fixed;
-            color: var(--text-color);
-            padding: 15px;
-            transition: all 0.3s ease;
-            min-height: 100vh;
-        }
-
-        .container {
-            max-width: 480px;
-            margin: 0 auto;
-            padding-bottom: 80px;
-        }
-
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: var(--card-bg);
-            padding: 12px 16px;
-            border-radius: 14px;
-            box-shadow: var(--shadow);
-            margin-bottom: 16px;
-            border: 1px solid var(--border-color);
-        }
-
-        .app-title h1 {
-            font-size: 1.45rem;
-            color: var(--primary-color);
-            letter-spacing: 0.5px;
-        }
-
-        .app-title p {
-            font-size: 0.8rem;
-            opacity: 0.85;
-            margin-top: 2px;
-        }
-
-        .pi-badge {
-            background: linear-gradient(135deg, #fef08a, #fde047);
-            color: #713f12;
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 0.78rem;
-            font-weight: bold;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
-            cursor: pointer;
-        }
-
-        .sos-card {
-            background: var(--card-bg);
-            padding: 22px 15px;
-            border-radius: 20px;
-            text-align: center;
-            box-shadow: var(--shadow);
-            margin-bottom: 16px;
-            border: 2px solid var(--accent-red);
-            transition: border-color 0.3s;
-        }
-
-        .sos-btn {
-            width: 125px;
-            height: 125px;
-            border-radius: 50%;
-            background: radial-gradient(circle at 30% 30%, #ef4444, #991b1b);
-            color: white;
-            font-size: 1.9rem;
-            font-weight: bold;
-            border: 4px solid rgba(255, 255, 255, 0.3);
-            box-shadow: 0 10px 25px rgba(220, 38, 38, 0.45);
-            cursor: pointer;
-            margin: 15px 0;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-
-        .sos-btn:active {
-            transform: scale(0.93);
-        }
-
-        .levels {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin-top: 10px;
-        }
-
-        .level-btn {
-            padding: 8px 14px;
-            border-radius: 12px;
-            border: 2px solid transparent;
-            font-size: 0.85rem;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .lvl-low { background: #d1fae5; color: #065f46; }
-        .lvl-med { background: #fef3c7; color: #92400e; }
-        .lvl-high { background: #fee2e2; color: #991b1b; }
-        .level-btn.active { border-color: var(--text-color); transform: scale(1.05); }
-
-        .section-card {
-            background: var(--card-bg);
-            padding: 16px;
-            border-radius: 18px;
-            box-shadow: var(--shadow);
-            margin-bottom: 16px;
-            border: 1px solid var(--border-color);
-        }
-
-        .section-card h3 {
-            font-size: 1.05rem;
-            margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .action-btn {
-            display: block;
-            width: 100%;
-            padding: 12px;
-            background: var(--primary-color);
-            color: white;
-            border: none;
-            border-radius: 12px;
-            font-size: 0.95rem;
-            font-weight: bold;
-            cursor: pointer;
-            text-align: center;
-            margin-top: 10px;
-            transition: opacity 0.2s;
-        }
-
-        .action-btn:active { opacity: 0.85; }
-
-        .chat-box {
-            background: rgba(148, 163, 184, 0.1);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 10px;
-            height: 110px;
-            overflow-y: auto;
-            font-size: 0.85rem;
-            margin-bottom: 10px;
-            line-height: 1.5;
-        }
-
-        .chat-controls {
-            display: flex;
-            gap: 8px;
-        }
-
-        .chat-input {
-            flex: 1;
-            padding: 10px 12px;
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            background: var(--card-bg);
-            color: var(--text-color);
-            font-size: 0.92rem;
-        }
-
-        .send-btn {
-            padding: 10px 16px;
-            background: var(--primary-color);
-            color: white;
-            border: none;
-            border-radius: 10px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .setting-row {
-            margin-bottom: 14px;
-        }
-
-        .setting-row label {
-            display: block;
-            font-size: 0.88rem;
-            font-weight: bold;
-            margin-bottom: 6px;
-        }
-
-        .select-box {
-            width: 100%;
-            padding: 10px;
-            border-radius: 10px;
-            border: 1px solid var(--border-color);
-            background: var(--card-bg);
-            color: var(--text-color);
-            font-size: 0.92rem;
-        }
-
-        .sound-controls {
-            display: flex;
-            gap: 8px;
-        }
-
-        .test-sound-btn {
-            padding: 10px 14px;
-            background: var(--accent-yellow);
-            color: white;
-            border: none;
-            border-radius: 10px;
-            font-weight: bold;
-            font-size: 0.85rem;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-
-        .wallpaper-options {
-            display: flex;
-            gap: 10px;
-            margin-top: 6px;
-        }
-
-        .wp-circle {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            border: 2px solid var(--border-color);
-            cursor: pointer;
-            transition: transform 0.2s;
-        }
-
-        .wp-circle:hover { transform: scale(1.1); }
-
-        .footer-nav {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: var(--card-bg);
-            display: flex;
-            justify-content: space-around;
-            padding: 10px 5px;
-            border-top: 1px solid var(--border-color);
-            backdrop-filter: blur(10px);
-            z-index: 100;
-        }
-
-        .nav-item {
-            background: none;
-            border: none;
-            color: var(--text-color);
-            font-size: 0.7rem;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 3px;
-        }
+        :root { --bg: #0a0a0a; --card: #151515; --accent: #bb86fc; --text: #e0e0e0; --sub: #999; --gold: #ffcc00; }
+        [data-theme="light"] { --bg: #f5f5f5; --card: #ffffff; --accent: #6200ee; --text: #1a1a1a; --sub: #666; --gold: #b8860b; }
+        body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', Tahoma, sans-serif; margin: 0; padding-bottom: 90px; transition: 0.3s; }
+        .header { background: var(--card); padding: 18px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; border-bottom: 2px solid var(--accent); }
+        .user-tag { font-size: 0.8rem; color: var(--accent); font-weight: bold; border: 1.5px solid var(--accent); padding: 4px 12px; border-radius: 20px; }
+        .controls-bar { display: flex; justify-content: space-around; background: var(--card); padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .btn-tool { border: none; background: none; color: var(--accent); font-size: 1.4rem; cursor: pointer; }
+        .container { padding: 15px; max-width: 650px; margin: 0 auto; min-height: 75vh; }
+        .card { background: var(--card); margin-bottom: 12px; padding: 20px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.03); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .quran-text { line-height: 2.6; text-align: justify; padding: 20px; font-size: 1.5rem; background: var(--card); border-radius: 15px; }
+        .ayah-num { color: var(--accent); font-weight: bold; border: 1px solid var(--accent); border-radius: 50%; padding: 2px 8px; font-size: 0.85rem; margin: 0 6px; display: inline-block; }
+        .nav-bar { position: fixed; bottom: 0; width: 100%; background: var(--card); display: flex; padding: 12px 0; box-shadow: 0 -4px 15px rgba(0,0,0,0.4); }
+        .nav-link { flex: 1; border: none; background: none; color: var(--sub); text-align: center; font-size: 0.85rem; cursor: pointer; }
+        .nav-link.active { color: var(--accent); font-weight: bold; }
+        .nav-link i { display: block; font-size: 1.6rem; margin-bottom: 4px; }
+        .sebha-circle { width: 200px; height: 200px; border-radius: 50%; border: 8px solid var(--accent); margin: 40px auto; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 2.5rem; font-weight: bold; cursor: pointer; background: radial-gradient(circle, var(--card), var(--bg)); }
+        .back-btn { background: var(--accent); color: white; border: none; padding: 10px 20px; border-radius: 10px; margin-bottom: 20px; cursor: pointer; font-weight: bold; }
+        .category-title { color: var(--accent); border-right: 4px solid var(--accent); padding-right: 10px; margin: 20px 0; }
     </style>
 </head>
-<body data-theme="light">
+<body data-theme="dark">
 
-    <div class="container">
-        <!-- الرئيسية -->
-        <header id="sec-home">
-            <div class="app-title">
-                <h1>SOS Global</h1>
-                <p id="txt-subtitle">أنقذني شكراً | Help me please</p>
-            </div>
-            <div class="pi-badge" id="piUser" onclick="initPiAuth()" title="تسجيل الدخول بـ Pi">Pi User</div>
-        </header>
+<div class="header">
+    <div class="user-tag" id="user_display">جاري التعرف...</div>
+    <h2 style="margin:0; color:var(--accent);">نُورك</h2>
+    <i class="fas fa-moon" id="theme_toggle" onclick="toggleTheme()" style="font-size: 1.5rem; cursor: pointer; color: var(--accent);"></i>
+</div>
 
-        <!-- مركز الاستغاثة الفوري -->
-        <div class="sos-card" id="sosCard">
-            <h2 id="txt-sos-title" style="font-size: 1.15rem;">مركز الاستغاثة الفوري</h2>
-            <button class="sos-btn" onclick="triggerSOS()">SOS</button>
-            <p id="txt-level-hint" style="font-size: 0.8rem; opacity: 0.8; margin-bottom: 6px;">اختر درجة الخطر:</p>
-            <div class="levels">
-                <button class="level-btn lvl-low" id="btn-low" onclick="setLevel('low', '#059669')">بسيط</button>
-                <button class="level-btn lvl-med" id="btn-med" onclick="setLevel('med', '#d97706')">متوسط</button>
-                <button class="level-btn lvl-high active" id="btn-high" onclick="setLevel('high', '#dc2626')">شدة قصوى</button>
-            </div>
-        </div>
+<div class="controls-bar" id="reading_tools" style="display:none;">
+    <button class="btn-tool" onclick="adjustFont(2)"><i class="fas fa-plus-circle"></i></button>
+    <button class="btn-tool" onclick="adjustFont(-2)"><i class="fas fa-minus-circle"></i></button>
+    <button class="btn-tool" onclick="saveBookmark()"><i class="fas fa-bookmark"></i></button>
+    <button class="btn-tool" onclick="loadBookmark()"><i class="fas fa-history"></i></button>
+</div>
 
-        <!-- تحديد الموقع -->
-        <div class="section-card" id="sec-gps">
-            <h3 id="txt-gps-title">📍 تحديد الموقع الجغرافي (GPS)</h3>
-            <p id="locationStatus" style="font-size: 0.85rem; opacity: 0.85; margin-bottom: 8px;">جارٍ الاتصال بالأقمار الصناعية...</p>
-            <button class="action-btn" id="btn-gps" onclick="getLocation()">تحديث إحداثيات موقعي</button>
-        </div>
+<div class="container" id="view_area"></div>
 
-        <!-- المجتمع -->
-        <div class="section-card" id="sec-chat">
-            <h3 id="txt-chat-title">💬 مساعدات يومية وأخبار SOS مجتمع</h3>
-            <div class="chat-box" id="chatMessages">
-                <p><b>أحمد:</b> هل يوجد أحد قريب؟ أحتاج مساعدة بسيطة</p>
-                <p><b>سارة:</b> الأجواء مستقرة هل شعرتنا بالهزات؟</p>
-            </div>
-            <div class="chat-controls">
-                <input type="text" class="chat-input" placeholder="اكتب رسالتك أو طلبك هنا..." id="userInput" onkeypress="handleKey(event)">
-                <button class="send-btn" id="btn-send" onclick="sendMsg()">إرسال</button>
-            </div>
-        </div>
+<nav class="nav-bar">
+    <button class="nav-link" onclick="loadPage('quran', this)"><i class="fas fa-book-quran"></i>القرآن</button>
+    <button class="nav-link" onclick="loadPage('azkar', this)"><i class="fas fa-hands-praying"></i>الأذكار</button>
+    <button class="nav-link" onclick="loadPage('sebha', this)"><i class="fas fa-fingerprint"></i>المسبحة</button>
+    <button class="nav-link" onclick="handlePay()" style="color: var(--gold);"><i class="fas fa-heart"></i>دعم نُورك</button>
+</nav>
 
-        <!-- الدفع والتبرع -->
-        <div class="section-card" id="sec-pi">
-            <h3 id="txt-pi-title">🪙 الدعم والتبرع (Pi Network)</h3>
-            <p id="txt-pi-desc" style="font-size: 0.85rem; opacity: 0.85; margin-bottom: 8px;">في دعم خدمات الإغاثة وتطوير المنصة Pi ساهم عبر عملة.</p>
-            <button class="action-btn" id="btn-pi" style="background: #059669;" onclick="piDonate()">تبرع ومساعدة (Pi)</button>
-        </div>
+<script>
+const Pi = window.Pi;
+Pi.init({ version: "2.0", sandbox: false });
 
-        <!-- الإعدادات -->
-        <div class="section-card" id="sec-settings">
-            <h3 id="txt-settings-title">⚙️ الإعدادات والتخصيص</h3>
-            
-            <div class="setting-row">
-                <label id="lbl-lang" for="langSelect">لغة التطبيق (Language):</label>
-                <select id="langSelect" class="select-box" onchange="changeLanguage(this.value)">
-                    <option value="ar">العربية (Arabic)</option>
-                    <option value="en">English (إنجليزي)</option>
-                    <option value="fr">Français (فرنسية)</option>
-                    <option value="es">Español (إسبانية)</option>
-                </select>
-            </div>
+let appState = {
+    font: parseInt(localStorage.getItem('noork_font')) || 24,
+    count: parseInt(localStorage.getItem('noork_count')) || 0,
+    currentJuz: null,
+    user: null
+};
 
-            <div class="setting-row">
-                <label id="lbl-sound" for="soundSelect">نغمة تنبيه الطوارئ (Alert Sound):</label>
-                <div class="sound-controls">
-                    <select id="soundSelect" class="select-box">
-                        <option value="siren">صفارة إنذار (Siren)</option>
-                        <option value="beep">جرس تنبيه سريع (Fast Beep)</option>
-                        <option value="chime">نغمة تنبيه هادئة (Soft Tone)</option>
-                        <option value="mute">صمت (Mute)</option>
-                    </select>
-                    <button class="test-sound-btn" id="btn-test-sound" onclick="testSound()">تجربة</button>
-                </div>
-            </div>
+// رجعتلك كل الأذكار الأصلية اللي كنتِ مختاراها
+const azkarData = {
+    'أذكار الصباح': [
+        "أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له",
+        "يا حي يا قيوم برحمتك أستغيث أصلح لي شأني كله ولا تكلني إلى نفسي طرفة عين",
+        "اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور",
+        "اللهم إني أسألك خير هذا اليوم فتحه ونصره ونوره وبركته وهداه",
+        "رضيت بالله رباً وبالإسلام ديناً وبمحمد صلى الله عليه وسلم نبياً"
+    ],
+    'أذكار المساء': [
+        "أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له",
+        "اللهم ما أمسى بي من نعمة أو بأحد من خلقك فمنك وحدك لا شريك لك",
+        "بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم",
+        "اللهم بك أمسينا، وبك أصبحنا، وبك نحيا، وبك نموت، وإليك المصير"
+    ],
+    'أدعية قرآنية': [
+        "ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار",
+        "ربنا لا تزغ قلوبنا بعد إذ هديتنا وهب لنا من لدنك رحمة",
+        "رب إني لما أنزلت إلي من خير فقير",
+        "رب لا تذرني فرداً وأنت خير الوارثين",
+        "لا إله إلا أنت سبحانك إني كنت من الظالمين"
+    ],
+    'أدعية نبوية': [
+        "اللهم إنك عفو تحب العفو فاعف عنا",
+        "اللهم إني أسألك الهدى والتقى والعفاف والغنى",
+        "يا مقلب القلوب ثبت قلبي على دينك",
+        "اللهم اغفر لي ولوالدي وللمؤمنين والمؤمنات"
+    ],
+    'أذكار النوم': [
+        "باسمك اللهم أموت وأحيا",
+        "اللهم قني عذابك يوم تبعث عبادك",
+        "الحمد لله الذي أطعمنا وسقانا وكفانا وآوانا"
+    ]
+};
 
-            <div class="setting-row">
-                <label id="lbl-wp">خلفية الشاشة:</label>
-                <div class="wallpaper-options">
-                    <div class="wp-circle" style="background: #e0f2fe;" onclick="setWallpaper('default')" title="افتراضي"></div>
-                    <div class="wp-circle" style="background: #d1fae5;" onclick="setWallpaper('calm-green')" title="أخضر هادئ"></div>
-                    <div class="wp-circle" style="background: #fef3c7;" onclick="setWallpaper('warm-sand')" title="رمال دافئة"></div>
-                    <div class="wp-circle" style="background: #ffffff;" onclick="setWallpaper('clean-white')" title="أبيض ناصع"></div>
-                </div>
-            </div>
+const surahNames = ["الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
 
-            <div class="setting-row" style="margin-top: 15px;">
-                <button class="action-btn" id="btn-theme" onclick="toggleTheme()" style="background: #475569;">تبديل وضع الإضاءة (ليلي / ضوئي)</button>
-            </div>
-        </div>
-    </div>
+async function onIncompletePayment(payment) {
+    return fetch('/api/complete', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ paymentId: payment.identifier, txid: payment.transaction.txid })
+    });
+}
 
-    <!-- شريط التنقل السفلي -->
-    <div class="footer-nav">
-        <button class="nav-item" onclick="scrollToSec('sec-home')"><span>🏠</span><span id="nav-home">الرئيسية</span></button>
-        <button class="nav-item" onclick="scrollToSec('sec-gps')"><span>📍</span><span id="nav-gps">الموقع</span></button>
-        <button class="nav-item" onclick="scrollToSec('sec-chat')"><span>💬</span><span id="nav-chat">المجتمع</span></button>
-        <button class="nav-item" onclick="scrollToSec('sec-settings')"><span>⚙️</span><span id="nav-settings">الإعدادات</span></button>
-    </div>
+// دالة التعرف على المستخدم
+async function init() {
+    try {
+        const auth = await Pi.authenticate(['username', 'payments'], onIncompletePayment);
+        appState.user = auth.user;
+        document.getElementById('user_display').innerText = auth.user.username;
+    } catch(e) {
+        console.error("Auth Error:", e);
+        document.getElementById('user_display').innerText = "زائر";
+    }
+    loadPage('quran', document.querySelectorAll('.nav-link')[0]);
+}
 
-    <script>
-        let Pi = window.Pi;
+function loadPage(page, btn) {
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+    if(btn) btn.classList.add('active');
+    const view = document.getElementById('view_area');
+    document.getElementById('reading_tools').style.display = (page === 'quran')? 'flex' : 'none';
+
+    if(page === 'quran') {
+        view.innerHTML = '<h3 class="category-title">الفهرس</h3>';
+        for(let i=1; i<=114; i++) {
+            view.innerHTML += `<div class="card" onclick="fetchQuran(${i})">
+                <span><i class="fas fa-book" style="margin-left:10px; color:var(--accent)"></i> ${i}. سورة ${surahNames[i-1]}</span>
+                <i class="fas fa-chevron-left"></i>
+            </div>`;
+        }
+    } else if(page === 'azkar') {
+        view.innerHTML = '<h3 class="category-title">مكتبة نُورك للأذكار</h3>';
+        Object.keys(azkarData).forEach(key => {
+            view.innerHTML += `<div class="card" onclick="showAzkarList('${key}')">
+                <span><b>${key}</b></span>
+                <i class="fas fa-book-open-reader"></i>
+            </div>`;
+        });
+    } else if(page === 'sebha') {
+        view.innerHTML = `<div style="text-align:center;"><div class="sebha-circle" onclick="pressSebha()"><span style="font-size:1rem; color:var(--sub)">تسبيح</span><h1 id="s_num">${appState.count}</h1></div><button class="back-btn" style="background:#ff4444;" onclick="resetSebha()">إعادة التصفير</button></div>`;
+    }
+}
+
+function showAzkarList(type) {
+    let html = `<button class="back-btn" onclick="loadPage('azkar', document.querySelectorAll('.nav-link')[1])">← عودة للمكتبة</button>
+                <h3 class="category-title">${type}</h3>`;
+    azkarData[type].forEach(txt => {
+        html += `<div class="card" style="display:block; font-size:${appState.font}px; line-height:1.6; text-align:center;">${txt}</div>`;
+    });
+    document.getElementById('view_area').innerHTML = html;
+}
+
+async function fetchQuran(id) {
+    const view = document.getElementById('view_area');
+    view.innerHTML = '<div style="text-align:center; padding-top:50px;"><i class="fas fa-spinner fa-spin" style="font-size:3rem; color:var(--accent)"></i><p>جاري تحميل السورة...</p></div>';
+    appState.currentJuz = id;
+    try {
+        const res = await fetch(`https://api.alquran.cloud/v1/surah/${id}/quran-uthmani`);
+        const data = await res.json();
+        let html = `<button class="back-btn" onclick="loadPage('quran', document.querySelectorAll('.nav-link')[0])">← الفهرس</button>
+                    <div class="quran-text" id="q_content" style="font-size:${appState.font}px">`;
+        html += data.data.ayahs.map(a => a.text + `<span class="ayah-num">${a.numberInSurah}</span>`).join(' ');
+        view.innerHTML = html + '</div>';
+        window.scrollTo(0,0);
+    } catch(e) { view.innerHTML = '<p>خطأ في تحميل البيانات.</p>'; }
+}
+
+async function handlePay() {
+    // محاولة مصادقة سريعة لو اليوزر لسه null
+    if(!appState.user) {
         try {
-            if (Pi) {
-                Pi.init({ version: "2.0", sandbox: true });
-            }
-        } catch (e) {
-            console.log("Pi SDK Init Error");
+            const auth = await Pi.authenticate(['username', 'payments'], onIncompletePayment);
+            appState.user = auth.user;
+            document.getElementById('user_display').innerText = auth.user.username;
+        } catch(e) {
+            alert("برجاء الانتظار حتى يتم التعرف على حسابك في باي أولاً.");
+            return;
         }
+    }
+    
+    try {
+        await Pi.createPayment({
+            amount: 0.1,
+            memo: "دعم تطبيق نُورك لتطوير المحتوى الإسلامي 💖",
+            metadata: { type: "donation" }
+        }, {
+            onReadyForServerApproval: (paymentId) => fetch('/api/approve', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ paymentId })
+            }).then(r => r.json()),
+            onReadyForServerCompletion: (paymentId, txid) => fetch('/api/complete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ paymentId, txid })
+            }).then(r => r.json()),
+            onCancel: (id) => console.log("Cancelled", id),
+            onError: (error) => alert("خطأ في الدفع: " + error.message)
+        });
+    } catch(e) { alert("افتحي من Pi Browser"); }
+}
 
-        let currentLevel = "شدة قصوى";
-        let currentLang = "ar";
+function saveBookmark() {
+    if(appState.currentJuz) {
+        localStorage.setItem('noork_bookmark', appState.currentJuz);
+        alert("تم حفظ سورة " + surahNames[appState.currentJuz-1]);
+    }
+}
 
-        const translations = {
-            ar: {
-                subtitle: "أنقذني شكراً | Help me please",
-                sosTitle: "مركز الاستغاثة الفوري",
-                levelHint: "اختر درجة الخطر:",
-                low: "بسيط",
-                med: "متوسط",
-                high: "شدة قصوى",
-                gpsTitle: "📍 تحديد الموقع الجغرافي (GPS)",
-                gpsBtn: "تحديث إحداثيات موقعي",
-                chatTitle: "💬 مساعدات يومية وأخبار SOS مجتمع",
-                chatPlaceholder: "اكتب رسالتك أو طلبك هنا...",
-                sendBtn: "إرسال",
-                piTitle: "🪙 الدعم والتبرع (Pi Network)",
-                piDesc: "في دعم خدمات الإغاثة وتطوير المنصة Pi ساهم عبر عملة.",
-                piBtn: "تبرع ومساعدة (Pi)",
-                settingTitle: "⚙️ الإعدادات والتخصيص",
-                lblLang: "لغة التطبيق (Language):",
-                lblSound: "نغمة تنبيه الطوارئ (Alert Sound):",
-                optSiren: "صفارة إنذار (Siren)",
-                optBeep: "جرس تنبيه سريع (Fast Beep)",
-                optChime: "نغمة تنبيه هادئة (Soft Tone)",
-                optMute: "صمت (Mute)",
-                btnTestSound: "تجربة",
-                lblWp: "خلفية الشاشة:",
-                themeBtn: "تبديل وضع الإضاءة (ليلي / ضوئي)",
-                navHome: "الرئيسية",
-                navGps: "الموقع",
-                navChat: "المجتمع",
-                navSettings: "الإعدادات"
-            },
-            en: {
-                subtitle: "Help me please | انقذني شكرا",
-                sosTitle: "Emergency SOS Center",
-                levelHint: "Select Danger Level:",
-                low: "Low",
-                med: "Medium",
-                high: "Critical",
-                gpsTitle: "📍 GPS Satellite Location",
-                gpsBtn: "Update My Coordinates",
-                chatTitle: "💬 SOS Community (Daily Help & News)",
-                chatPlaceholder: "Type your message or help request...",
-                sendBtn: "Send",
-                piTitle: "🪙 Support & Donate (Pi Network)",
-                piDesc: "Contribute with Pi to support global relief services.",
-                piBtn: "Donate & Help (Pi)",
-                settingTitle: "⚙️ Settings & Customization",
-                lblLang: "App Language:",
-                lblSound: "Emergency Alert Sound:",
-                optSiren: "Loud Siren",
-                optBeep: "Fast Beep",
-                optChime: "Soft Tone",
-                optMute: "Mute",
-                btnTestSound: "Test",
-                lblWp: "Screen Wallpaper:",
-                themeBtn: "Toggle Dark / Light Mode",
-                navHome: "Home",
-                navGps: "Location",
-                navChat: "Community",
-                navSettings: "Settings"
-            },
-            fr: {
-                subtitle: "Aidez-moi s'il vous plaît | انقذني شكرا",
-                sosTitle: "Centre d'Urgence SOS",
-                levelHint: "Niveau de danger :",
-                low: "Faible",
-                med: "Moyen",
-                high: "Critique",
-                gpsTitle: "📍 Localisation GPS",
-                gpsBtn: "Actualiser ma position",
-                chatTitle: "💬 Communauté SOS (Entraide & Infos)",
-                chatPlaceholder: "Écrivez votre message ici...",
-                sendBtn: "Envoyer",
-                piTitle: "🪙 Soutien et Don (Pi Network)",
-                piDesc: "Contribuez avec Pi pour soutenir les secours.",
-                piBtn: "Faire un don (Pi)",
-                settingTitle: "⚙️ Paramètres",
-                lblLang: "Langue :",
-                lblSound: "Son d'alerte :",
-                optSiren: "Sirène forte",
-                optBeep: "Bip rapide",
-                optChime: "Tono doux",
-                optMute: "Muet",
-                btnTestSound: "Tester",
-                lblWp: "Fond d'écran :",
-                themeBtn: "Mode Sombre / Clair",
-                navHome: "Accueil",
-                navGps: "Position",
-                navChat: "Communauté",
-                navSettings: "Paramètres"
-            },
-            es: {
-                subtitle: "Ayúdame por favor | انقذني شكرا",
-                sosTitle: "Centro de Emergencia SOS",
-                levelHint: "Nivel de peligro :",
-                low: "Bajo",
-                med: "Medio",
-                high: "Crítico",
-                gpsTitle: "📍 Ubicación GPS",
-                gpsBtn: "Actualizar mi ubicación",
-                chatTitle: "💬 Comunidad SOS (Ayuda y Noticias)",
-                chatPlaceholder: "Escribe tu mensaje aquí...",
-                sendBtn: "Enviar",
-                piTitle: "🪙 Apoyo y Donación (Pi Network)",
-                piDesc: "Contribuye con Pi para apoyar los servicios de ayuda.",
-                piBtn: "Donar y Ayudar (Pi)",
-                settingTitle: "⚙️ Configuración",
-                lblLang: "Idioma :",
-                lblSound: "Sonido de alerta :",
-                optSiren: "Sirena fuerte",
-                optBeep: "Pitido rápido",
-                optChime: "Tono suave",
-                optMute: "Silencio",
-                btnTestSound: "Probar",
-                lblWp: "Fondo de pantalla :",
-                themeBtn: "Modo Oscuro / Claro",
-                navHome: "Inicio",
-                navGps: "Ubicación",
-                navChat: "Comunidad",
-                navSettings: "Ajustes"
-            }
-        };
+function loadBookmark() {
+    const b = localStorage.getItem('noork_bookmark');
+    if(b) fetchQuran(b);
+}
 
-        function changeLanguage(lang) {
-            currentLang = lang;
-            const t = translations[lang];
-            document.documentElement.lang = lang;
-            document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
+function pressSebha() {
+    appState.count++;
+    document.getElementById('s_num').innerText = appState.count;
+    localStorage.setItem('noork_count', appState.count);
+    if(navigator.vibrate) navigator.vibrate(40);
+}
 
-            document.getElementById("txt-subtitle").innerText = t.subtitle;
-            document.getElementById("txt-sos-title").innerText = t.sosTitle;
-            document.getElementById("txt-level-hint").innerText = t.levelHint;
-            document.getElementById("btn-low").innerText = t.low;
-            document.getElementById("btn-med").innerText = t.med;
-            document.getElementById("btn-high").innerText = t.high;
-            document.getElementById("txt-gps-title").innerText = t.gpsTitle;
-            document.getElementById("btn-gps").innerText = t.gpsBtn;
-            document.getElementById("txt-chat-title").innerText = t.chatTitle;
-            document.getElementById("userInput").placeholder = t.chatPlaceholder;
-            document.getElementById("btn-send").innerText = t.sendBtn;
-            document.getElementById("txt-pi-title").innerText = t.piTitle;
-            document.getElementById("txt-pi-desc").innerText = t.piDesc;
-            document.getElementById("btn-pi").innerText = t.piBtn;
-            document.getElementById("txt-settings-title").innerText = t.settingTitle;
-            document.getElementById("lbl-lang").innerText = t.lblLang;
-            document.getElementById("lbl-sound").innerText = t.lblSound;
-            document.getElementById("btn-test-sound").innerText = t.btnTestSound;
-            document.getElementById("lbl-wp").innerText = t.lblWp;
-            document.getElementById("btn-theme").innerText = t.themeBtn;
-            document.getElementById("nav-home").innerText = t.navHome;
-            document.getElementById("nav-gps").innerText = t.navGps;
-            document.getElementById("nav-chat").innerText = t.navChat;
-            document.getElementById("nav-settings").innerText = t.navSettings;
-        }
+function resetSebha() {
+    appState.count = 0;
+    document.getElementById('s_num').innerText = 0;
+    localStorage.setItem('noork_count', 0);
+}
 
-        function setLevel(lvl, color) {
-            document.querySelectorAll('.level-btn').forEach(btn => btn.classList.remove('active'));
-            document.getElementById('btn-' + lvl).classList.add('active');
-            document.getElementById('sosCard').style.borderColor = color;
-            currentLevel = document.getElementById('btn-' + lvl).innerText;
-        }
+function toggleTheme() {
+    const curr = document.body.getAttribute('data-theme');
+    document.body.setAttribute('data-theme', curr === 'dark' ? 'light' : 'dark');
+}
 
-        function playAlarmSound() {
-            const soundSelect = document.getElementById("soundSelect");
-            if (!soundSelect) return;
-            const soundType = soundSelect.value;
-            if (soundType === "mute") return;
+function adjustFont(v) {
+    appState.font += v;
+    const q = document.getElementById('q_content');
+    if(q) q.style.fontSize = appState.font + 'px';
+    document.querySelectorAll('.card').forEach(c => { if(c.style.display === 'block') c.style.fontSize = appState.font + 'px'; });
+}
 
-            try {
-                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-
-                if (soundType === "siren") {
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(880, audioCtx.currentTime);
-                    osc.frequency.exponentialRampToValueAtTime(440, audioCtx.currentTime + 0.7);
-                    gain.gain.setValueAtTime(1, audioCtx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.7);
-                    osc.start();
-                    osc.stop(audioCtx.currentTime + 0.7);
-                } else if (soundType === "beep") {
-                    osc.type = 'square';
-                    osc.frequency.setValueAtTime(1000, audioCtx.currentTime);
-                    gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
-                    osc.start();
-                    osc.stop(audioCtx.currentTime + 0.3);
-                } else if (soundType === "chime") {
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
-                    gain.gain.setValueAtTime(0.8, audioCtx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
-                    osc.start();
-                    osc.stop(audioCtx.currentTime + 0.5);
-                }
-            } catch (e) {
-                console.log("Audio error");
-            }
-        }
-
-        function testSound() {
-            playAlarmSound();
-        }
-
-        function triggerSOS() {
-            playAlarmSound();
-            alert(`🚨 SOS تم إطلاق صفارة الإنذار وإرسال إشارة الاستغاثة وتحديد موقعك عبر الأقمار الصناعية بنجاح!`);
-        }
-
-        function getLocation() {
-            const status = document.getElementById("locationStatus");
-            if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition((position) => {
-                    status.innerHTML = `Lat: ${position.coords.latitude.toFixed(5)} | Lng: ${position.coords.longitude.toFixed(5)}`;
-                }, () => {
-                    status.innerHTML = "❌ تم رفض تحديد الموقع بدقة GPS يرجى تفعيل الهاتف.";
-                });
-            } else {
-                status.innerHTML = "❌ المتصفح لا يدعم تحديد الموقع";
-            }
-        }
-
-        function handleKey(event) {
-            if (event.key === 'Enter') sendMsg();
-        }
-
-        function sendMsg() {
-            const input = document.getElementById("userInput");
-            if (input && input.value.trim() !== "") {
-                const chat = document.getElementById("chatMessages");
-                chat.innerHTML += `<p><b>أنا:</b> ${input.value}</p>`;
-                input.value = "";
-                chat.scrollTop = chat.scrollHeight;
-            }
-        }
-
-        function setWallpaper(wp) {
-            if (wp === 'default') {
-                document.body.removeAttribute("data-wallpaper");
-            } else {
-                document.body.setAttribute("data-wallpaper", wp);
-            }
-        }
-
-        function toggleTheme() {
-            const body = document.body;
-            if (body.getAttribute("data-theme") === "light") {
-                body.setAttribute("data-theme", "dark");
-            } else {
-                body.setAttribute("data-theme", "light");
-            }
-        }
-
-        // جلب اسم المستخدم وتحديث الشارة تلقائياً عند فتح التطبيق
-        async function initPiAuth() {
-            try {
-                if (!window.Pi) return;
-                const auth = await window.Pi.authenticate(['username', 'payments'], function(payment) {});
-                if (auth && auth.user && auth.user.username) {
-                    const userBadge = document.getElementById("piUser");
-                    if (userBadge) {
-                        userBadge.innerText = auth.user.username;
-                    }
-                }
-            } catch (err) {
-                console.log("Auth error");
-            }
-        }
-
-        // تعديل دالة الدفع لإرسال الـ approve فوراً ومنع انتهاء الوقت (Payment Expired)
-        async function piDonate() {
-            try {
-                if (!window.Pi) {
-                    alert("لتفعيل الدفع يرجى فتح التطبيق عبر متصفح Pi Browser.");
-                    return;
-                }
-
-                window.Pi.createPayment({
-                    amount: 1.0,
-                    memo: "SOS Global Support",
-                    metadata: { type: "donation" },
-                }, {
-                    onReadyForServerApproval: function(paymentId) {
-                        fetch('/api/approve', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ paymentId: paymentId })
-                        }).catch(err => console.error(err));
-                    },
-                    onReadyForServerCompletion: function(paymentId, txid) {
-                        fetch('/api/complete', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ paymentId: paymentId, txid: txid })
-                        }).then(res => {
-                            if (res.ok) alert("🎉 تم الدفع بنجاح عبر شبكة Pi! شكراً لدعمك.");
-                        }).catch(err => console.error(err));
-                    },
-                    onCancel: function(paymentId) {},
-                    onError: function(error, payment) {
-                        alert("خطأ في الدفع: " + (error ? error.message : "unknown"));
-                    }
-                });
-            } catch (e) {
-                alert("التبرع يتطلب Pi Browser.");
-            }
-        }
-
-        function scrollToSec(id) {
-            const el = document.getElementById(id);
-            if (el) el.scrollIntoView({ behavior: 'smooth' });
-        }
-
-        window.onload = function() {
-            getLocation();
-            initPiAuth();
-        };
-    </script>
+window.onload = () => {
+    // تأخير بسيط لضمان تحميل الـ SDK بالكامل قبل الـ init
+    setTimeout(init, 500);
+};
+</script>
 </body>
 </html>
