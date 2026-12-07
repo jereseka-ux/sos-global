@@ -1,251 +1,3196 @@
-<!DOCTYPE html> <html lang="ar" dir="rtl">
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>تطبيق نُورك - Norak v2.0</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0284c7">
+    <title>SOS Global</title>
     <script src="https://sdk.minepi.com/pi-sdk.js"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="manifest" href='data:application/manifest+json,{"name": "SOS Global", "short_name": "SOS", "start_url": "/", "display": "standalone", "background_color": "%23ffffff", "theme_color": "%230284c7"}'>
     <style>
-        :root { --bg: #0a0a0a; --card: #151515; --accent: #bb86fc; --text: #e0e0e0; --sub: #999; --gold: #ffcc00; }
-        [data-theme="light"] { --bg: #f5f5f5; --card: #ffffff; --accent: #6200ee; --text: #1a1a1a; --sub: #666; --gold: #b8860b; }
-        body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', Tahoma, sans-serif; margin: 0; padding-bottom: 90px; transition: 0.3s; }
-        .header { background: var(--card); padding: 18px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; border-bottom: 2px solid var(--accent); }
-        .user-tag { font-size: 0.8rem; color: var(--accent); font-weight: bold; border: 1.5px solid var(--accent); padding: 4px 12px; border-radius: 20px; }
-        .controls-bar { display: flex; justify-content: space-around; background: var(--card); padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.05); }
-        .btn-tool { border: none; background: none; color: var(--accent); font-size: 1.4rem; cursor: pointer; }
-        .container { padding: 15px; max-width: 650px; margin: 0 auto; min-height: 75vh; }
-        .card { background: var(--card); margin-bottom: 12px; padding: 20px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.03); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
-        .quran-text { line-height: 2.6; text-align: justify; padding: 20px; font-size: 1.5rem; background: var(--card); border-radius: 15px; }
-        .ayah-num { color: var(--accent); font-weight: bold; border: 1px solid var(--accent); border-radius: 50%; padding: 2px 8px; font-size: 0.85rem; margin: 0 6px; display: inline-block; }
-        .nav-bar { position: fixed; bottom: 0; width: 100%; background: var(--card); display: flex; padding: 12px 0; box-shadow: 0 -4px 15px rgba(0,0,0,0.4); }
-        .nav-link { flex: 1; border: none; background: none; color: var(--sub); text-align: center; font-size: 0.85rem; cursor: pointer; }
-        .nav-link.active { color: var(--accent); font-weight: bold; }
-        .nav-link i { display: block; font-size: 1.6rem; margin-bottom: 4px; }
-        .sebha-circle { width: 200px; height: 200px; border-radius: 50%; border: 8px solid var(--accent); margin: 40px auto; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 2.5rem; font-weight: bold; cursor: pointer; background: radial-gradient(circle, var(--card), var(--bg)); }
-        .back-btn { background: var(--accent); color: white; border: none; padding: 10px 20px; border-radius: 10px; margin-bottom: 20px; cursor: pointer; font-weight: bold; }
-        .category-title { color: var(--accent); border-right: 4px solid var(--accent); padding-right: 10px; margin: 20px 0; }
+        :root {
+            --bg-gradient: linear-gradient(135deg, #f0fdf4 0%, #e0f2fe 100%);
+            --text-color: #1e293b;
+            --card-bg: rgba(255, 255, 255, 0.92);
+            --primary-color: #0284c7;
+            --accent-red: #dc2626;
+            --accent-yellow: #d97706;
+            --accent-green: #059669;
+            --border-color: #cbd5e1;
+            --muted: #64748b;
+            --shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+        }
+        [data-theme="dark"] {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            --text-color: #f8fafc;
+            --card-bg: rgba(30, 41, 59, 0.95);
+            --primary-color: #38bdf8;
+            --border-color: #334155;
+            --muted: #94a3b8;
+            --shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        [data-wallpaper="calm-green"] { --bg-gradient: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); }
+        [data-wallpaper="warm-sand"] { --bg-gradient: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); }
+        [data-wallpaper="clean-white"] { --bg-gradient: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%); }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        html { -webkit-text-size-adjust: 100%; }
+        body {
+            الخلفية: var(--bg-gradient);
+            background-attachment: fixed;
+            اللون: var(--text-color);
+            الحشو: 15 بكسل؛
+            انتقال: خلفية 0.3 ثانية سهولة، لون 0.3 ثانية سهولة؛
+            الحد الأدنى للارتفاع: 100vh؛
+        }
+        .container { max-width: 480px; margin: 0 auto; padding-bottom: 90px; }
+
+        رأس {
+            display: flex; justify-content: space-between; align-items: center;
+            الخلفية: متغير (--card-bg)؛ الحشو: 12 بكسل 16 بكسل؛ نصف قطر الحواف: 14 بكسل؛
+            box-shadow: var(--shadow); margin-bottom: 16px; border: 1px solid var(--border-color);
+            الفجوة: 10 بكسل؛
+        }
+        .app-title h1 { font-size: 1.4rem; color: var(--primary-color); letter-spacing: 0.5px; }
+        .app-title p { font-size: 0.78rem; opacity: 0.85; margin-top: 2px; }
+        .pi-badge {
+            الخلفية: تدرج خطي (135 درجة، #fef08a، #fde047)؛ اللون: #713f12؛
+            الحشو: 8 بكسل 12 بكسل؛ نصف قطر الحواف: 20 بكسل؛ حجم الخط: 0.75 ريم؛ وزن الخط: عريض؛
+            box-shadow: 0 2px 5px rgba(0,0,0,0.08); border: none; cursor: pointer;
+            الحد الأقصى للعرض: 46%؛ تجاوز المحتوى: مخفي؛ تجاوز النص: علامة الحذف؛ المسافة البيضاء: لا التفاف؛
+        }
+
+        .sos-card {
+            الخلفية: متغير (--card-bg)؛ الحشو: 20 بكسل 15 بكسل؛ نصف قطر الحواف: 20 بكسل؛ محاذاة النص: توسيط؛
+            box-shadow: var(--shadow); margin-bottom: 16px; border: 3px solid var(--accent-red);
+            الانتقال: لون الحدود 0.3 ثانية، الخلفية 0.3 ثانية؛
+        }
+        .sos-card h2 { font-size: 1.15rem; }
+        .sos-btn {
+            العرض: 128 بكسل؛ الارتفاع: 128 بكسل؛ نصف قطر الحواف: 50%؛
+            الخلفية: تدرج شعاعي (دائرة عند 30% 30%، #ef4444، #991b1b)؛
+            اللون: أبيض؛ حجم الخط: 1.9 ريم؛ وزن الخط: غامق؛
+            border: 4px solid rgba(255, 255, 255, 0.35);
+            box-shadow: 0 10px 25px rgba(220, 38, 38, 0.45);
+            المؤشر: مؤشر؛ الهامش: 14 بكسل 0؛ الانتقال: تحويل 0.15 ثانية، ظل الصندوق 0.15 ثانية؛
+            -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+        }
+        .sos-btn:active { transform: scale(0.93); }
+        .sos-btn[disabled] { opacity: 0.55; }
+        .sos-caption { font-size: 0.85rem; font-weight: bold; opacity: 0.95; }
+        .sos-note { حجم الخط: 0.74 ريم؛ اللون: متغير (--muted)؛ الهامش العلوي: 8 بكسل؛ ارتفاع السطر: 1.5؛ }
+
+        .levels { display: flex; justify-content: center; gap: 8px; margin-top: 14px; }
+        .level-btn {
+            الحشو: 10 بكسل 12 بكسل؛ نصف قطر الحواف: 12 بكسل؛ الحدود: 2 بكسل صلبة شفافة؛
+            حجم الخط: 0.8 ريم؛ وزن الخط: غامق؛ المؤشر: مؤشر؛ الانتقال: الكل 0.2 ثانية؛
+            flex: 1; max-width: 33%; padding: 10px 6px; line-height: 1.25;
+        }
+        .lvl-low { background: #d1fae5; color: #065f46; }
+        .lvl-med { background: #fef3c7; color: #92400e; }
+        .lvl-high { background: #fee2e2; color: #991b1b; }
+        .level-btn.active { border-color: var(--text-color); transform: scale(1.04); }
+        .level-desc { حجم الخط: 0.8 ريم؛ اللون: متغير (--muted)؛ الهامش العلوي: 10 بكسل؛ ارتفاع السطر: 1.6؛ }
+
+        @keyframes sosFlash {
+            0%، 49% { لون الحدود: #dc2626؛ الخلفية: #fee2e2؛ ظل الصندوق: 0 0 0 6px rgba(220,38,38,0.35)؛ }
+            50%، 100% { لون الحدود: #ffffff؛ الخلفية: var(--card-bg)؛ ظل الصندوق: 0 0 0 6px rgba(220,38,38,0.06)؛ }
+        }
+        .sos-card.flash { animation: sosFlash 1.1s steps(1, end) infinite; }
+        .sos-card.flash .sos-btn { animation: sosPulse 0.55s ease-in-out infinite alternate; }
+        @keyframes sosPulse { from { transform: scale(1); } to { transform: scale(1.09); } }
+        @media (prefers-reduced-motion: reduce) {
+            .sos-card.flash { animation-duration: 2.2s; }
+            .sos-card.flash .sos-btn { animation: none; }
+        }
+
+        .section-card {
+            الخلفية: var(--card-bg)؛ الحشو: 16 بكسل؛ نصف قطر الحواف: 18 بكسل؛
+            box-shadow: var(--shadow); margin-bottom: 16px; border: 1px solid var(--border-color);
+        }
+        .section-card h3 { font-size: 1.05rem; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+        .hint { حجم الخط: 0.78 ريم؛ اللون: متغير (--muted)؛ ارتفاع السطر: 1.6؛ الهامش السفلي: 8 بكسل؛ }
+
+        .action-btn {
+            display: block; width: 100%; padding: 12px; background: var(--primary-color); color: white;
+            border: none; border-radius: 12px; font-size: 0.95rem; font-weight: bold; cursor: pointer;
+            text-align: center; margin-top: 10px; transition: opacity 0.2s;
+            -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+        }
+        .action-btn:active { opacity: 0.85; }
+        .action-btn.green { background: #059669; }
+        .action-btn.grey { background: #475569; }
+        .action-btn.red { background: #dc2626; }
+        .action-btn.small { width: auto; display: inline-block; padding: 9px 14px; font-size: 0.85rem; margin: 6px 0 0 0; margin-inline-end: 6px; }
+        .action-btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+
+        .row { display: flex; gap: 8px; align-items: stretch; }
+        .row > input { flex: 1; min-width: 0; }
+        input[type="text"], input[type="tel"], textarea, select {
+            العرض: 100%؛ الحشو: 10 بكسل 12 بكسل؛ الحد: 1 بكسل صلب متغير (--border-color)؛ نصف قطر الحد: 10 بكسل؛
+            الخلفية: متغير (--card-bg)؛ اللون: متغير (--text-color)؛ حجم الخط: 0.92 ريم؛
+        }
+        textarea { min-height: 70px; resize: vertical; line-height: 1.6; }
+        .setting-row { margin-bottom: 14px; }
+        .setting-row label { display: block; font-size: 0.88rem; font-weight: bold; margin-bottom: 6px; }
+        .wallpaper-options { display: flex; gap: 10px; margin-top: 6px; }
+        .wp-circle { العرض: 36 بكسل؛ الارتفاع: 36 بكسل؛ نصف قطر الحواف: 50%؛ الحافة: 2 بكسل صلبة؛ لون الحافة: متغير؛ المؤشر: مؤشر؛ الانتقال: تحويل 0.2 ثانية؛ }
+        .wp-circle:hover { transform: scale(1.1); }
+
+        .geo-line { حجم الخط: 0.86 ريم؛ ارتفاع السطر: 1.7؛ }
+        .geo-ok { color: var(--accent-green); font-weight: bold; }
+        .geo-bad { color: var(--accent-red); font-weight: bold; }
+        .geo-meta { حجم الخط: 0.78 ريم؛ اللون: متغير (--muted)؛ }
+        .geo-coords { font-size: 0.82rem; color: var(--muted); text-align: left; letter-spacing: 0.3px; }
+
+        .contact-row {
+            display: flex; align-items: center; gap: 8px; padding: 9px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .contact-row:last-child { border-bottom: none; }
+        .contact-name { flex: 1; min-width: 0; font-size: 0.88rem; font-weight: bold; overflow: hidden; text-overflow: ellipsis; }
+        .contact-phone { font-size: 0.76rem; color: var(--muted); direction: ltr; text-align: right; }
+        .mini-btn {
+            border: none; border-radius: 9px; padding: 8px 10px; font-size: 0.75rem; font-weight: bold;
+            المؤشر: مؤشر؛ اللون: #fff؛ المسافة البيضاء: لا التفاف؛
+        }
+        .mini-call { background: #059669; }
+        .mini-sms { background: #0284c7; }
+        .mini-del { background: #94a3b8; }
+
+        .note-item { padding: 9px 0; border-bottom: 1px solid var(--border-color); font-size: 0.86rem; line-height: 1.6; }
+        .note-item:last-child { border-bottom: none; }
+        .note-time { حجم الخط: 0.7 ريم؛ اللون: متغير (--muted)؛ العرض: كتلة؛ }
+
+        .msg-preview {
+            الخلفية: rgba(148, 163, 184, 0.12)؛ الحدود: 1px صلب var(--border-color)؛ نصف قطر الحدود: 12px؛
+            الحشو: 10 بكسل؛ حجم الخط: 0.8 ريم؛ ارتفاع السطر: 1.7؛ التباعد الأبيض: التفاف مسبق؛ فاصل الكلمات: كسر الكلمة؛
+            أقصى ارتفاع: 190 بكسل؛ تجاوز المحتوى الرأسي: تلقائي؛ الهامش العلوي: 8 بكسل؛ نوع الخط: موروث؛
+            unicode-bidi: plaintext; overflow-wrap: anywhere;
+        }
+
+        .alarm-panel { border: 3px solid var(--accent-red); }
+        .alarm-timer { font-size: 1.5rem; font-weight: bold; color: var(--accent-red); text-align: center; margin: 6px 0 10px; }
+        .big-safe {
+            display: block; width: 100%; padding: 18px; border: none; border-radius: 16px;
+            الخلفية: #059669؛ اللون: #fff؛ حجم الخط: 1.1 ريم؛ وزن الخط: غامق؛ المؤشر: مؤشر؛
+            margin-top: 6px; -webkit-tap-highlight-color: transparent;
+        }
+
+        .overlay {
+            الموضع: ثابت؛ الإزاحة الداخلية: 0؛ مؤشر z: 500؛
+            الخلفية: rgba(248, 250, 252, 0.98)؛
+            خاصية التمويه: تمويه (6 بكسل)؛ -webkit-backdrop-filter: تمويه (6 بكسل)؛
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            الحشو: 24 بكسل؛ محاذاة النص: توسيط؛ اللون: متغير (--text-color)؛
+        }
+        [data-theme="dark"] .overlay { background: rgba(15, 23, 42, 0.98); }
+        .overlay[hidden] { display: none; }
+        .overlay-num {
+            العرض: 186 بكسل؛ الارتفاع: 186 بكسل؛ نصف قطر الحواف: 50%؛
+            display: flex; align-items: center; justify-content: center;
+            حجم الخط: 5 ريم؛ وزن الخط: 800؛ ارتفاع السطر: 1؛ اللون: متغير (--r1)؛
+            الخلفية: فار(--r-soft); الحدود: 4 بكسل صلب var(--r1);
+            box-shadow: 0 0 0 12px rgba(185, 28, 28, 0.07);
+        }
+        .overlay h2 { font-size: 1.3rem; margin: 18px 0 6px; }
+        .overlay p { font-size: 0.9rem; color: var(--muted); margin-bottom: 22px; }
+        .overlay-cancel {
+            العرض: 100%؛ أقصى عرض: 320 بكسل؛ الحشو: 19 بكسل؛ نصف قطر الحواف: 16 بكسل؛
+            الحدود: 3px صلب var(--r1); الخلفية: #ففف؛ اللون: فار(--r1);
+            حجم الخط: 1.15 ريم؛ وزن الخط: 800؛ المؤشر: مؤشر؛
+            box-shadow: 0 10px 26px rgba(185, 28, 28, 0.16);
+        }
+
+        .toast {
+            الموضع: ثابت؛ أسفل: 92 بكسل؛ يسار: 50%؛ التحويل: ترجمة أفقية (-50%).
+            الخلفية: rgba(15, 23, 42, 0.94)؛ اللون: #fff؛ الحشو: 11 بكسل 18 بكسل؛ نصف قطر الحواف: 12 بكسل؛
+            حجم الخط: 0.85 ريم؛ ترتيب الطبقات: 600؛ أقصى عرض: 88vw؛ محاذاة النص: توسيط؛ ارتفاع السطر: 1.5؛
+            pointer-events: none;
+        }
+        .toast[hidden] { display: none; }
+
+        .voice-bar {
+            display: flex; align-items: center; gap: 8px; background: rgba(220, 38, 38, 0.10);
+            border: 1px solid var(--accent-red); border-radius: 12px; padding: 8px 12px;
+            margin-bottom: 12px; font-size: 0.8rem; font-weight: bold;
+            position: sticky; top: 6px; z-index: 60; background-filter: blur(6px);
+        }
+        .voice-bar[hidden] { display: none; }
+        .voice-dot { العرض: 10 بكسل؛ الارتفاع: 10 بكسل؛ نصف قطر الحواف: 50%؛ الخلفية: #dc2626؛ الحركة: voicePulse 1.2 ثانية، سهولة الدخول والخروج، لا نهائي؛ المرونة: لا شيء؛ }
+        @keyframes voicePulse { 0%, 100% { opacity: 0.25; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.15); } }
+
+        /* ================= الإصدار 3: ثلاثة مستويات، ثلاثة ألوان ================= */
+        :root {
+            --g1: #047857; --g2: #10b981; --g-soft: #d1fae5; --g-ink: #064e3b;
+            --o1: #c2410c; --o2: #f97316; --o-soft: #ffedd5; --o-ink: #7c2d12;
+            --r1: #b91c1c; --r2: #ef4444; --r-soft: #fee2e2; --r-ink: #7f1d1d;
+            --accent: var(--r1); --accent2: var(--r2); --accent-soft: var(--r-soft); --accent-ink: var(--r-ink);
+        }
+        [data-theme="dark"] {
+            --g-soft: #06392b; --o-soft: #43210b; --r-soft: #47151a;
+            --g-ink: #a7f3d0; --o-ink: #fed7aa; --r-ink: #fecaca;
+        }
+        body[data-level="low"] { --accent: var(--g1); --accent2: var(--g2); --accent-soft: var(--g-soft); --accent-ink: var(--g-ink); }
+        body[data-level="med"] { --accent: var(--o1); --accent2: var(--o2); --accent-soft: var(--o-soft); --accent-ink: var(--o-ink); }
+        body[data-level="high"] { --accent: var(--r1); --accent2: var(--r2); --accent-soft: var(--r-soft); --accent-ink: var(--r-ink); }
+
+        .ico {
+            العرض: 20 بكسل؛ الارتفاع: 20 بكسل؛ المرونة: لا شيء؛
+            التعبئة: لا شيء؛ الخط: اللون الحالي؛ عرض الخط: 1.7؛
+            stroke-linecap: round; stroke-linejoin: round;
+        }
+
+        .level-rail { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+        .lvl-tab {
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            الخلفية: var(--card-bg)؛ الحدود: 2px صلب var(--border-color)؛ نصف قطر الحدود: 16px؛
+            الحشو: 11 بكسل 4 بكسل 9 بكسل؛ المؤشر: مؤشر؛ ظل الصندوق: متغير (--shadow)؛
+            الانتقال: تحويل 0.16 ثانية سهولة، لون الحدود 0.16 ثانية سهولة، الخلفية 0.16 ثانية سهولة؛
+            -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+        }
+        .lvl-tab .ico { العرض: 26 بكسل؛ الارتفاع: 26 بكسل؛ }
+        .lvl-name { font-size: 0.88rem; font-weight: 800; }
+        .lvl-sub { حجم الخط: 0.62 ريم؛ الشفافية: 0.82؛ محاذاة النص: توسيط؛ ارتفاع السطر: 1.25؛ }
+        .lvl-tab[data-level="low"] { color: var(--g1); }
+        .lvl-tab[data-level="med"] { color: var(--o1); }
+        .lvl-tab[data-level="high"] { color: var(--r1); }
+        .lvl-tab.active { transform: translateY(-2px); border-color: currentColor; }
+        .lvl-tab.active[data-level="low"] { background: var(--g-soft); box-shadow: 0 8px 18px rgba(5, 150, 105, 0.22); }
+        .lvl-tab.active[data-level="med"] { background: var(--o-soft); box-shadow: 0 8px 18px rgba(194, 65, 12, 0.22); }
+        .lvl-tab.active[data-level="high"] { background: var(--r-soft); box-shadow: 0 8px 18px rgba(185, 28, 28, 0.22); }
+        .lvl-tab.active .lvl-name, .lvl-tab.active .lvl-sub { color: var(--accent-ink); }
+
+        .home-status { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 2px 12px; }
+        .chip {
+            display: inline-flex; align-items: center; gap: 6px; background: var(--card-bg);
+            border: 1px solid var(--border-color); border-radius: 999px; padding: 5px 10px;
+            حجم الخط: 0.7 ريم؛ وزن الخط: 700؛ اللون: متغير (--muted)؛
+        }
+        .chip[hidden] { display: none; }
+        .chip .dot { العرض: 7 بكسل؛ الارتفاع: 7 بكسل؛ نصف قطر الحواف: 50%؛ الخلفية: var(--muted)؛ المرونة: لا شيء؛ }
+        .chip.ok .dot { الخلفية: var(--g2); }
+        .chip.warn .dot { الخلفية: var(--o2); }
+        .chip.bad .dot { الخلفية: var(--r2); }
+        .chip.bad { اللون: فار(--r1); }
+
+        .level-panel[hidden] { display: none; }
+        .level-card {
+            الخلفية: var(--card-bg)؛ الحدود: 1px solid var(--border-color)؛ الحد العلوي: 4px solid var(--accent)؛
+            border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px; margin-bottom: 16px;
+        }
+        .panel-head { display: flex; align-items: center; gap: 8px; }
+        .panel-head .ico { width: 22px; height: 22px; color: var(--accent); }
+        .panel-title { font-size: 1.02rem; font-weight: 800; }
+        .panel-sub { font-size: 0.76rem; color: var(--muted); line-height: 1.6; margin: 6px 0 12px; }
+
+        .ico-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .ico-grid.three { grid-template-columns: repeat(3, 1fr); }
+        .ico-btn {
+            display: flex; flex-direction: column; align-items: center; gap: 6px;
+            الحشو: 10 بكسل 3 بكسل 8 بكسل؛ نصف قطر الحواف: 14 بكسل؛ الحدود: 1 بكسل صلبة var(--border-color)؛
+            الخلفية: rgba(148, 163, 184, 0.08)؛ اللون: var(--text-color)؛
+            حجم الخط: 0.66 ريم؛ وزن الخط: 700؛ ارتفاع السطر: 1.25؛ محاذاة النص: توسيط؛
+            المؤشر: مؤشر؛ الانتقال: تحويل 0.14 ثانية سهولة، لون الحدود 0.14 ثانية سهولة، الخلفية 0.14 ثانية سهولة؛
+            -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+        }
+        .ico-btn .ico { العرض: 24 بكسل؛ الارتفاع: 24 بكسل؛ اللون: var(--accent); }
+        .ico-btn:active { transform: scale(0.95); }
+        .ico-btn.sel { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); }
+        .ico-btn.sel .ico { color: var(--accent-ink); }
+
+        [hidden] { display: none !important; }
+        .choose-row { margin: 0 0 10px; }
+        .choose-btn {
+            display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+            الحشو: 11 بكسل؛ نصف قطر الحواف: 13 بكسل؛ الحدود: 1.5 بكسل متقطعة var(--accent);
+            الخلفية: متغير (--accent-soft)؛ اللون: متغير (--accent-ink)؛
+            حجم الخط: 0.85 ريم؛ وزن الخط: 800؛ المؤشر: مؤشر؛ نوع الخط: موروث؛
+            -webkit-tap-highlight-color: transparent;
+        }
+        .choose-btn .ico { width: 18px; height: 18px; }
+        .ico-grid[hidden] { display: none; }
+        .near-status { حجم الخط: 0.78 ريم؛ اللون: متغير (--muted)؛ ارتفاع السطر: 1.6؛ الهامش العلوي: 12 بكسل؛ }
+        .near-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+        .near-item {
+            display: flex; align-items: center; gap: 10px; padding: 9px 10px;
+            border: 1px solid var(--border-color); border-radius: 14px; background: rgba(148, 163, 184, 0.06);
+        }
+        .near-arrow { width: 22px; height: 22px; color: var(--accent); fill: currentColor; stroke: none; }
+        .near-main { flex: 1; min-width: 0; }
+        .near-name { font-size: 0.85rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .near-meta { display: flex; align-items: center; gap: 6px; font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
+        .near-open {
+            border: none; background: var(--accent); color: #fff; border-radius: 10px;
+            الحشو: 8 بكسل 11 بكسل؛ حجم الخط: 0.72 ريم؛ وزن الخط: 700؛ المؤشر: مؤشر؛ المسافة البيضاء: لا التفاف؛
+            -webkit-tap-highlight-color: transparent;
+        }
+        .near-empty { حجم الخط: 0.78 ريم؛ اللون: متغير (--muted)؛ ارتفاع السطر: 1.6؛ الهامش العلوي: 6 بكسل؛ }
+        .osm-credit { حجم الخط: 0.6 ريم؛ اللون: متغير (--muted)؛ الهامش العلوي: 12 بكسل؛ الشفافية: 0.85؛ }
+
+        #sosCard.sos-hero { text-align: center; }
+        #sosCard.sos-hero .sos-btn { العرض: 148 بكسل؛ الارتفاع: 148 بكسل؛ حجم الخط: 2 ريم؛ }
+        #sosCard.sos-hero h2 { حجم الخط: 1.05 ريم؛ اللون: var(--r1)؛ }
+
+        .h3-ico { العرض: 20 بكسل؛ الارتفاع: 20 بكسل؛ اللون: var(--primary-color); }
+        #alarmPanel h3 .ico { color: var(--r1); }
+        button.chip { cursor: pointer; font-family: inherit; }
+        .nav-item .ico { width: 21px; height: 21px; }
+
+        .footer-nav {
+            الموضع: ثابت؛ أسفل: 0؛ يسار: 0؛ يمين: 0؛ الخلفية: متغير (--card-bg)؛
+            display: flex; justify-content: space-around; padding: 8px 2px;
+            border-top: 1px solid var(--border-color); backdrop-filter: blur(10px); z-index: 100;
+        }
+        .nav-item {
+            الخلفية: لا شيء؛ الحدود: لا شيء؛ اللون: متغير (--text-color)؛ حجم الخط: 0.66 ريم؛ وزن الخط: 600؛
+            المؤشر: مؤشر؛ العرض: مرن؛ اتجاه المرونة: عمودي؛ محاذاة العناصر: توسيط؛ الفجوة: 2 بكسل؛
+            الحشو: 4 بكسل 6 بكسل؛ لون تمييز النقر: شفاف؛
+        }
+        .nav-item span:first-child { font-size: 1.1rem; }
     </style>
 </head>
-<body data-theme="dark">
+<body data-theme="light">
+    <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
+        <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M9.5 21v-6h5v6"/></symbol>
+        <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+        <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.4 6-5.4s6 2.1 6 5.4"/><path d="M16 5.7a3.2 3.2 0 0 1 0 6.2"/><path d="M17.6 14.9c2 .6 3.4 2.3 3.4 5.1"/></symbol>
+        <symbol id="i-help" viewBox="0 0 24 24"><path d="M8 13.5V6.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5V5.8a1.5 1.5 0 0 1 3 0V12"/><path d="M14 11.5V7.2a1.5 1.5 0 0 1 3 0V14c0 4-2.7 7-6.6 7C7 21 5 18.4 5 15v-2.4a1.6 1.6 0 0 1 3-.6"/></symbol>
+        <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.6M12 18.4V21M3 12h2.6M18.4 12H21M5.6 5.6l1.9 1.9M16.5 16.5l1.9 1.9M18.4 5.6l-1.9 1.9M7.5 16.5l-1.9 1.9"/></symbol>
+        <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 6-14 14-14 0 8-6 14-14 14z"/><path d="M5 19 15 9"/></symbol>
+        <symbol id="i-car" viewBox="0 0 24 24"><path d="M4 16v-3.2l2-4.8h12l2 4.8V16"/><path d="M3 16h18"/><circle cx="7.5" cy="17.6" r="1.7"/><circle cx="16.5" cy="17.6" r="1.7"/></symbol>
+        <symbol id="i-siren" viewBox="0 0 24 24"><path d="M6 20v-5a6 6 0 0 1 12 0v5"/><path d="M4 20h16"/><path d="M12 5.5V3M5.4 7.4 3.9 5.9M18.6 7.4 20.1 5.9"/></symbol>
+        <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.5 4a4.5 4.5 0 0 0-5.9 5.9L4 14.5 9.5 20l4.6-4.6A4.5 4.5 0 0 0 20 9.5l-2.8 2.8-2.5-2.5z"/></symbol>
+        <symbol id="i-msg" viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4.5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></symbol>
+        <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M8.4 9.2h7.2M10.2 9.2v6M13.8 9.2v6"/></symbol>
+        <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2.8" width="6" height="11" rx="3"/><path d="M5.5 11.4a6.5 6.5 0 0 0 13 0"/><path d="M12 17.9V21"/></symbol>
+        <symbol id="i-pharmacy" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M12 9v7M8.5 12.5h7"/></symbol>
+        <symbol id="i-hospital" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 7.2v5M9.5 9.7h5"/><path d="M9 21v-3.6h6V21"/></symbol>
+        <symbol id="i-metro" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="13" rx="4"/><path d="M5 11h14"/><circle cx="9" cy="13.6" r="0.7"/><circle cx="15" cy="13.6" r="0.7"/><path d="M8.6 20l1.4-4M15.4 20 14 16"/></symbol>
+        <symbol id="i-cinema" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5M16 4v5"/><path d="M10.5 12.6l4.5 2.3-4.5 2.3z"/></symbol>
+        <symbol id="i-library" viewBox="0 0 24 24"><path d="M4.5 4h4v16h-4z"/><path d="M10.5 4h4v16h-4z"/><path d="M16.6 5.2l3.4 14.2-3.2.8-3.4-14.2z"/></symbol>
+        <symbol id="i-mosque" viewBox="0 0 24 24"><path d="M4 21V11a8 8 0 0 1 16 0v10"/><path d="M2.5 21h19"/><path d="M9.5 21v-4.6a2.5 2.5 0 0 1 5 0V21"/><path d="M12 3v2.4"/></symbol>
+        <symbol id="i-restaurant" viewBox="0 0 24 24"><path d="M7 3v7.6a2.2 2.2 0 0 0 4.4 0V3"/><path d="M9.2 10.6V21"/><path d="M16.6 3c-1.7 1.7-1.7 5.2 0 6.9V21"/></symbol>
+        <symbol id="i-fuel" viewBox="0 0 24 24"><rect x="3.5" y="4" width="9" height="17" rx="2"/><path d="M6 8h4"/><path d="M12.5 9h3a2 2 0 0 1 2 2v6a1.6 1.6 0 0 0 3.2 0V9.6L18 6.4"/></symbol>
+        <symbol id="i-tyre" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v5.3M12 15.2v5.3M3.5 12h5.3M15.2 12h5.3"/></symbol>
+        <symbol id="i-jack" viewBox="0 0 24 24"><path d="M12 3.5 20 18.6H4z"/><path d="M3.5 21h17"/><path d="M12 9.6v4"/></symbol>
+        <symbol id="i-battery" viewBox="0 0 24 24"><rect x="2.5" y="8" width="16" height="8" rx="2"/><path d="M21 10.6v2.8"/><path d="M11.2 9.4 8.4 12.6h2.9L10 15.6l3.5-3.9h-2.9z"/></symbol>
+        <symbol id="i-tow" viewBox="0 0 24 24"><path d="M2 16V7h9v9"/><path d="M11 10h4.4L19 13.6V16"/><circle cx="6.5" cy="17.6" r="2"/><circle cx="16.5" cy="17.6" r="2"/><path d="M2 16h2.5M8.5 16h6"/></symbol>
+        <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M12 3.4 19 20l-7-4-7 4z"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.6 9.6 17.7 20 6.9"/></symbol>
+        <symbol id="i-night" viewBox="0 0 24 24"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4 8.6 8.6 0 1 0 20 14.6z"/><path d="M16.6 6.4v3M15.1 7.9h3"/></symbol>
+        <symbol id="i-police" viewBox="0 0 24 24"><path d="M12 3l7.2 2.9v6.2c0 4.6-3.1 7.8-7.2 9.2-4.1-1.4-7.2-4.6-7.2-9.2V5.9z"/><path d="M12 9.4l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/></symbol>
+        <symbol id="i-atm" viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="14" rx="2.4"/><path d="M2.8 10.2h18.4"/><path d="M6.4 15h4.2M15 15h2.6"/></symbol>
+        <symbol id="i-bus" viewBox="0 0 24 24"><rect x="4" y="3.6" width="16" height="13" rx="3"/><path d="M4 10.4h16"/><path d="M8 16.6v1.8M16 16.6v1.8"/><path d="M7.4 13.4h1.4M15.2 13.4h1.4"/></symbol>
+    </svg>
+    <div class="container">
 
-<div class="header">
-    <div class="user-tag" id="user_display">جاري التعرف...</div>
-    <h2 style="margin:0; color:var(--accent);">نُورك</h2>
-    <i class="fas fa-moon" id="theme_toggle" onclick="toggleTheme()" style="font-size: 1.5rem; cursor: pointer; color: var(--accent);"></i>
-</div>
+        <header id="sec-home">
+            <div class="app-title">
+                <h1>SOS Global</h1>
+                <p id="txt-subtitle">استغاثة سريعة ومشاركة موقعك</p>
+            </div>
+            <button class="pi-badge" id="piUser" type="button">Pi</button>
+        </header>
 
-<div class="controls-bar" id="reading_tools" style="display:none;">
-    <button class="btn-tool" onclick="adjustFont(2)"><i class="fas fa-plus-circle"></i></button>
-    <button class="btn-tool" onclick="adjustFont(-2)"><i class="fas fa-minus-circle"></i></button>
-    <button class="btn-tool" onclick="saveBookmark()"><i class="fas fa-bookmark"></i></button>
-    <button class="btn-tool" onclick="loadBookmark()"><i class="fas fa-history"></i></button>
-</div>
+        <div class="voice-bar" id="voiceBar" hidden>
+            <span class="voice-dot"></span><span id="voiceBarText">بيسمع كلمة السر</span>
+        </div>
 
-<div class="container" id="view_area"></div>
+        <div class="level-rail" id="levelRail">
+            <button class="lvl-tab" id="btn-low" type="button" data-level="low">
+                <svg class="ico" aria-hidden="true"><use href="#i-leaf"></use></svg>
+                <span class="lvl-name" id="tab-low">عادي</span>
+                <span class="lvl-sub" id="tab-low-sub">قريب منك</span>
+            </button>
+            <button class="lvl-tab" id="btn-med" type="button" data-level="med">
+                <svg class="ico" aria-hidden="true"><use href="#i-car"></use></svg>
+                <span class="lvl-name" id="tab-med"> معامل</span>
+                <span class="lvl-sub" id="tab-med-sub">عطلة في الطريق</span>
+            </button>
+            <button class="lvl-tab" id="btn-high" type="button" data-level="high">
+                <svg class="ico" aria-hidden="true"><use href="#i-siren"></use></svg>
+                <span class="lvl-name" id="tab-high"></span>
+                <span class="lvl-sub" id="tab-high-sub">استغاثة فورية</span>
+            </button>
+        </div>
 
-<nav class="nav-bar">
-    <button class="nav-link" onclick="loadPage('quran', this)"><i class="fas fa-book-quran"></i>القرآن</button>
-    <button class="nav-link" onclick="loadPage('azkar', this)"><i class="fas fa-hands-praying"></i>الأذكار</button>
-    <button class="nav-link" onclick="loadPage('sebha', this)"><i class="fas fa-fingerprint"></i>المسبحة</button>
-    <button class="nav-link" onclick="handlePay()" style="color: var(--gold);"><i class="fas fa-heart"></i>دعم نُورك</button>
-</nav>
+        <div class="home-status" id="homeStatus">
+            <span class="chip تحذير" id="chipGeo"><span class="dot"></span><span id="chipGeoText">بنحدد موقعك</span><span id="chipGeoNum" dir="ltr"></span></span>
+            <span class="chip" id="chipAlert" مخفي><span class="dot"></span><span id="chipAlertText"></span><span id="chipAlertTime" dir="ltr"></span></span>
+            <button class="chip" id="chipWho" type="button"><span class="dot"></span><span id="chipWhoText"></span></button>
+        </div>
 
-<script>
-const Pi = window.Pi;
-Pi.init({ version: "2.0", sandbox: false });
+        <div class="level-panel" id="panel-low">
+            <div class="level-card">
+                <div class="panel-head">
+                    <svg class="ico" aria-hidden="true"><use href="#i-pin"></use></svg>
+                    <span class="panel-title" id="nearTitle">قريب منك</span>
+                </div>
+                <p class="panel-sub" id="nearSub"></p>
+                <div class="choose-row">
+                    <button class="choose-btn" id="btnOpenNear" type="button">
+                        <span id="nearOpenLabel">افتح تجاربات</span>
+                    </button>
+                </div>
+                <div class="ico-grid" id="nearGrid" hidden></div>
+                <p class="near-status" id="nearStatus"></p>
+                <div class="near-list" id="nearList"></div>
+                <div class="row" id="nearActions" hidden style="margin-top:10px;">
+                    <button class="action-btn Small green" id="btnNearMaps" type="button">خرائط جوجل</button>
+                    <button class="action-btn small grey" id="btnNearAgain" type="button">إعادة</button>
+                </div>
+                <p class="osm-credit" id="osmCredit">بيانات الأماكن © مساهمو OpenStreetMap</p>
+            </div>
+        </div>
 
-let appState = {
-    font: parseInt(localStorage.getItem('noork_font')) || 24,
-    count: parseInt(localStorage.getItem('noork_count')) || 0,
-    currentJuz: null,
-    user: null
-};
+        <div class="level-panel" id="panel-med" hidden>
+            <div class="level-card">
+                <div class="panel-head">
+                    <svg class="ico" aria-hidden="true"><use href="#i-car"></use></svg>
+                    <span class="panel-title" id="roadTitle">محتاج ايه؟</span>
+                </div>
+                <p class="panel-sub" id="roadSub"></p>
+                <div class="choose-row">
+                    <button class="choose-btn" id="btnOpenRoad" type="button">
+                        <span id="roadOpenLabel">افتح تجاربات</span>
+                    </button>
+                </div>
+                <div class="ico-grid three" id="roadGrid" hidden></div>
+                <p class="hint" id="roadWho"></p>
+                <div id="roadPreviewWrap" hidden>
+                    <pre class="msg-preview" id="roadPreview" dir="auto"></pre>
+                    <div id="roadContacts"></div>
+                    <div class="row" style="margin-top:8px;">
+                        <button class="action-btn small grey" id="btnRoadCopy" type="button"> نسخة</button>
+                        <button class="action-btn small grey" id="btnRoadClose" type="button"> إغلاق</button>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-// رجعتلك كل الأذكار الأصلية اللي كنتِ مختاراها
-const azkarData = {
-    'أذكار الصباح': [
-        "أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له",
-        "يا حي يا قيوم برحمتك أستغيث أصلح لي شأني كله ولا تكلني إلى نفسي طرفة عين",
-        "اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور",
-        "اللهم إني أسألك خير هذا اليوم فتحه ونصره ونوره وبركته وهداه",
-        "رضيت بالله رباً وبالإسلام ديناً وبمحمد صلى الله عليه وسلم نبياً"
-    ],
-    'أذكار المساء': [
-        "أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له",
-        "اللهم ما أمسى بي من نعمة أو بأحد من خلقك فمنك وحدك لا شريك لك",
-        "بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم",
-        "اللهم بك أمسينا، وبك أصبحنا، وبك نحيا، وبك نموت، وإليك المصير"
-    ],
-    'أدعية قرآنية': [
-        "ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار",
-        "ربنا لا تزغ قلوبنا بعد إذ هديتنا وهب لنا من لدنك رحمة",
-        "رب إني لما أنزلت إلي من خير فقير",
-        "رب لا تذرني فرداً وأنت خير الوارثين",
-        "لا إله إلا أنت سبحانك إني كنت من الظالمين"
-    ],
-    'أدعية نبوية': [
-        "اللهم إنك عفو تحب العفو فاعف عنا",
-        "اللهم إني أسألك الهدى والتقى والعفاف والغنى",
-        "يا مقلب القلوب ثبت قلبي على دينك",
-        "اللهم اغفر لي ولوالدي وللمؤمنين والمؤمنات"
-    ],
-    'أذكار النوم': [
-        "باسمك اللهم أموت وأحيا",
-        "اللهم قني عذابك يوم تبعث عبادك",
-        "الحمد لله الذي أطعمنا وسقانا وكفانا وآوانا"
-    ]
-};
+        <div class="level-panel" id="panel-high" hidden>
+            <div class="sos-card sos-hero" id="sosCard">
+                <h2 id="txt-sos-title">مركز الاستغاثة الفوري</h2>
+                <button class="sos-btn" id="sosBtn" type="button" aria-label="SOS">استغاثة</button>
+                <p class="sos-caption" id="sosCaption"></p>
+                <p class="sos-note" id="sosLocalNote"></p>
+                <div class="sos-note" id="lastAlertBox" hidden style="margin-top:10px;"></div>
+            </div>
+        </div>
 
-const surahNames = ["الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
+        <div class="section-card alarm-panel" id="alarmPanel" hidden>
+            <h3><svg class="ico h3-ico" aria-hidden="true"><use href="#i-siren"></use></svg><span id="alarmTitle">الإنذار شغال</span></h3>
+            <div class="alarm-timer" id="alarmTimer"></div>
+            <button class="big-safe" id="btnImSafe" type="button">أنا بخير — و التدخين</button>
+            <p class="hint" id="alarmWho" style="margin-top:10px;"></p>
+        </div>
 
-async function onIncompletePayment(payment) {
-    return fetch('/api/complete', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ paymentId: payment.identifier, txid: payment.transaction.txid })
-    });
-}
+        <div class="section-card" id="sec-send" hidden>
+            <h3><svg class="ico h3-ico" aria-hidden="true"><use href="#i-msg"></use></svg><span id="sendTitle">الرسالة والموقع</span></h3>
+            <p class="hint" id="sendStatus"></p>
+            <p class="hint" id="sendWho"></p>
+            <pre class="msg-preview" id="msgPreview" dir="auto"></pre>
+            <div class="row" style="margin-top:10px;">
+                <button class="action-btn small green" id="btnCall" type="button">اتصال</button>
+                <button class="action-btn small" id="btnSms" type="button"> توقيع رسالة نصية قصيرة</button>
+                <button class="action-btn Small grey" id="btnCopy" type="button">نسخة الرسالة</button>
+            </div>
+            <div id="quickContacts" style="margin-top:10px;"></div>
+            <p class="hint" id="sendFallback" style="margin-top:10px;"></p>
+        </div>
 
-// دالة التعرف على المستخدم
-async function init() {
-    try {
-        const auth = await Pi.authenticate(['username', 'payments'], onIncompletePayment);
-        appState.user = auth.user;
-        document.getElementById('user_display').innerText = auth.user.username;
-    } catch(e) {
-        console.error("Auth Error:", e);
-        document.getElementById('user_display').innerText = "زائر";
-    }
-    loadPage('quran', document.querySelectorAll('.nav-link')[0]);
-}
+        <div class="section-card" id="sec-gps">
+            <h3><svg class="ico h3-ico" aria-hidden="true"><use href="#i-pin"></use></svg><span id="txt-gps-title">موقعي (GPS)</span></h3>
+            <div class="geo-line" id="geoStatus"></div>
+            <div class="geo-line geo-coords" id="geoCoords" dir="ltr"></div>
+            <div class="geo-line geo-meta" id="geoMeta"></div>
+            <button class="action-btn" id="btn-gps" type="button">تحديث موقعي</button>
+        </div>
 
-function loadPage(page, btn) {
-    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
-    if(btn) btn.classList.add('active');
-    const view = document.getElementById('view_area');
-    document.getElementById('reading_tools').style.display = (page === 'quran')? 'flex' : 'none';
+        <div class="section-card" id="sec-contacts">
+            <h3><svg class="ico h3-ico" aria-hidden="true"><use href="#i-people"></use></svg><span id="contactsTitle">قايمة</span></h3>
+            <p class="hint" id="contactsHint"></p>
+            <div id="contactList"></div>
+            <div class="row" style="margin-top:10px;">
+                <input type="text" id="contactName" autocomplete="off">
+                <input type="tel" id="contactPhone" inputmode="tel" dir="ltr" autocomplete="off">
+            </div>
+            <button class="action-btn green" id="btnAddContact" type="button">إضافة</button>
+        </div>
 
-    if(page === 'quran') {
-        view.innerHTML = '<h3 class="category-title">الفهرس</h3>';
-        for(let i=1; i<=114; i++) {
-            view.innerHTML += `<div class="card" onclick="fetchQuran(${i})">
-                <span><i class="fas fa-book" style="margin-left:10px; color:var(--accent)"></i> ${i}. سورة ${surahNames[i-1]}</span>
-                <i class="fas fa-chevron-left"></i>
-            </div>`;
+        <div class="section-card" id="sec-community">
+            <h3><svg class="ico h3-ico" aria-hidden="true"><use href="#i-help"></use></svg><span id="commTitle">طلبات المساعدة</span></h3>
+            <p class="hint" id="commHint"></p>
+            <textarea id="helpInput"></textarea>
+            <label class="hint" style="display:flex;align-items:center;gap:8px;margin:8px 0;">
+                <input type="checkbox" id="helpGeo" style="width:auto;">
+                <span id="helpGeoLabel">أضف موقعي للرسالة</span>
+            </label>
+            <button class="action-btn" id="btnPrepareHelp" type="button">جهّز رسالة مساعدة</button>
+            <p class="hint" id="helpWho"></p>
+            <div id="helpPreviewWrap" hidden>
+                <pre class="msg-preview" id="helpPreview" dir="auto"></pre>
+                <div id="helpContacts"></div>
+                <button class="action-btn grey small" id="btnCopyHelp" type="button">زر</button>
+            </div>
+            <div id="requestList" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="section-card" id="sec-pi">
+            <h3><svg class="ico h3-ico" aria-hidden="true"><use href="#i-coin"></use></svg><span id="piTitle">دعم التطبيق (Pi)</span></h3>
+            <p class="hint" id="piDesc"></p>
+            <div class="levels" style="margin-top:0;">
+                <button class="level-btn lvl-low" type="button" data-amount="1">1 π</button>
+                <button class="level-btn lvl-low" type="button" data-amount="5">5 π</button>
+                <button class="level-btn lvl-low" type="button" data-amount="10">10 π</button>
+            </div>
+            <button class="action-btn green" id="btn-pi" type="button"> ركض</button>
+            <p class="hint" id="piStatus" style="margin-top:10px;"></p>
+        </div>
+
+        <div class="section-card" id="sec-voice">
+            <h3><svg class="ico h3-ico" aria-hidden="true"><use href="#i-mic"></use></svg><span id="voiceTitle">كلمة السر الصوتية</span></h3>
+            <p class="hint" id="voiceHint"></p>
+            <input type="text" id="phraseInput" autocomplete="off">
+            <label class="hint" style="display:flex;align-items:center;gap:8px;margin:10px 0 0;">
+                <input type="checkbox" id="voiceToggle" style="width:auto;">
+                <span id="voiceToggleLabel">تشغيل الاستماع</span>
+            </label>
+            <p class="hint" id="voiceState" style="margin-top:8px;"></p>
+        </div>
+
+        <div class="section-card" id="sec-settings">
+            <h3><svg class="ico h3-ico" aria-hidden="true"><use href="#i-gear"></use></svg><span id="settingsTitle">الإعدادات</span></h3>
+
+            <div class="setting-row">
+                <label id="lbl-lang" for="langSelect">اللغة</label>
+                <select id="langSelect" class="select-box">
+                    <option value="ar">العربية (Arabic)</option>
+                    <option value="en">الإنجليزية</option>
+                    <option value="fr">الفرنسية</option>
+                    <option value="es">Español</option>
+                </select>
+            </div>
+
+            <div class="setting-row">
+                <label id="lbl-sound" for="soundSelect">أصوات الأزرار</label>
+                <select id="soundSelect" class="select-box">
+                    <option value="on">مفعولة</option>
+                    <option value="off">مكتوم</option>
+                </select>
+                <p class="hint" id="soundNote" style="margin-top:6px;"></p>
+            </div>
+
+            <div class="setting-row">
+                <label id="lbl-cd" for="countdownSelect">مدة العد التنازلي</label>
+                <select id="countdownSelect" class="select-box">
+                    <option value="3">3</option>
+                    <option value="5">5</option>
+                    <option value="10">10</option>
+                </select>
+            </div>
+
+            <div class="setting-row">
+                <label style="display:flex;align-items:center;gap:8px;">
+                    <input type="checkbox" id="shakeToggle" style="width:auto;">
+                    <span id="lbl-shake">تشغيل الاستغاثة</span>
+                </label>
+                <p class="hint" id="shakeNote" style="margin-top:6px;"></p>
+            </div>
+
+            <div class="setting-row">
+                <label id="lbl-wp"> خلفية الشاشة</label>
+                <div class="wallpaper-options">
+                    <div class="wp-circle" style="background: #e0f2fe;" data-wp="default"></div>
+                    <div class="wp-circle" style="background: #d1fae5;" data-wp="calm-green"></div>
+                    <div class="wp-circle" style="background: #fef3c7;" data-wp="warm-sand"></div>
+                    <div class="wp-circle" style="background: #ffffff;" data-wp="clean-white"></div>
+                </div>
+            </div>
+
+            <p class="hint" id="voiceBlocked" hidden style="margin-top:6px;"></p>
+            <p class="hint" id="hwNote" style="margin-top:6px;"></p>
+            <p class="hint" id="extNote" style="margin-top:6px;"></p>
+            <button class="action-btn grey" id="btn-theme" type="button">ليلي / رمادي</button>
+            <button class="action-btn red" id="btnReset" type="button" style="margin-top:10px;"> مسح كل بيانات الجهاز</button>
+        </div>
+    </div>
+
+    <div class="footer-nav">
+        <button class="nav-item" type="button" data-goto="sec-home"><svg class="ico" aria-hidden="true"><use href="#i-home"></use></svg><span id="nav-home">المديرية</span></button>
+        <button class="nav-item" type="button" data-goto="panel-low"><svg class="ico" aria-hidden="true"><use href="#i-pin"></use></svg><span id="nav-near">قريب مني</span></button>
+        <button class="nav-item" type="button" data-goto="sec-contacts"><svg class="ico" aria-hidden="true"><use href="#i-people"></use></svg><span id="nav-contacts">المواصلات</span></button>
+        <button class="nav-item" type="button" data-goto="sec-community"><svg class="ico" aria-hidden="true"><use href="#i-help"></use></svg><span id="nav-community">المساعدة</span></button>
+        <button class="nav-item" type="button" data-goto="sec-settings"><svg class="ico" aria-hidden="true"><use href="#i-gear"></use></svg><span id="nav-settings">الإعدادات</span></button>
+    </div>
+
+    <div class="overlay" id="overlay" hidden role="alertdialog" aria-modal="true">
+        <div class="overlay-num" id="ovNum">5</div>
+        <h2 id="ovTitle"></h2>
+        <p id="ovHint"></p>
+        <button class="overlay-cancel" id="ovCancel" type="button"></button>
+    </div>
+
+    <div class="toast" id="toast" hidden></div>
+
+    <script>
+    (function () {
+        "استخدام صارم"؛
+
+        var STORE_KEY = "sosGlobal.v2";
+
+        var LEVELS = {
+            منخفض: { مفتاح: "منخفض"، لون: "#059669"، مللي ثانية: 900، اهتزاز: [90]، تكرارات: 1 },
+            med: { key: "med", color: "#d97706", ms: 2600, vibrate: [180, 110, 180, 110, 180], repeats: 3 },
+            عالي: { مفتاح: "عالي"، لون: "#dc2626"، مللي ثانية: 31500، اهتزاز: لا شيء، تكرارات: 7 }
+        };
+        var LEVEL_KEYS = ["منخفض"، "متوسط"، "مرتفع"]؛
+
+        var I18N = {
+            ar: {
+                عنوان المستند: "SOS Global",
+                subtitle: "استغاثة سريعة ومشاركة موقعك",
+                sosTitle: "مركز الاستغاثة للرصيد",
+                LevelHint: "اختر درجة الخطر:"،
+                lvlLow: "طلب مساعدة"، lvlMed: "متوسط"، lvlHigh: "شديد"،
+                capLow: "هي العامل: نغمة قصيرة هادية.",
+                capMed: "هيشتغل: نغمة 3 مرات + اهتزاز.",
+                capHigh: "هي العمل: أقصى ما تدوس أنا بخير (بحد أقصى 3 دقايق) + اهتزاز + وميض.",
+                descLow: "للتنبيه البسيط، زي لا يريد يستلف حاجة. نغمة واحدة قصيرة بصوت صوتي.",
+                descMed: "تنبيه جاد بس مش. تنبيه مرة اخرى.",
+                descHigh: "إنذار كامل: صفارة عالية مستمرة حتى النهاية ما دوس أنا بخير، بحد أقصى 3 دقائق، مع اهتزاز ووميض الشاشة.",
+                sosNote: "الإنذار ده على جهازك بس. محدش بيوصله حاجة غير لما تدوس في الرسالة.",
+                ovTitle: "الاستغاثة ستبدأ"،
+                ovHint: "دوس إلغاء الضغط بالغلط.",
+                إلغاء: "إلغاء"،
+                toastCanceled: "اتلغى. مفيش حاجة حصلت.",
+                alarmTitle: "الإنذار جري",
+                AlarmLeft: "باقي {s} ثانية"،
+                AlarmEnded: "الإنذار خلص. لش محتاج تبعت الرسالة النهائية.",
+                imSafe: "أنا بخير — وقّف الإنذار"،
+                safeTitle: "الإنذار وقف",
+                SafeHint: "لو حبيب تطمن اللي في قايمة الطوارئ، ابعتلهم رسالة إنك بخير.",
+                sendTitle: "الرسالة والأرض"،
+                sendPreparing: "بندور على موقعك تقريبًا...",
+                sendReady: "الرسالة جاهزة. دوس إرسال.",
+                sendNoFix: "لسه مفيش قراءة جديدة. ممكن تبعت بالموقع الأخير المحفوظ.",
+                sendFallback: "لو تطبيق الرسائل مفتحش، دوس نسخة وابعت الرسالة بنفسك.",
+                btnCall: "اتصال"، btnSms: "رسالة SMS"، btnCopy: "نسخة الرسالة"،
+                منقول: "الرسالة اتنسخت.", CopyFail: "النسخ مش شغال. حدد النص وانسخه بإيدك.",
+                msgSosTitle: "🚨 استغاثة SOS Global",
+                msgSosBody: "أنا بحاجة للمساعدة.",
+                msgSafeTitle: ""أنا بخير — SOS Global"،
+                msgSafeBody: "الإنذار كان بالغلط ومحتاج مساعدة.",
+                msgLoc: "الموقع"، msgNoLoc: "لسه بيتحدد"، msgAcc: "الدقة"،
+                msgUpd: "آخر تحديث للموقع"، msgLevel: "درجة الخطر"، msgTime: "الوقت"،
+                gpsTitle: "📍 موقعي (GPS)"،
+                gpsBtn: "تحديث موقعي",
+                gpsLoating: "بندور على رخيصة..."،
+                gpsFixed: "تم تحديد المواقع عبر الأقمار الصناعية (GPS)."،
+                gpsAcc: "الصحيح",
+                qEx: "ممتازة"، qGood: "جيدة"، qFair: "متوسطة"، qPoor: "ضعيفة"،
+                gpsAgoS: "من {s} ثانية"، gpsAgoM: "من {m} دقيقة"،
+                gpsLast: "دي آخر قراءة محفوظة على الجهاز.",
+                gpsDenied: "العلم مرفوض.",
+                gpsDeniedSteps: "افتح متصفح Pi، دوس على علامة القفل بجانب العنوان، اختار الأذونات ثم اختر الموقع واختار السماح. على الآيفون كمان: الإعدادات ثم متصفح Pi ثم الموقع ثم أثناء الاستخدام. وبعدين ارجع واضغط تحديث موقعي.",
+                gpsUnavail: " إشارة الـ GPS مش دلوقتي.
+                gpsTimeout: "الـ GPS خد وقت إضافي من أجل. بنجرب تاني...",
+                gpsUnsupported: "المتصفح ده مش بيدعم تحديد الموقع.",
+                cTitle: "👥 قايمة طوارئ"،
+                تلميح: "أرقام بتتحفظ على جهازك بس، وببتستخدمها أزرار الاتصال والرسالة.",
+                cEmpty: "لسه مفيش أرقام. ضيف رقم واحد على الأقل.",
+                cName: "الاسم"، cPhone: "الرقم مع كود البلد"،
+                cAdd: "إضافة"، cCall: "اتصال"، cSms: "رسالة"، cDel: "حذف"،
+                cMax: "الحد الأقصى 3 أرقام.",
+                cBadPhone: "اكتب رقم صحيح (6 أرقام على الأقل)."،
+                nTitle: "📝 ملاحظاتي"،
+                nHint: "بتتحفظ على جهازك بس، ومحدش بيقرأها.",
+                nPh: "اكتب ملاحظة..."، nSave: "حفظ"، nEmpty: "مفيش ملاحظات.",
+                محفوظ: "اتحفظ."، محذوف: "اتمسح".
+                piTitle: "🪙 دعم التطبيق (Pi)"،
+                piDesc: "التبرع بالـ Pi يساعد في تشغيل التطبيق وتطويره.",
+                piAmount: "المبلغ"، piDonate: "تبرع"،
+                piSignInFirst: "سجّل دخول بـ Pi الأول.",
+                piNeedBrowser: "الدفع بيشتغل جوه Pi Browser بس.",
+                piProcessing: "اتفتحت نافذة الدفع..."،
+                piDone: "تم إنجاز.",
+                piError: "الدفع ما حصلش.",
+                piCanceled: "اتلاجى اقتناء.,
+                piSignIn: "سجل دخول بـ Pi"،
+                piUnavailable: "مش متاح"،
+                setTitle: "⚙️"
+                setLang: "اللغة"، setSounds: "أصوات الأزرار"،
+                sOn: "مفعّلة"، sOff: "مكتومة"،
+                ملاحظة: "الكتم أصوات بيسكت الأزرار بس. إنذار الإغاثة ما بسكتش دكتور.",
+                setWp: "الصفحة الرئيسية،"
+                wpDefault: "افتراضي"، wpGreen: "أخضر هادي"، wpSand: "رمال دافية"، wpWhite: "أبيض ناصع"،
+                setTheme: "ليلي / شعاعي"،
+                setReset: "مسح كل البيانات من الجهاز"،
+                resetAsk: "ده هي مسح الأرقام والملاحظات والموقع المحفوظ. متأكد؟",
+                resetDone: "اتبوع الكل.,
+                navHome: "الرئيسية"، navGps: "الموقع"، navجهات الاتصال: "الطوارئ"، navملاحظات: "ملاحظاتي"، إعدادات التنقل: "الإعدادات"
+            },
+            en: {
+                عنوان المستند: "SOS Global | ساعدوني من فضلكم"،
+                العنوان الفرعي: "ساعدني من فضلك"،
+                عنوان الرسالة: "مركز الطوارئ SOS"،
+                تلميح المستوى: "اختر مستوى الخطر:"،
+                lvlLow: "طلب مساعدة"، lvlMed: "متوسط"، lvlHigh: "شديد".
+                capLow: "سيعزف: نغمة قصيرة ناعمة واحدة."،
+                capMed: "سيقوم بتشغيل: نغمة تتكرر 3 مرات، مع اهتزاز."،
+                capHigh: "سيتم تشغيل: منبه يستمر في الرنين حتى تضغط على زر "أنا بأمان" (بحد أقصى 3 دقائق)، مع اهتزاز ووميض."،
+                الوصف: "للأمور الصغيرة، مثل طلب استعارة شيء ما. نبرة قصيرة وهادئة."
+                وصف طبي: "تنبيه جاد، وليس إنذارًا كاملاً. نغمة أوضح، ثلاث مرات."
+                الوصف العالي: "إنذار كامل: صفارة إنذار عالية تستمر في العمل حتى تضغط على زر "أنا بأمان"، لمدة 3 دقائق كحد أقصى، مع اهتزاز ووميض الشاشة."،
+                ملاحظة: "هذا التنبيه موجود على هاتفك فقط. لن يتم إخطار أي شخص حتى تضغط على زر الإرسال."
+                عنوان الفيديو: "ستبدأ عملية الاستغاثة".
+                تلميح: "اضغط على إلغاء إذا كان هذا خطأً."،
+                إلغاء: "إلغاء"،
+                تم إلغاء الحدث: "تم الإلغاء. لم يحدث شيء."،
+                alarmTitle: "تشغيل المنبه"،
+                alarmLeft: "{s} ثانية متبقية",
+                انتهى الإنذار: "انتهى الإنذار. ما زلت بحاجة إلى إرسال رسالة."،
+                أنا بأمان: "أنا بأمان - أوقفوا الإنذار".
+                safeTitle: "تم إيقاف الإنذار"،
+                نصيحة آمنة: "لطمأنة جهات الاتصال في حالات الطوارئ، أرسل لهم رسالة تفيد بأنك بخير."
+                sendTitle: "الرسالة والموقع"،
+                sendPreparing: "جارٍ الحصول على تحديد موقع عالي الدقة..."
+                sendReady: "الرسالة جاهزة. اضغط على إرسال."،
+                sendNoFix: "لا يوجد حل جديد حتى الآن. يمكنك الإرسال باستخدام الموقع المحفوظ الأخير."،
+                sendFallback: "إذا لم يفتح تطبيق الرسائل، اضغط على نسخ وأرسلها بنفسك."،
+                btnCall: "اتصال"، btnSms: "رسالة نصية قصيرة"، btnCopy: "نسخ الرسالة".
+                تم النسخ: "تم نسخ الرسالة."، فشل النسخ: "فشل النسخ. حدد النص وانسخه بنفسك."
+                عنوان رسالة الاستغاثة: "🚨 تنبيه استغاثة عالمي"،
+                نص رسالة الاستغاثة: "أحتاج إلى مساعدة."،
+                عنوان الرسالة الآمنة: "✅ أنا بأمان - SOS Global"
+                رسالة من SafeBody: "كان الإنذار خطأً ولا حاجة للمساعدة."
+                msgLoc: "الموقع"، msgNoLoc: "لا يزال قيد التحديد"، msgAcc: "الدقة".
+                msgUpd: "تم تحديث الموقع"، msgLevel: "مستوى الخطر"، msgTime: "الوقت"،
+                عنوان GPS: "📍 موقعي (GPS)"
+                زر GPS: "تحديث موقعي"
+                تحديد الموقع عبر نظام تحديد المواقع العالمي (GPS): "جارٍ الحصول على موقعك..."
+                gpsFixed: "تم تحديد الموقع عبر أقمار GPS الصناعية."،
+                gpsAcc: "الدقة"،
+                qEx: "ممتاز"، qGood: "جيد"، qFair: "مقبول"، qPoor: "ضعيف".
+                gpsAgoS: "{s}s ago", gpsAgoM: "{m} min ago",
+                gpsLast: "هذه هي آخر قراءة تم حفظها على هذا الجهاز."،
+                رفض نظام تحديد المواقع العالمي (gpsDenied): "الموقع محظور."،
+                خطوات حل مشكلة رفض الوصول إلى الموقع: "في متصفح Pi، انقر على أيقونة القفل بجوار العنوان، ثم افتح الأذونات، ثم الموقع، ثم السماح. على iPhone أيضًا: الإعدادات، متصفح Pi، الموقع، أثناء الاستخدام. ثم ارجع واضغط على تحديث موقعي."
+                gpsUnavail: "إشارة نظام تحديد المواقع العالمي (GPS) غير متوفرة حاليًا. انتقل إلى مكان مفتوح وحاول مرة أخرى."
+                مهلة نظام تحديد المواقع العالمي (GPS): "استغرق نظام تحديد المواقع العالمي وقتًا طويلاً. جارٍ المحاولة مرة أخرى..."
+                gpsUnsupported: "هذا المتصفح لا يدعم تحديد الموقع."
+                عنوان الرسالة: "👥 جهات الاتصال في حالات الطوارئ"
+                ملاحظة: "تم حفظ هذه الأرقام على هذا الجهاز فقط. تستخدم أزرار الاتصال والرسائل هذه الأرقام."
+                cEmpty: "لا توجد أرقام بعد. أضف رقمًا واحدًا على الأقل."،
+                cName: "الاسم"، cPhone: "رقم الهاتف مع رمز البلد"،
+                cAdd: "إضافة"، cCall: "اتصال"، cSms: "رسالة نصية قصيرة"، cDel: "حذف".
+                الحد الأقصى لـ cMax: "ثلاثة أرقام كحد أقصى."،
+                cBadPhone: "أدخل رقمًا صحيحًا (6 أرقام على الأقل)."
+                العنوان: "📝 ملاحظاتي"
+                ملاحظة: "تم حفظها على هذا الجهاز فقط. لا أحد غيره يقرأها."
+                nPh: "اكتب ملاحظة..."، nSave: "حفظ"، nEmpty: "لا توجد ملاحظات حتى الآن."،
+                تم الحفظ: "تم الحفظ."، تم الحذف: "تم الحذف."،
+                piTitle: "🪙 ادعم التطبيق (Pi)"
+                piDesc: "يساعد التبرع بـ Pi في استمرار تشغيل التطبيق وتحسينه."،
+                piAmount: "المبلغ"، piDonate: "تبرع"،
+                piSignInFirst: "سجّل الدخول باستخدام Pi أولاً."،
+                piNeedBrowser: "لا تعمل عمليات الدفع إلا داخل متصفح Pi."
+                piProcessing: "نافذة الدفع مفتوحة..."
+                piDone: "تم الدفع. شكرًا لك."
+                خطأ في عملية الدفع: "لم تتم عملية الدفع بنجاح."
+                piCanceled: "تم إلغاء الدفع."،
+                piSignIn: "تسجيل الدخول باستخدام Pi"
+                piUnavailable: "غير متوفر"،
+                setTitle: "⚙️ الإعدادات",
+                setLang: "اللغة"، setSounds: "أصوات الأزرار"،
+                sOn: "تشغيل"، sOff: "كتم الصوت".
+                ملاحظة: "يؤثر كتم الصوت على أصوات الأزرار فقط. لا يتم كتم صوت منبه الطوارئ أبدًا."
+                setWp: "Wallpaper",
+                wpDefault: "افتراضي"، wpGreen: "أخضر هادئ"، wpSand: "رمل دافئ"، wpWhite: "أبيض نقي".
+                setTheme: "Dark / light",
+                setReset: "مسح جميع البيانات من هذا الجهاز"،
+                سؤال إعادة التعيين: "هذا سيؤدي إلى حذف جهات الاتصال والملاحظات والموقع المحفوظ. هل أنت متأكد؟"
+                resetDone: "تم مسح كل شيء."،
+                navHome: "الرئيسية"، navGps: "الموقع"، navContacts: "جهات الاتصال"، navNotes: "الملاحظات"، navSettings: "الإعدادات"
+            },
+            fr: {
+                docTitle: "SOS Global | Aidez-moi"،
+                العنوان الفرعي: "Aidez-moi s'il vous plaît"،
+                sosTitle: "مركز الطوارئ SOS"،
+                LevelHint: "اختيار المستوى :"،
+                lvlow: "طلب المساعدة"، lvlMed: "Moyen"، lvlHigh: "Grave"،
+                capLow: "Joue: une note Courte et douce.",
+                capMed: "اللعب: ملاحظة متكررة لمدة 3 أيام، مع اهتزاز.",
+                capHigh: "Joue: une Alarme qui continue jusqu'à ce que vous appuyiez sur Je vais bien (3 دقائق كحد أقصى)، والاهتزاز والإشارة.",
+                descLow: "Pour les petites Chooses, comme requester à emprunter quelque المختارة. Une note Courte et discrète.",
+                descMed: "Une تنبيه sérieuse، pas une Alarme complète. Une note plus claire، trois fois.",
+                descHigh: "اكتمل التنبيه: صفارة الإنذار القوية التي تستمر حتى تضغط على Je vais bien، لمدة 3 دقائق إضافية، والاهتزاز، والشاشة التي تومض.",
+                sosNote: "Cette Alarme Reste sur votre téléphone. Personne n'est prévenu avant que vous appuyiez surمبعوث.",
+                ovTitle: "L'alerte va démarrer"،
+                ovHint: "Appuyez sur annuler en cas d'erreur.",
+                إلغاء: "Annuler",
+                toastCanceled: "Annulé. Rien ne s'est passé.",
+                عنوان التنبيه: "إنذار في الدورة"،
+                إنذار اليسار: "{s} ثواني يستقر"،
+                AlarmEnded: "L'alarme est finie. Vous devez encoreمبعوث رسالة.",
+                imSafe: "Je vais bien - إيقاف التنبيه"،
+                safeTitle: "Alarme arrêtée",
+                SafeHint: "Pour rassurer vos Contacts d'Urgence، أرسل رسالة تبعدك عن كل شيء.",
+                sendTitle: "الرسالة والموقف"،
+                sendPreparing: "البحث عن موضع محدد..."،
+                sendReady: "الرسالة جاهزة. اضغط على المبعوث.",
+                sendNoFix: "لم يتم العثور على موضع جديد. يمكنك إرسال الموضع الأخير المسجل.",
+                sendFallback: "إذا لم يتم فتح تطبيق الرسائل، فاضغط على ناسخة وإرسالها إليك.",
+                btnCall: "Appeler"، btnSms: "SMS"، btnCopy: "نسخ الرسالة"،
+                منسوخ: "نسخة الرسالة."، CopyFail: "النسخ مستحيل. حدد النص ونسخ النص."،
+                msgSosTitle: "🚨 تنبيه SOS عالمي"،
+                msgSosBody: "أريد المساعدة.",
+                msgSafeTitle: "✔ Je vais bien - SOS Global"،
+                msgSafeBody: "لقد حدث خطأ، لا داعي للمساعدة.",
+                msgLoc: "الموضع"، msgNoLoc: "في الدورة"، msgAcc: "الدقة"،
+                msgUpd: "اضبط الوضع في اليوم"، msgLevel: "Niveau"، msgTime: "Heure"،
+                عنوان GPS: "📍 موقع ما (GPS)"،
+                gpsBtn: "موضع المحدث"،
+                تحديد موقع GPS: "البحث عن موقعك..."،
+                gpsتم إصلاح: "الموقع الذي يمكن العثور عليه عبر الأقمار الصناعية GPS.",
+                gpsAcc: "الدقة"،
+                qEx: "ممتاز"، qGood: "bonne"، qFair: "moyenne"، qPoor: "faible"،
+                gpsAgoS: "il ya {s}s"، gpsAgoM: "il ya {m} min"،
+                gpsLast: "آخر موضع تم تسجيله على هذا الجهاز.",
+                gpsDenied: "تم حظر التوطين."،
+                gpsDeniedSteps: "في متصفح Pi، اضغط على السلاسل الموجودة على العنوان، ثم افتح الأذونات، ثم الموقع، ثم قم بالسماح. على iPhone أيضًا: الإعدادات، متصفح Pi، الترجمة، طرق الاستخدام. قم بالرجوع ثم المس تحديث الموقع.",
+                gpsUnavail: "إشارة GPS غير متاحة. Mettez-vous dans un endroit dégagé et réessayez.",
+                gpsTimeout: "يعمل نظام تحديد المواقع العالمي (GPS) بسرعة كبيرة. مقال جديد..."،
+                gpsUnsupported: "لا يحتاج هذا المتصفح إلى شحن الترجمة.",
+                cTitle: "👥 جهات الاتصال الطارئة"
+                تلميح: "تم التسجيل على هذا الجهاز بشكل فريد. تستخدم أزرار الاتصال والرسائل هذه الأرقام.",
+                فارغ: "Aucun numéro. Ajoutez-en au moins un.",
+                cName: "Nom"، cPhone: "Numéro avec indicatif"،
+                cAdd: "Ajouter"، cCall: "Appeler"، cSms: "SMS"، cDel: "Supprimer"،
+                cMax: "الحد الأقصى بثلاثة أرقام.",
+                cBadPhone: "أدخل رقمًا صالحًا (6 أرقام في الأقل)."،
+                nTitle: "📝 ملاحظاتي"
+                تلميح: "تم التسجيل على هذا الجهاز الفريد. لا يوجد شخص آخر مضاء.",
+                nPh: "Écrivez une note..."، nSave: "تسجيل"، nEmpty: "Aucune note."،
+                تم الحفظ: "Enregistré."، تم حذفه: "Supprimé."،
+                piTitle: "🪙 Soutenir l'application (Pi)"،
+                piDesc: "Votre don en Pi aide à faire vivre et améliorer l'application.",
+                piAmount: "Montant"، piDonate: "Faire un don"،
+                piSignInFirst: "الاتصال بـ Pi d'abord.",
+                piNeedBrowser: "تعمل الدفعة في متصفح Pi فقط.",
+                piProcessing: "نافذة الدفع مفتوحة..."،
+                piDone: "Paiement Effectué. Merci.",
+                خطأ: "Le paiement n'a pas abouti.",
+                piCanceled: "Paiement annulé.",
+                piSignIn: "Seconnecter avec Pi"،
+                piUnavailable: "غير متوفر"،
+                setTitle: "⚙️ الإعدادات",
+                setLang: "Langue"، setSounds: "Sons des boutons"،
+                sOn: "Activés"، sOff: "Coupés"،
+                ملاحظة: "الوضع كتم الصوت فقط لأبناء الأزرار. L'alarme SOS n'est jamais cupée.",
+                setWp: "Fond d'écran",
+                wpDefault: "Par défaut"، wpGreen: "Vert الهادئ"، wpSand: "Sable chaud"، wpWhite: "Blanc net"،
+                setTheme: "Sombre / clair",
+                setReset: "مسح جميع بيانات هذا الجهاز"،
+                إعادة تعيين السؤال: "هل تريد حذف جهات الاتصال والملاحظات والموضع المسجل. هل تريد؟",
+                تمت إعادة التعيين: "تم مسح كل شيء.",
+                navHome: "الرئيسية"، navGps: "الموضع"، navContacts: "جهات الاتصال"، navNotes: "Notes"، إعدادات nav: "Réglages"
+            },
+            es: {
+                docTitle: "SOS Global | Ayúdame"،
+                العنوان الفرعي: "Ayúdame por Favor"،
+                sosTitle: "مركز الطوارئ SOS"،
+                LevelHint: "مستوى المهارة:"،
+                lvllow: "طلب المساعدة"، lvlMed: "Medio"، lvlHigh: "Grave"،
+                capLow: "Sonará: un tono corto y suave.",
+                capMed: "Sonará: نغمة متكررة 3 مرات، مع اهتزاز.",
+                capHigh: "سونارا: منبه ينبثق باستمرار نبضات جيدة (3 دقائق كحد أقصى)، مع اهتزاز وصوت.",
+                descLow: "لتذكيرك بالأشياء البسيطة، يمكنك اختيار شيء مقدم. نغمة قصيرة ولطيفة.",
+                descMed: "تنبيه متسلسل، ليس إنذارًا كاملاً. نغمة أكثر وضوحًا، ثلاث مرات.",
+                descHigh: "إنذار كامل: صفارة إنذار قوية ستستمر في النبض بشكل جيد، لمدة 3 دقائق كحد أقصى، مع اهتزاز وشاشة عرض.",
+                sosNote: "هذا التنبيه يتم فقط على هاتفك. نادية لا تتلقى أي نبضات.",
+                ovTitle: "التنبيه والبدء"،
+                ovHint: "إلغاء النبض إذا حدث خطأ.",
+                إلغاء: "إلغاء"،
+                نخب ملغى: "Cancelado. No pasó nada.",
+                عنوان المنبه: "إنذار في مارشا"،
+                AlarmLeft: "Quedan {s} segundos"،
+                AlarmEnded: "La Alarma terminó. Aún teenes que ارسال رسالة.",
+                imSafe: "Estoy bien - detener la Alarma"،
+                safeTitle: "Alarma detenida",
+                تلميح آمن: "لتهدئة جهات اتصال الطوارئ الخاصة بك، قم بإرسال رسالة تقول إن الأمر جيد.",
+                sendTitle: "الرسالة والنشر"،
+                sendPreparing: "البحث عن موقعك بدقة..."،
+                sendReady: "الرسالة موجودة. أرسل نبضًا.",
+                sendNoFix: "لا يوجد موضع جديد. يمكنك إرسال آخر مشاركة محمية.",
+                sendFallback: "إذا لم ينقطع تطبيق الرسائل، قم بنسخ النبضة وإرسالها بنفس الطريقة.",
+                btnCall: "Llamar"، btnSms: "SMS"، btnCopy: "Copiar mensaje"،
+                copied: "رسالة منسوخة."، CopyFail: "لا يمكن نسخها. حدد النص والنسخ."،
+                msgSosTitle: "🚨 تنبيه SOS عالمي"،
+                msgSosBody: "Necesito ayuda.,
+                msgSafeTitle: "✅ Estoy bien - SOS Global"،
+                msgSafeBody: "يوجد خطأ في الإنذار، لا حاجة للمساعدة.",
+                msgLoc: "النشر"، msgNoLoc: "في العملية"، msgAcc: "الدقة"،
+                msgUpd: "تحديث الموقع"، msgLevel: "Nivel"، msgTime: "Hora"،
+                gpsTitle: "📍 Mi ubicación (GPS)"،
+                gpsBtn: "تحديث موقعي",
+                gpsLocation: "Buscando tu ubicación..."،
+                نظام تحديد المواقع العالمي (GPS) تم الإصلاح: "تم العثور على نظام تحديد المواقع العالمي (GPS) عبر الأقمار الصناعية.",
+                gpsAcc: "Precisión",
+                qEx: "excelente"، qGood: "buena"، qFair: "media"، qPoor: "débil"،
+                gpsAgoS: "hace {s}s"، gpsAgoM: "hace {m} min"،
+                gpsLast: "آخر قراءة محفوظة على هذا الجهاز.",
+                gpsDenied: "الموقع محظور.,
+                gpsDeniedSteps: "في متصفح Pi، انتقل إلى الاتجاه، عبر الأذونات، ثم حدد الموقع واختر السماح. في iPhone أيضًا: الضبط، ومتصفح Pi، والاستخدام، واستخدام التطبيق. بعد رؤية الموقع وتحديثه.",
+                gpsUnavail: "شبكة GPS غير متاحة. يمكنك فتح مكان مفتوح ومتعمد مرة أخرى.",
+                gpsTimeout: "نظام تحديد المواقع العالمي (GPS) متأخر جدًا. أعيد تشغيله..."،
+                gpsUnsupported: "هذا المتصفح لا يعترف بالموقع.",
+                cTitle: "👥 جهات اتصال الطوارئ"،
+                تلميح: "يتم الحراسة فقط على هذا الجهاز. أزرار الاتصال والرسائل تستخدم هذه الأرقام.",
+                فارغة: "Aún no hay números. Añade al minos uno.",
+                cName: "Nombre"، cPhone: "Número con código de país"،
+                cAdd: "Añadir"، cCall: "Llamar"، cSms: "SMS"، cDel: "Borrar"،
+                cMax: "الحد الأقصى لعدد الأرقام الثلاثة."،
+                cBadPhone: "اكتب رقمًا صالحًا (أقل من 6 أرقام)."،
+                العنوان: "📝 ملاحظاتي"
+                nHint: "Guardadas فقط في هذا الجهاز. Nadie más las lee.",
+                nPh: "اكتب ملاحظة..."، nSave: "Guardar"، nEmpty: "Aún no hay notas.",
+                تم الحفظ: "Guardado."، تم حذفه: "Borrado."،
+                piTitle: "🪙 Apoyar la app (Pi)"،
+                piDesc: "ساعدني في الحفاظ على التطبيق وتحسينه.",
+                piAmount: "استيراد"، piDonate: "Donar"،
+                piSignInFirst: "بدء الجلسة باستخدام الإصدار الأول.",
+                piNeedBrowser: "البطاقات تعمل فقط في متصفح Pi.",
+                piProcessing: "نافذة الدفع مفتوحة..."،
+                piDone: "Pago realizado. Gracias.",
+                خطأ: "لم تكتمل الدفعة.",
+                piCanceled: "تم إلغاء الدفع."،
+                piSignIn: "بدء الجلسة مع Pi"،
+                piUnavailable: "غير متوفر"،
+                setTitle: "⚙️ Ajustes",
+                setLang: "Idioma"، setSounds: "Sonicos de botones"،
+                sOn: "Activados"، sOff: "Silenciados"،
+                ملاحظة: "يؤثر الصمت فقط على أصوات الزر. لا يصمت إنذار SOS.",
+                setWp: "Fondo de pantalla",
+                wpDefault: "Por deffecto"، wpGreen: "Verde suave"، wpSand: "Arena cálida"، wpWhite: "Blanco limpio"،
+                setTheme: "Oscuro / claro",
+                setReset: "استعادة جميع بيانات هذا الجهاز"،
+                إعادة تعيين السؤال: "هل ترغب في إرسال جهات الاتصال الخاصة بك، والملاحظات والموقع المحمي. ¿Seguro؟",
+                resetDone: "تم حذف كل شيء."،
+                navHome: "Inicio"، navGps: "Ubicación"، navContacts: "Contactos"، navNotes: "Notas"، إعدادات nav: "Ajustes"
+            }
+        };
+
+        var EXTRA = {
+            ar: {
+                nTitle: "🤝المجتمع والليالي"،
+                nHint: "لسه مفيش شبكة التعاون بين المستخدمين. اللي بتكتبيه بيت حفظ على جهازك، وانت اللي بتبعته لي تعرفيهم.",
+                nPh: "اكتب اللي محتاجه...",
+                nSave: "جهّز رسالة مساعدة"،
+                nEmpty: "مفيش طلبات محفوظة.",
+                helpMsgTitle: "🤝 طلب مساعدة بسيطة — SOS Global"،
+                helpMsgBody: "لو تقدر تساعد، رد عليّ.",
+                helpIntro: "دي مش استغاثة. اكتب محتاج الليه وونجهّز رسالة تبعتها بنفسك.",
+                helpNoText: "اكتب اللي محتاجه الأول.",
+                helpGeoLabel: "أضف موقعي للرسالة"،
+                btnWhats: "واتساب",
+                navCommunity: "الضرورة",
+                btnSos: "استغاثة"،
+                الآن: "دل فاتي"،
+                lastAlertTitle: "آخر استغاجة"
+                CopyLoc: "نسخ لينك الموقع"،
+                clearAlert: "vo",
+                locPending: "لسه مفيش قراءة موقع محفوظة",
+                voiceTitle: "🎙️ كلمة السر الصوتي"،
+                voiceHint: "اكتب كلمة من كلمتين أو أكتر. لما تقولها والتطبيق مفتوح، الاستغاثة تبدأ لوحدها.",
+                voiceToggleLabel: "تشغيل الاستماع"،
+                voiceListening: "بيسمع كلمة السر دلوقتي"،
+                voiceOff: "الاستماع متوقف"،
+                voiceNeedPhrase: "اكتب كلمة سر من كلمتين على الأقل الأول.",
+                voiceUnsupported: "المتصفح ده مش بيدعم التعرف على الصوت، فكلمة السر الصوتية مش فعالة.",
+                voiceDenied: "الميكروفون مرفوض، فكلمة السر الصوتية مش أساسية. تقدر تسمح بالميكروفون من إعدادات المتصفح.",
+                voiceTriggered: "الاستغاثة اشتغلت بكلمة السر.",
+                voicePhrasePh: "مثال: نجدة نجدة النور القاطع",
+                voiceSuffix: "(بالصوت)",
+                AlarmVoiceTitle: "الإنذار شغال — اشتغل بكلمة السر"،
+                setCountdown: "مدة تقويم عطلتي",
+                ثوانٍ: "{n} ثانية"،
+                setShake: "تشغيل البلوتوث للاستغاثة"،
+                shakeNote: "لو هزيت الموبايل هزة قوية الاستغاثة، تبدأ لوحدها. بيشتغل والتطبيق مفتوح قدامك بس.",
+                hwNote: "يستخدم تطبيق مابيقدرش أزرار الموبايل. لو مش قادر على فتح التطبيق، استخدم زر الطوارئ في الموبايل بنفسه.",
+                AlarmSince: "" شغال من {s} ثانية"،
+                AlarmEnded: "الإنذار وقف لوحده بعد 3 دقايق. لش محتاج تبعت رسالة.",
+                capLow: "هيجهّز لك رسالة مساعدة تبعتيها بنفسك.",
+                descLow: "للطلبات اليومية زي الاستلاف أو طلب حاجة. بتكتب اللي محتاجه، والتطبيق يجهّز رسالة واتساب أو SMS."
+            },
+            en: {
+                العنوان: "🤝 المساعدة المجتمعية واليومية"،
+                ملاحظة: "لا يوجد موجز مشترك بين المستخدمين حتى الآن. ما تكتبه يبقى على جهازك وترسله إلى الأشخاص الذين تعرفهم فقط."
+                nPh: "اكتب ما تحتاجه..."
+                nSave: "إعداد رسالة مساعدة"،
+                nEmpty: "لم يتم حفظ أي طلبات حتى الآن."،
+                عنوان رسالة المساعدة: "🤝 طلب مساعدة بسيط - SOS Global".
+                نص رسالة المساعدة: "إذا كان بإمكانك المساعدة، فأجبني."،
+                helpIntro: "هذه ليست حالة طارئة. اكتب ما تحتاجه وسنقوم بإعداد رسالة ترسلها لنفسك."،
+                helpNoText: "اكتب ما تحتاجه أولاً."،
+                helpGeoLabel: "أضف موقعي"،
+                btnWhats: "واتساب"،
+                navCommunity: "مساعدة"،
+                btnSos: "SOS",
+                الآن: "الآن"،
+                lastAlertTitle: "آخر تنبيه"،
+                copyLoc: "نسخ رابط الموقع"،
+                clearAlert: "مسح",
+                locPending: "لم يتم حفظ أي إحداثيات للموقع بعد".
+                عنوان الصوت: "🎙️ عبارة مرور صوتية"
+                تلميح صوتي: "اكتب كلمتين أو أكثر. قلها أثناء فتح التطبيق وسيبدأ التنبيه تلقائيًا."،
+                voiceToggleLabel: "ابدأ الاستماع"،
+                الاستماع الصوتي: "الاستماع لعبارة المرور"،
+                VoiceOff: "الاستماع متوقف".
+                voiceNeedPhrase: "اكتب عبارة مرور مكونة من كلمتين على الأقل أولاً."،
+                voiceUnsupported: "لا يدعم هذا المتصفح خاصية التعرف على الكلام، لذا فإن عبارة المرور الصوتية غير متوفرة."
+                تم رفض الصوت: "الميكروفون محظور، لذا فإن عبارة المرور الصوتية غير متاحة. يمكنك السماح بالميكروفون في إعدادات متصفحك."
+                تم تشغيل التنبيه صوتيًا: "تم بدء التنبيه بواسطة عبارة المرور الصوتية الخاصة بك."
+                voicePhrasePh: "مثلاً، ساعدني الآن من فضلك"،
+                لاحقة الصوت: "(بصوت)",
+                عنوان صوت التنبيه: "التنبيه قيد التشغيل - تم تشغيله بواسطة عبارتك الصوتية".
+                setCountdown: "مدة العد التنازلي"،
+                ثوانٍ: "{n} ثانية"،
+                setShake: "هز الجهاز للتشغيل".
+                ملاحظة: "يؤدي هز الجهاز بقوة إلى بدء التنبيه. يعمل فقط عندما يكون التطبيق مفتوحًا أمامك."
+                ملاحظة: "لا يمكن للتطبيق استخدام أزرار هاتفك المادية. إذا لم تتمكن من فتح التطبيق، فاستخدم اختصار الطوارئ الخاص بهاتفك."
+                alarmSince: "يعمل منذ {s} ثانية"،
+                انتهى التنبيه: "توقف التنبيه تلقائيًا بعد 3 دقائق. ما زلت بحاجة إلى إرسال رسالة."،
+                capLow: "يُعدّ رسالة مساعدة ترسلها لنفسك."،
+                الوصف: "للطلبات اليومية مثل استعارة شيء ما. تكتب ما تحتاجه ويقوم التطبيق بإعداد رسالة واتساب أو رسالة نصية قصيرة."
+            },
+            fr: {
+                nTitle: "🤝 Communauté et aide quotidienne"،
+                nHint: "Pas encore de fil Partagé entre utilisateurs. Ce que vous écrivez Reste sur votre appareil et c'est vous qui l'envoyez.",
+                nPh: "Écrivez ce dont vous avez besoin..."،
+                nحفظ: "إعداد رسالة مساعدة"،
+                nEmpty: "Aucune requeste enregistrée.",
+                helpMsgTitle: "🤝 طلب صغير للمساعدة - SOS Global"،
+                helpMsgBody: "إذا كان بإمكانك مساعدتي، قم بالرد.",
+                helpIntro: "Ce n'est pas une Urgent. Écrivez ce dont vous avez besoin et nous préparons un message que vousمبعوث vous-même.",
+                helpNoText: "Écrivez d'abord ce dont vous avez besoin.",
+                helpGeoLabel: "موضع Ajouter ma"،
+                btnWhats: "واتساب"،
+                navCommunity: "Aide",
+                lastAlertTitle: "آخر تنبيه"
+                copyLoc: "Copier le lien",
+                clearAlert: "Effacer",
+                locPending: "Aucune Position enregistrée"،
+                voiceTitle: "🎙️ Phrase secrète voicele"،
+                voiceHint: "اكتب كلمتين فقط. Dites-les avec l'application ouverte et l'alerte démarre seule.",
+                voiceToggleLabel: "ابدأ الاستماع"،
+                voiceListening: "Écoute de la العبارة في الدورة"،
+                voiceOff: "L'écoute est arrêtée"،
+                voiceNeedPhrase: "اكتب عبارة واحدة بأقل من كلمتين.",
+                voiceUnsupported: "لا يحتاج هذا المتصفح إلى شحن الاستطلاع الصوتي، ولا تتوفر العبارة السرية.",
+                voiceDenied: "تم حظر الجزء الصغير، العبارة السرية غير متاحة. يمكنك تفويض الجزء الصغير في إعدادات المتصفح.",
+                voiceTriggered: "L'alerte a démarré avec votre العبارة.",
+                voicePhrasePh: "على سبيل المثال au secours maintenant"،
+                voiceSuffix: "(بصوت واحد)"،
+                AlarmVoiceTitle: "Alarme en cours - déclenchée par la voix"،
+                btnSos: "SOS",
+                الآن: "الآن"،
+                setCountdown: "مدة حساب الموارد"،
+                ثوانٍ: "{n} ثانية"،
+                setShake: "Secuer pour déclencher"،
+                ShakeNote: "Une secousse forte l'alerte. يعمل فقط عندما يفتح التطبيق.",
+                hwNote: "لا يمكن للتطبيق استخدام أزرار الهاتف. إذا لم تتمكن من فتح التطبيق، استخدم مفتاح الاتصال السريع بالهاتف.",
+                إنذار منذ: "en cours depuis {s}s"،
+                AlarmEnded: "سيتم إيقاف التنبيه بعد مرور 3 دقائق فقط. يجب عليك إعادة إرسال رسالة.",
+                capLow: "قم بإعداد رسالة مساعدة سترسلها إليك.",
+                descLow: "Pour les questions du quotidien. Vous écrivez ce dont vous avez besoin et l'app prépare un message WhatsApp ou SMS."
+            },
+            es: {
+                nTitle: "🤝 Comunidad y ayuda diaria"،
+                تلميح: "لا يوجد أي جدار مشترك بين المستخدمين. إن ما تكتبه يحرس جهازك ويحسدك عليه.",
+                nPh: "اكتب ما تحتاجه..."،
+                nحفظ: "إعداد رسالة مساعدة"،
+                nفارغة: "Aún no hay solicitudesguardadas.",
+                helpMsgTitle: "🤝 التماس صغير للمساعدة - SOS Global"،
+                helpMsgBody: "إذا كان بإمكانك المساعدة، قم بالرد.",
+                helpIntro: "هذه ليست حالة طوارئ. اكتب ما تحتاج إليه وقم بإعداد رسالة تحسدك عليها.",
+                helpNoText: "اكتب أول ما تحتاج إليه.",
+                helpGeoLabel: "Añadir mi ubicación"،
+                btnWhats: "واتساب"،
+                navCommunity: "Ayuda",
+                lastAlertTitle: "Última alerta",
+                copyLoc: "Copiar el enlace",
+                clearAlert: "Borrar",
+                locPending: "Aún sin ubicación Guardada"،
+                voiceTitle: "🎙️ Frase Secreta de voz"،
+                voiceHint: "اكتب عبارات أو أكثر. Dilas مع التطبيق المفتوح والتنبيه الصادر فقط.",
+                voiceToggleLabel: "Empezar a escuchar"،
+                الاستماع الصوتي: "سماع العبارة"،
+                voiceOff: "La escucha está apagada"،
+                voiceNeedPhrase: "اكتب أول عبارة بأقل عدد من الكلمات.",
+                voiceUnsupported: "هذا المتصفح لا يسمح بمعرفة الصوت، لأن العبارة السرية ليست متاحة.",
+                voiceDenied: "تم حظر الميكروفون، نظرًا لعدم توفر العبارة السرية. يمكنك السماح بالميكروفون من خلال إعدادات المتصفح.",
+                voiceTriggered: "يتم تفعيل التنبيه باستخدام العبارة.",
+                voicePhrasePh: "على سبيل المثال، ayuda ahora por Favor"،
+                لاحقة الصوت: "(por voz)",
+                AlarmVoiceTitle: "Alarma en Marcha - يتم التنشيط من خلال العبارة الخاصة بك"،
+                btnSos: "SOS",
+                الآن: "الآن"،
+                setCountdown: "مدة الحساب الإضافي"،
+                ثوانٍ: "{n} ثانية"،
+                setShake: "التنشيط للتنشيط"،
+                ShakeNote: "Una sacudida Fuerte Lanza la التنبيه. تعمل فقط مع التطبيق المفتوح أمامك.",
+                hwNote: "لا يمكن للتطبيق استخدام أزرار الهاتف. إذا لم تتمكن من فتح التطبيق، استخدم علامة الطوارئ في الهاتف.",
+                AlarmSince: "en Marcha desde {s}s"،
+                AlarmEnded: "يستغرق المنبه 3 دقائق فقط. يجب أن ترسل رسالة.",
+                capLow: "قم بإعداد رسالة مساعدة تتمنى أن تتمنى الحصول عليها.",
+                descLow: "لطلبات اليوم. اكتب ما تحتاجه وقم بإعداد التطبيق لرسالة WhatsApp أو SMS."
+            }
+        };
+        (function () {
+            for (var lg in EXTRA) {
+                إذا لم يكن لدى الكائن خاصية خاصة به (EXTRA, lg)، فتابع.
+                for (var key in EXTRA[lg]) {
+                    إذا كان (Object.prototype.hasOwnProperty.call(EXTRA[lg], key)) I18N[lg][key] = EXTRA[lg][key];
+                }
+            }
+        })();
+
+        var state = loadState();
+
+        دالة loadState() {
+            var base = {
+                اللغة: "ar"، كتم صوت واجهة المستخدم: خطأ، خلفية الشاشة: "افتراضية"، المظهر: "فاتح"،
+                المستوى: "عالي"، جهات الاتصال: []، الملاحظات: []، آخر اتصال: لا يوجد، مبلغ التبرع: 1،
+                العد التنازلي: 5، هز: صحيح، آخر تنبيه: لا شيء، العبارة: "", تشغيل الصوت: خطأ
+            };
+            حاول {
+                var raw = localStorage.getItem(STORE_KEY);
+                إذا لم يكن (raw) صحيحًا، فأرجع القاعدة؛
+                var parsed = JSON.parse(raw);
+                var s = {};
+                var k;
+                for (k in base) { if (Object.prototype.hasOwnProperty.call(base, k)) s[k] = base[k]; }
+                for (k in parsed) { if (Object.prototype.hasOwnProperty.call(parsed, k)) s[k] = parsed[k]; }
+                إذا كان (LEVEL_KEYS.indexOf(s.level) === -1) s.level = "high";
+                إذا لم تكن s.contacts مصفوفة، فسيتم تعيينها إلى [];
+                إذا لم تكن s.notes مصفوفة، فسيتم تعيينها إلى [];
+                إذا لم تكن اللغة (I18N[s.lang]) s.lang = "ar";
+                إرجاع s؛
+            } catch (e) { return base; }
         }
-    } else if(page === 'azkar') {
-        view.innerHTML = '<h3 class="category-title">مكتبة نُورك للأذكار</h3>';
-        Object.keys(azkarData).forEach(key => {
-            view.innerHTML += `<div class="card" onclick="showAzkarList('${key}')">
-                <span><b>${key}</b></span>
-                <i class="fas fa-book-open-reader"></i>
-            </div>`;
-        });
-    } else if(page === 'sebha') {
-        view.innerHTML = `<div style="text-align:center;"><div class="sebha-circle" onclick="pressSebha()"><span style="font-size:1rem; color:var(--sub)">تسبيح</span><h1 id="s_num">${appState.count}</h1></div><button class="back-btn" style="background:#ff4444;" onclick="resetSebha()">إعادة التصفير</button></div>`;
-    }
-}
 
-function showAzkarList(type) {
-    let html = `<button class="back-btn" onclick="loadPage('azkar', document.querySelectorAll('.nav-link')[1])">← عودة للمكتبة</button>
-                <h3 class="category-title">${type}</h3>`;
-    azkarData[type].forEach(txt => {
-        html += `<div class="card" style="display:block; font-size:${appState.font}px; line-height:1.6; text-align:center;">${txt}</div>`;
-    });
-    document.getElementById('view_area').innerHTML = html;
-}
-
-async function fetchQuran(id) {
-    const view = document.getElementById('view_area');
-    view.innerHTML = '<div style="text-align:center; padding-top:50px;"><i class="fas fa-spinner fa-spin" style="font-size:3rem; color:var(--accent)"></i><p>جاري تحميل السورة...</p></div>';
-    appState.currentJuz = id;
-    try {
-        const res = await fetch(`https://api.alquran.cloud/v1/surah/${id}/quran-uthmani`);
-        const data = await res.json();
-        let html = `<button class="back-btn" onclick="loadPage('quran', document.querySelectorAll('.nav-link')[0])">← الفهرس</button>
-                    <div class="quran-text" id="q_content" style="font-size:${appState.font}px">`;
-        html += data.data.ayahs.map(a => a.text + `<span class="ayah-num">${a.numberInSurah}</span>`).join(' ');
-        view.innerHTML = html + '</div>';
-        window.scrollTo(0,0);
-    } catch(e) { view.innerHTML = '<p>خطأ في تحميل البيانات.</p>'; }
-}
-
-async function handlePay() {
-    // محاولة مصادقة سريعة لو اليوزر لسه null
-    if(!appState.user) {
-        try {
-            const auth = await Pi.authenticate(['username', 'payments'], onIncompletePayment);
-            appState.user = auth.user;
-            document.getElementById('user_display').innerText = auth.user.username;
-        } catch(e) {
-            alert("برجاء الانتظار حتى يتم التعرف على حسابك في باي أولاً.");
-            return;
+        دالة saveState() {
+            حاول { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
         }
-    }
-    
-    try {
-        await Pi.createPayment({
-            amount: 0.1,
-            memo: "دعم تطبيق نُورك لتطوير المحتوى الإسلامي 💖",
-            metadata: { type: "donation" }
-        }, {
-            onReadyForServerApproval: (paymentId) => fetch('/api/approve', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ paymentId })
-            }).then(r => r.json()),
-            onReadyForServerCompletion: (paymentId, txid) => fetch('/api/complete', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ paymentId, txid })
-            }).then(r => r.json()),
-            onCancel: (id) => console.log("Cancelled", id),
-            onError: (error) => alert("خطأ في الدفع: " + error.message)
-        });
-    } catch(e) { alert("افتحي من Pi Browser"); }
-}
 
-function saveBookmark() {
-    if(appState.currentJuz) {
-        localStorage.setItem('noork_bookmark', appState.currentJuz);
-        alert("تم حفظ سورة " + surahNames[appState.currentJuz-1]);
-    }
-}
+        دالة t(key) {
+            var dict = I18N[state.lang] || I18N.ar;
+            var v = dict[key];
+            إذا كان (v === غير معرف) v = I18N.en[key]؛
+            return v === undefined ? key : v;
+        }
 
-function loadBookmark() {
-    const b = localStorage.getItem('noork_bookmark');
-    if(b) fetchQuran(b);
-}
+        دالة fill(str, params) {
+            var out = str;
+            for (var p in params) {
+                إذا كان (Object.prototype.hasOwnProperty.call(params, p)) out = out.split("{" + p + "}").join(String(params[p]));
+            }
+            إرجاع للخارج؛
+        }
 
-function pressSebha() {
-    appState.count++;
-    document.getElementById('s_num').innerText = appState.count;
-    localStorage.setItem('noork_count', appState.count);
-    if(navigator.vibrate) navigator.vibrate(40);
-}
+        function $(id) { return document.getElementById(id); }
 
-function resetSebha() {
-    appState.count = 0;
-    document.getElementById('s_num').innerText = 0;
-    localStorage.setItem('noork_count', 0);
-}
+        دالة el(tag, cls, text) {
+            var n = document.createElement(tag);
+            إذا كان (cls) n.className = cls;
+            إذا كان النص غير مُعرّف، فسيتم تعيين محتوى النص إلى النص.
+            إرجاع n؛
+        }
 
-function toggleTheme() {
-    const curr = document.body.getAttribute('data-theme');
-    document.body.setAttribute('data-theme', curr === 'dark' ? 'light' : 'dark');
-}
+        var toastTimer = null;
+        دالة toast(msg) {
+            var box = $("toast");
+            box.textContent = msg;
+            box.hidden = false;
+            إذا (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(function () { box.hidden = true; }, 3200);
+        }
 
-function adjustFont(v) {
-    appState.font += v;
-    const q = document.getElementById('q_content');
-    if(q) q.style.fontSize = appState.font + 'px';
-    document.querySelectorAll('.card').forEach(c => { if(c.style.display === 'block') c.style.fontSize = appState.font + 'px'; });
-}
+        /* ---------------- صوتي ---------------- */
+        var AC = { ctx: null, bus: null, ui: null, comp: null };
+        var AudioNodes = [];
 
-window.onload = () => {
-    // تأخير بسيط لضمان تحميل الـ SDK بالكامل قبل الـ init
-    setTimeout(init, 500);
-};
-</script>
+        دالة ensureAudio() {
+            إذا كان (AC.ctx) {
+                إذا كانت حالة سياق التطبيق (AC.ctx.state) تساوي "معلق" { حاول { استئناف سياق التطبيق (AC.ctx.resume(); } catch (e) {} }
+                إرجاع AC.ctx؛
+            }
+            var Ctx = window.AudioContext || window.webkitAudioContext;
+            إذا لم يكن (Ctx) صحيحًا، فأرجع قيمة فارغة (null).
+            حاول {
+                AC.ctx = new Ctx();
+                AC.comp = AC.ctx.createDynamicsCompressor();
+                AC.comp.threshold.value = -12;
+                AC.comp.knee.value = 6;
+                AC.comp.ratio.value = 12;
+                AC.comp.attack.value = 0.003;
+                AC.comp.release.value = 0.25;
+                AC.bus = AC.ctx.createGain();
+                AC.bus.gain.value = 0.9;
+                AC.ui = AC.ctx.createGain();
+                AC.ui.gain.value = 1;
+                AC.bus.connect(AC.comp);
+                AC.comp.connect(AC.ctx.destination);
+                AC.ui.connect(AC.ctx.destination);
+            } catch (e) { AC.ctx = null; }
+            إرجاع AC.ctx؛
+        }
+
+        دالة unlockAudio() {
+            var ctx = ensureAudio();
+            إذا لم يكن السياق موجودًا، فقم بالإرجاع؛
+            حاول {
+                var buf = ctx.createBuffer(1, 1, 22050);
+                var src = ctx.createBufferSource();
+                src.buffer = buf;
+                src.connect(ctx.destination);
+                src.start(0);
+            } catch (e) {}
+            إذا كانت حالة السياق "معلقة"، فحاول استئناف العملية. وإلا، فتجاهل الخطأ.
+        }
+
+        function trackNode(n) { AudioNodes.push(n); }
+
+        دالة إيقاف جميع الأصوات() {
+            قائمة var = AudioNodes.slice();
+            AudioNodes = [];
+            for (var i = 0; i < list.length; i++) {
+                حاول { إذا كان (list[i].stop) list[i].stop(0)؛ } catch (e) {}
+                حاول { list[i].disconnect(); } catch (e) {}
+            }
+        }
+
+        دالة إضافة نغمة (ctx، at، o) {
+            var osc = ctx.createOscillator();
+            var g = ctx.createGain();
+            osc.type = o.type || "sine";
+            osc.frequency.setValueAtTime(o.f0, at);
+            إذا كان (o.f1 && o.f1 !== o.f0) {
+                osc.frequency.exponentialRampToValueAtTime(o.f1, at + o.dur);
+            }
+            g.gain.setValueAtTime(0.0001, at);
+            g.gain.exponentialRampToValueAtTime(o.peak, at + 0.02);
+            g.gain.setValueAtTime(o.peak, at + Math.max(0.03, o.dur - 0.06));
+            g.gain.exponentialRampToValueAtTime(0.0001, at + o.dur);
+            osc.connect(g);
+            g.connect(o.bus || AC.bus);
+            osc.start(at);
+            osc.stop(at + o.dur + 0.03);
+            trackNode(osc);
+            trackNode(g);
+            osc.onended = function () { try { g.disconnect(); } catch (e) {} };
+        }
+
+        دالة إضافة تحذير (ctx، at) {
+            var dur = 1.2;
+            var o1 = ctx.createOscillator();
+            o1.type = "sawtooth";
+            o1.frequency.setValueAtTime(700, at);
+            o1.frequency.exponentialRampToValueAtTime(1150, at + 0.6);
+            o1.frequency.exponentialRampToValueAtTime(700, at + 1.2);
+            var g1 = ctx.createGain();
+            g1.gain.setValueAtTime(0.0001, at);
+            g1.gain.exponentialRampToValueAtTime(0.7, at + 0.05);
+            g1.gain.setValueAtTime(0.7, at + 1.1);
+            g1.gain.exponentialRampToValueAtTime(0.0001, at + 1.2);
+            o1.connect(g1);
+            g1.connect(AC.bus);
+
+            var o2 = ctx.createOscillator();
+            o2.type = "square";
+            o2.frequency.setValueAtTime(190, at);
+            var g2 = ctx.createGain();
+            g2.gain.value = 0.3;
+            o2.connect(g2);
+            g2.connect(AC.bus);
+
+            o1.start(at); o1.stop(at + dur + 0.02);
+            o2.start(at); o2.stop(at + dur + 0.02);
+            trackNode(o1); trackNode(g1); trackNode(o2); trackNode(g2);
+            o1.onended = function () {
+                حاول { g1.disconnect(); } catch (e) {}
+                حاول { g2.disconnect(); } catch (e) {}
+            };
+        }
+
+        دالة جدولة منخفضة (ctx، t0) {
+            addTone(ctx, t0, { type: "sine", f0: 660, f1: 660, dur: 0.16, peak: 0.12 });
+            addTone(ctx, t0 + 0.22, { type: "sine", f0: 880, f1: 880, dur: 0.18, peak: 0.12 });
+        }
+
+        دالة جدولة الأدوية (ctx، t0) {
+            for (var i = 0; i < 3; i++) {
+                addTone(ctx, t0 + i * 0.55, { type: "square", f0: 760, f1: 760, dur: 0.22, peak: 0.35 });
+            }
+        }
+
+        دالة scheduleHigh(ctx, t0, bursts) {
+            var n = bursts || 7;
+            for (var b = 0; b < n; b++) {
+                var base = t0 + b * 4.5;
+                for (var w = 0; w < 3; w++) addWail(ctx, base + w * 1.45);
+            }
+        }
+
+        دالة تشغيل الصوت (المستوى، المعاينة، الانفجارات) {
+            إيقاف جميع الأصوات();
+            var ctx = ensureAudio();
+            إذا لم يكن السياق موجودًا، فقم بالإرجاع؛
+            var t0 = ctx.currentTime + 0.05;
+            إذا كان (المستوى === "منخفض") جدولة منخفض(ctx، t0)؛
+            وإلا إذا كان (المستوى === "متوسط") جدولة الدواء(السياق، t0)؛
+            وإلا قم بجدولة عالية (ctx، t0، الاندفاعات || (معاينة ؟ 1 : 7))؛
+        }
+
+        دالة uiTone(kind) {
+            إذا كان (state.uiMuted) إرجاع؛
+            var ctx = ensureAudio();
+            إذا لم يكن السياق موجودًا، فقم بالإرجاع؛
+            var at = ctx.currentTime + 0.01;
+            var opts = { tap: { f0: 880, dur: 0.06, peak: 0.10, type: "sine" },
+                         ok: { f0: 988, dur: 0.10, peak: 0.12, type: "sine" },
+                         تحذير: { f0: 440، المدة: 0.14، الذروة: 0.10، النوع: "مربع" },
+                         خطأ: { f0: 220، المدة: 0.20، الذروة: 0.10، النوع: "sawtooth" } }[kind] || { f0: 880، المدة: 0.06، الذروة: 0.1، النوع: "sine" };
+            opts.bus = AC.ui;
+            addTone(ctx, at, opts);
+        }
+
+        دالة اهتزاز لـ(المستوى) {
+            إذا لم يكن المتصفح يهتز، فارجع؛
+            حاول {
+                إذا كان (المستوى === "عالي") {
+                    navigator.vibrate([600, 250, 600, 250, 1200]);
+                } else {
+                    navigator.vibrate(LEVELS[level].vibrate);
+                }
+            } catch (e) {}
+        }
+
+        دالة إيقاف الاهتزاز() {
+            إذا لم يكن المتصفح يهتز، فارجع؛
+            حاول { navigator.vibrate(0); } catch (e) {}
+        }
+
+        /* ---------------- إنذار ---------------- */
+        var ALARM_CAP_MS = 180000;
+        var BURST_MS = 4500;
+        var Alarm = { active: false, level: null, startedAt: 0, endAt: 0, tick: null, loop: null };
+
+        دالة renderAlarm() {
+            $("alarmTitle").textContent = (SOS.via === "صوت") ? t("alarmVoiceTitle") : t("alarmTitle");
+            $("btnImSafe").textContent = t("imSafe");
+            var elapsed = Math.floor((Date.now() - Alarm.startedAt) / 1000);
+            إذا كان (الوقت المنقضي < 0) الوقت المنقضي = 0؛
+            $("alarmTimer").textContent = fill(t("alarmSince"), { s: المنقضي });
+        }
+
+        دالة scheduleBurst() {
+            إذا لم يكن التنبيه نشطًا، فارجع؛
+            تشغيل مستوى الصوت ("عالي", خطأ، 1)؛
+            vibrateFor("high");
+            Alarm.loop = setTimeout(scheduleBurst, BURST_MS);
+        }
+
+        دالة بدء الإنذار (المستوى) {
+            إيقاف الإنذار();
+            var cfg = LEVELS[level] || LEVELS.high;
+            Alarm.active = true;
+            Alarm.level = cfg.key;
+            Alarm.startedAt = Date.now();
+            Alarm.endAt = Alarm.startedAt + (cfg.key === "high" ? ALARM_CAP_MS : cfg.ms);
+            إذا كانت قيمة cfg.key تساوي "high"، {
+                scheduleBurst();
+            } else {
+                تشغيل مستوى الصوت (cfg.key، خطأ)؛
+                vibrateFor(cfg.key);
+            }
+            var card = $("sosCard");
+            card.classList.add("flash");
+            إذا كان (cfg.key === "low") {
+                setTimeout(function () { if (!Alarm.active || Alarm.level === "low") card.classList.remove("flash"); }, 1200);
+            }
+            renderAlarm();
+            Alarm.tick = setInterval(tickAlarm, 500);
+        }
+
+        دالة tickAlarm() {
+            إذا لم يكن التنبيه نشطًا، فارجع؛
+            إذا كان التاريخ الحالي أكبر من أو يساوي تاريخ انتهاء المنبه، فسيتم إنهاء المنبه والخروج من البرنامج.
+            renderAlarm();
+        }
+
+        دالة finishAlarm() {
+            إيقاف جميع الأصوات();
+            إيقاف الاهتزاز();
+            إذا كان (Alarm.loop) { clearTimeout(Alarm.loop); Alarm.loop = null; }
+            إذا كان (Alarm.tick) { clearInterval(Alarm.tick); Alarm.tick = null; }
+            Alarm.active = false;
+            $("sosCard").classList.remove("flash");
+            $("alarmTimer").textContent = t("alarmEnded");
+        }
+
+        دالة إيقاف الإنذار() {
+            إيقاف جميع الأصوات();
+            إيقاف الاهتزاز();
+            إذا كان (Alarm.loop) { clearTimeout(Alarm.loop); Alarm.loop = null; }
+            إذا كان (Alarm.tick) { clearInterval(Alarm.tick); Alarm.tick = null; }
+            $("sosCard").classList.remove("flash");
+            Alarm.active = false;
+            Alarm.level = null;
+            Alarm.endAt = 0;
+        }
+
+        /* ---------------- هز للتشغيل ---------------- */
+        var Shake = { last: 0, x: 0, y: 0, z: 0, listening: false };
+
+        function motionAvailable() { return typeof window.DeviceMotionEvent !== "undefined"; }
+
+        دالة attachMotion() {
+            إذا كان (Shake.listening || !motionAvailable()) فارجع؛
+            window.addEventListener("devicemotion", onMotion, { passive: true });
+            Shake.listening = true;
+        }
+
+        دالة detachMotion() {
+            إذا لم يكن Shake يستمع، فقم بالإرجاع؛
+            window.removeEventListener("devicemotion", onMotion);
+            Shake.listening = false;
+        }
+
+        دالة onMotion(e) {
+            إذا لم يكن (state.shake) فارجع؛
+            var a = e.accelerationIncludingGravity || e.acceleration;
+            إذا لم يكن a موجودًا أو كان ax يساوي null أو كان ax يساوي undefined، فقم بالخروج.
+            var now = Date.now();
+            إذا كان (الآن - Shake.last < 100) فارجع؛
+            var dx = Math.abs(ax - Shake.x);
+            var dy = Math.abs(ay - Shake.y);
+            var dz = Math.abs(az - Shake.z);
+            Shake.x = ax; Shake.y = ay; Shake.z = az;
+            Shake.last = now;
+            إذا كان (dx + dy + dz > 32) {
+                إذا كان (Countdown.id || Alarm.active) فارجع؛
+                startCountdown();
+            }
+        }
+
+        دالة enableShakeFromGesture() {
+            إذا لم يكن (motionAvailable()) فقم بإرجاع Promise.resolve(false)؛
+            attachMotion();
+            إذا كان نوع window.DeviceMotionEvent.requestPermission يساوي "function" {
+                حاول {
+                    return Promise.resolve(window.DeviceMotionEvent.requestPermission()).then(function (res) {
+                        return res === "granted";
+                    }, function () { return false; });
+                } catch (e) { return Promise.resolve(false); }
+            }
+            return Promise.resolve(true);
+        }
+
+        دالة initShake() {
+            إذا لم يكن هناك اهتزاز في الحالة أو لم تكن الحركة متاحة، فقم بالخروج.
+            attachMotion();
+            إذا كان نوع window.DeviceMotionEvent.requestPermission يساوي "function" {
+                document.addEventListener("pointerdown", function firstTap() {
+                    document.removeEventListener("pointerdown", firstTap);
+                    enableShakeFromGesture();
+                }, { once: true });
+            } else {
+                attachMotion();
+            }
+        }
+
+        /* ---------------- عبارة مرور صوتية ---------------- */
+        var SRClass = window.SpeechRecognition || window.webkitSpeechRecognition;
+        var Voice = { rec: null, running: false, want: false, last: 0, blocked: false };
+
+        function voiceSupported() { return !!SRClass; }
+
+        دالة normalizeAr(str) {
+            أعد String(str || "")
+                .replace(/[\u064B-\u0652\u0670\u0640]/g, "")
+                .replace(/[\u0623\u0625\u0622\u0671]/g, "\u0627")
+                .replace(/\u0649/g, "\u064A")
+                .replace(/\u0626/g, "\u064A")
+                .replace(/\u0624/g, "\u0648")
+                .replace(/\u0629/g, "\u0647")
+                .replace(/[^\u0621-\u064A\u0660-\u0669a-zA-Z0-9]/g, "")
+                .toLowerCase();
+        }
+
+        دالة buildRec() {
+            إذا لم يكن SRClass موجودًا، فأرجع قيمة فارغة (null).
+            var rec = new SRClass();
+            rec.lang = "ar-EG";
+            rec.continuous = true;
+            rec.interimResults = true;
+            rec.maxAlternatives = 3;
+            rec.onresult = onVoiceResult;
+            rec.onerror = function (e) {
+                Voice.running = false;
+                var err = e && e.error;
+                إذا كان الخطأ يساوي "غير مسموح" أو "الخدمة غير مسموحة" {
+                    Voice.blocked = true;
+                    setVoiceBlocked("voiceDenied");
+                } else if (Voice.want) {
+                    setTimeout(tryStartVoice, 1200);
+                }
+                renderVoiceUI();
+            };
+            rec.onend = function () {
+                Voice.running = false;
+                renderVoiceUI();
+                إذا كان (Voice.want && !Voice.blocked) setTimeout(tryStartVoice, 500);
+            };
+            Voice.rec = rec;
+            إرجاع سجل؛
+        }
+
+        دالة tryStartVoice() {
+            إذا لم يكن الصوت مطلوبًا أو لم يكن مدعومًا أو كان محظورًا، فقم بالخروج.
+            إذا لم يكن Voice.rec موجودًا، فقم بإنشاء سجل ()؛
+            إذا لم يكن الصوت مسجلاً أو كان قيد التشغيل، فقم بالخروج.
+            حاول {
+                Voice.rec.start();
+                Voice.running = true;
+                renderVoiceUI();
+            } catch (e) {
+                document.addEventListener("pointerdown", function once() {
+                    document.removeEventListener("pointerdown", once);
+                    tryStartVoice();
+                }, { once: true });
+            }
+        }
+
+        دالة إيقاف الصوت() {
+            Voice.want = false;
+            Voice.running = false;
+            إذا كان (Voice.rec) { حاول { Voice.rec.stop(); } catch (e) {} }
+            renderVoiceUI();
+        }
+
+        دالة onVoiceResult(ev) {
+            إذا لم يكن (state.voiceOn || لم تكن state.phrase) فارجع؛
+            var text = "";
+            for (var i = ev.resultIndex; i < ev.results.length; i++) {
+                text += ev.results[i][0].transcript + " ";
+            }
+            var target = normalizeAr(state.phrase);
+            إذا كان طول الهدف أقل من 8، فقم بالخروج؛
+            var heard = normalizeAr(text);
+            إذا كان (heard.indexOf(target) === -1) فارجع؛
+            إذا كان (التاريخ الحالي - آخر صوت < 15000) فارجع؛
+            Voice.last = Date.now();
+            triggerVoiceSOS();
+        }
+
+        دالة captureAlertNow(via) {
+            var f0 = state.lastFix;
+            state.lastAlert = {
+                ts: Date.now(),
+                المستوى: "عالي"،
+                خط العرض: f0 ؟ f0.lat : لا شيء،
+                lng: f0 ? f0.lng : null,
+                acc: f0 ? f0.acc : null,
+                fixTs: f0 ? f0.ts : null,
+                عبر: عبر || "زر"
+            };
+            saveState();
+            renderLastAlert();
+            requestFix();
+        }
+
+        دالة triggerVoiceSOS() {
+            إذا كان (Alarm.active || Countdown.id) فارجع؛
+            captureAlertNow("voice");
+            toast(t("voiceTriggered"));
+            uiTone("warn");
+            startCountdown("voice");
+        }
+
+        دالة setVoiceBlocked(key) {
+            Voice.want = false;
+            Voice.blocked = true;
+            state.voiceOn = false;
+            saveState();
+            $("sec-voice").hidden = true;
+            $("voiceBlocked").hidden = false;
+            $("voiceBlocked").textContent = t(key);
+            renderVoiceUI();
+        }
+
+        دالة renderVoiceUI() {
+            var bar = $("voiceBar");
+            var listening = !!(state.voiceOn && Voice.running);
+            bar.hidden = !listening;
+            إذا كان (الاستماع) $("voiceBarText").textContent = t("voiceListening");
+            إذا لم يكن الصوت مدعومًا {
+                $("sec-voice").hidden = true;
+                $("voiceBlocked").hidden = false;
+                $("voiceBlocked").textContent = t("voiceUnsupported");
+                إرجاع؛
+            }
+            إذا كان (Voice.blocked) إرجاع؛
+            $("voiceTitle").textContent = t("voiceTitle");
+            $("voiceHint").textContent = t("voiceHint");
+            $("voiceToggleLabel").textContent = t("voiceToggleLabel");
+            $("phraseInput").placeholder = t("voicePhrasePh");
+            $("voiceToggle").checked = !!state.voiceOn;
+            $("voiceState").textContent = listening ? t("voiceListening") : t("voiceOff");
+        }
+
+        /* ---------------- العد التنازلي ---------------- */
+        var Countdown = { id: null, n: 5 };
+
+        دالة renderCountdown() {
+            $("ovNum").textContent = String(Countdown.n);
+            $("ovTitle").textContent = t("ovTitle");
+            $("ovHint").textContent = t("ovHint");
+            $("ovCancel").textContent = t("cancel");
+        }
+
+        دالة بدء العد التنازلي (عبر) {
+            إذا كان (Countdown.id || Alarm.active) فارجع؛
+            Countdown.via = via || "button";
+            Countdown.n = Number(state.countdown) || 5;
+            renderCountdown();
+            $("overlay").hidden = false;
+            uiTone("warn");
+            Countdown.id = setInterval(function () {
+                Countdown.n -= 1;
+                إذا كان (Countdown.n <= 0) {
+                    clearInterval(Countdown.id);
+                    Countdown.id = null;
+                    $("overlay").hidden = true;
+                    fireSOS();
+                    إرجاع؛
+                }
+                renderCountdown();
+                uiTone("tap");
+            }, 1000);
+        }
+
+        دالة cancelCountdown() {
+            إذا لم يكن (Countdown.id) فارجع؛
+            clearInterval(Countdown.id);
+            Countdown.id = null;
+            $("overlay").hidden = true;
+            uiTone("ok");
+            toast(t("toastCanceled"));
+        }
+
+        /* ---------------- موقع ---------------- */
+        var Geo = { watchId: null, sessionTimer: null, retried: false, locating: false, lastError: null };
+
+        دالة geoOptions(timeoutMs) {
+            return { enableHighAccuracy: true, timeout: timeoutMs, maximumAge: 0 };
+        }
+
+        دالة qualityLabel(acc) {
+            إذا كان (acc <= 20) فأرجع t("qEx");
+            إذا كانت (acc <= 50) فأرجع t("qGood");
+            إذا كانت (acc <= 120) فأرجع t("qFair");
+            إرجاع t("qPoor");
+        }
+
+        دالة fmtNum(n) { تُرجع Number(n).toFixed(5); }
+
+        دالة ageText(ts) {
+            var s = Math.max(0, Math.round((Date.now() - ts) / 1000));
+            إذا كانت قيمة (s < 5) فقم بإرجاع t("now");
+            إذا كانت قيمة (s) أقل من 60، فسيتم إرجاع fill(t("gpsAgoS"), { s: s });
+            return fill(t("gpsAgoM"), { m: Math.round(s / 60) });
+        }
+
+        دالة renderGeo() {
+            var StatusEl = $("geoStatus");
+            var metaEl = $("geoMeta");
+            var fix = state.lastFix;
+            إذا كان تحديد الموقع الجغرافي (Geo.locating) غير صحيح (fix) {
+                statusEl.className = "geo-line";
+                statusEl.textContent = t("gpsLocating");
+            } else if (fix) {
+                var fresh = (Date.now() - fix.ts) < 120000;
+                statusEl.className = "geo-line " + (fresh ? "geo-ok" : "");
+                statusEl.textContent = fresh ? t("gpsFixed") : t("gpsLast");
+                $("geoCoords").textContent = "Lat " + fmtNum(fix.lat) + " | Lng " + fmtNum(fix.lng);
+                metaEl.textContent = t("gpsAcc") + ": " + Math.round(fix.acc) + " " + t("unitMeter") + " (" + qualityLabel(fix.acc) + ") · " + ageText(fix.ts);
+            } else {
+                statusEl.className = "geo-line";
+                statusEl.textContent = t("gpsLocating");
+                $("geoCoords").textContent = "";
+                metaEl.textContent = "";
+            }
+            إذا كان (Geo.errKey) {
+                statusEl.className = "geo-line geo-bad";
+                statusEl.textContent = t(Geo.errKey) + (Geo.errKey === "gpsDenied" ? " " + t("gpsDeniedSteps") : "");
+            }
+            var btn = $("btn-gps");
+            إذا كان الزر موجودًا، فسيتم تعطيله وتعيينه إلى Geo.locating.
+        }
+
+        دالة onFix(pos) {
+            Geo.locating = false;
+            Geo.lastError = null;
+            Geo.errKey = null;
+            var c = pos.coords;
+            state.lastFix = { lat: c.latitude, lng: c.longitude, acc: c.accuracy || 999, ts: Date.now() };
+            إذا كان نظام الطوارئ نشطًا وكان آخر تنبيه في الحالة {
+                state.lastAlert.lat = state.lastFix.lat;
+                state.lastAlert.lng = state.lastFix.lng;
+                state.lastAlert.acc = state.lastFix.acc;
+                state.lastAlert.fixTs = state.lastFix.ts;
+            }
+            saveState();
+            renderGeo();
+            renderSend();
+            renderLastAlert();
+            renderHomeStatus();
+            إذا كان (Near.pending) { Near.pending = false; loadNearby(true); }
+            إذا كان الطريق معلقًا، فسيتم تعيينه إلى خطأ، وسيتم إنشاء رسالة الطريق.
+        }
+
+        دالة onGeoError(err) {
+            Geo.locating = false;
+            var code = err && err.code;
+            إذا كان (الرمز === 1) {
+                Geo.errKey = "gpsDenied";
+                uiTone("err");
+            } else if (code === 2) {
+                Geo.errKey = "gpsUnavail";
+                uiTone("err");
+            } else if (code === 3) {
+                إذا لم تتم إعادة المحاولة (!Geo.retried) {
+                    Geo.retried = true;
+                    Geo.locating = true;
+                    renderGeo();
+                    setTimeout(function () {
+                        navigator.geolocation.getCurrentPosition(onFix, onGeoError, geoOptions(15000));
+                    }, 800);
+                    إرجاع؛
+                }
+                Geo.errKey = "gpsTimeout";
+                uiTone("err");
+            } else {
+                Geo.errKey = "gpsUnavail";
+                uiTone("err");
+            }
+            renderGeo();
+            renderSend();
+            renderHomeStatus();
+            إذا كان (Near.pending) { Near.pending = false; setNearStatus(t("nearFail")); paintNear([]); }
+            إذا كان (الطريق معلق) { الطريق معلق = خطأ؛ }
+        }
+
+        دالة requestFix() {
+            إذا لم يكن (navigator.geolocation) {
+                Geo.errKey = "gpsUnsupported";
+                renderGeo();
+                إرجاع؛
+            }
+            Geo.locating = true;
+            Geo.retried = false;
+            Geo.lastError = null;
+            Geo.errKey = null;
+            renderGeo();
+            navigator.geolocation.getCurrentPosition(onFix, onGeoError, geoOptions(12000));
+        }
+
+        دالة بدء الجلسة (مللي ثانية) {
+            إذا لم يكن (navigator.geolocation) إرجاع؛
+            إيقاف الجلسة();
+            حاول {
+                Geo.watchId = navigator.geolocation.watchPosition(onFix, onGeoError, geoOptions(15000));
+            } catch (e) {}
+            Geo.sessionTimer = setTimeout(stopSession, ms || 90000);
+        }
+
+        دالة إيقاف الجلسة() {
+            إذا كان (Geo.watchId !== null) {
+                حاول { navigator.geolocation.clearWatch(Geo.watchId); } catch (e) {}
+                Geo.watchId = null;
+            }
+            إذا كان (Geo.sessionTimer) موجودًا، فقم بمسحه مؤقتًا (clearTimeout(Geo.sessionTimer))، ثم اجعله فارغًا (Geo.sessionTimer = null;).
+        }
+
+        /* ---------------- SOS ---------------- */
+        var SOS = { active: false, mode: "sos"، beginAt: null };
+
+        دالة mapsLink(fix) {
+            return "https://maps.google.com/?q=" + Number(fix.lat).toFixed(6) + "," + Number(fix.lng).toFixed(6);
+        }
+
+        دالة fmtTime(d) {
+            حاول {
+                return d.toLocaleString(state.lang === "ar" ? "ar-EG" : state.lang, {
+                    السنة: "رقمية"، الشهر: "طويل"، اليوم: "رقمية"، الساعة: "رقمية مكونة من رقمين"، الدقيقة: "رقمية مكونة من رقمين"
+                });
+            } catch (e) { return d.toString(); }
+        }
+
+        دالة بناء الرسالة (النوع) {
+            var lines = [];
+            var isSafe = kind === "safe";
+            lines.push(isSafe ? t("msgSafeTitle") : t("msgSosTitle"));
+            lines.push(identityLine());
+            lines.push(isSafe ? t("msgSafeBody") : t("msgSosBody"));
+            var fix = state.lastFix;
+            إذا (تم الإصلاح) {
+                lines.push(t("msgLoc") + ":");
+                lines.push(mapsLink(fix));
+                lines.push(t("msgAcc") + ": " + Math.round(fix.acc) + " " + t("unitMeter"));
+                lines.push(t("msgUpd") + ": " + ageText(fix.ts));
+            } else {
+                lines.push(t("msgLoc") + ": " + t("msgNoLoc"));
+            }
+            إذا لم يكن الوضع آمناً، فسيتم إضافة السطر التالي إلى الأسطر: t("msgLevel") + ": " + t("lvlHigh"));
+            lines.push(t("msgTime") + ": " + fmtTime(new Date()));
+            return lines.join("\n");
+        }
+
+        function currentMessage() { return buildMessage(SOS.mode); }
+
+        دالة renderSend() {
+            var panel = $("sec-send");
+            إذا لم يكن نظام SOS نشطًا، فسيتم إخفاء اللوحة، ثم يتم إنهاء العملية.
+            panel.hidden = false;
+            var fix = state.lastFix;
+            var fresh = fix && (Date.now() - fix.ts) < 120000;
+            var StatusEl = $("sendStatus");
+            إذا كان وضع الطوارئ هو "آمن" {
+                statusEl.textContent = t("safeHint");
+            } else if (!fix) {
+                statusEl.textContent = t("sendPreparing");
+            } else if (fresh) {
+                statusEl.textContent = t("sendReady");
+            } else {
+                statusEl.textContent = t("sendNoFix");
+            }
+            $("msgPreview").textContent = currentMessage();
+            $("sendTitle").textContent = SOS.mode === "safe" ? t("safeTitle") : t("sendTitle");
+            $("btnCall").textContent = t("btnCall");
+            $("btnSms").textContent = t("btnSms");
+            $("btnCopy").textContent = t("btnCopy");
+            $("sendFallback").textContent = t("sendFallback");
+            $("btnSms").disabled = !state.contacts.length;
+            $("btnCall").disabled = !state.contacts.length;
+            renderQuickContacts();
+        }
+
+        دالة renderQuickContacts() {
+            var box = $("quickContacts");
+            box.textContent = "";
+            إذا لم يكن عدد جهات الاتصال في الولاية {
+                var p = el("p", "hint", t("cEmpty"));
+                box.appendChild(p);
+                إرجاع؛
+            }
+            for (var i = 0; i < state.contacts.length; i++) {
+                (function (c) {
+                    var row = el("div", "contact-row");
+                    var name = el("div", "contact-name", c.name || c.phone);
+                    var smsBtn = el("button", "mini-btn mini-sms", t("cSms"));
+                    smsBtn.type = "button";
+                    smsBtn.addEventListener("click", function () { openSms(c.phone, currentMessage()); });
+                    var callBtn = el("button", "mini-btn mini-call", t("cCall"));
+                    callBtn.type = "button";
+                    callBtn.addEventListener("click", function () { openCall(c.phone); });
+                    row.appendChild(name);
+                    row.appendChild(smsBtn);
+                    row.appendChild(callBtn);
+                    box.appendChild(row);
+                })(state.contacts[i]);
+            }
+        }
+
+        دالة نسخ أي نص {
+            function done(ok) { toast(ok ? t("copied") : t("copyFail")); }
+            إذا كان (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(legacyCopy(text)); });
+            } else {
+                تم (نسخة قديمة (نص));
+            }
+        }
+
+        دالة renderLastAlert() {
+            var box = $("lastAlertBox");
+            var a = state.lastAlert;
+            إذا لم يكن العنصر a موجودًا، فسيتم إخفاء المربع وتعيين محتواه النصي إلى ""، ثم يتم إنهاء العملية.
+            box.hidden = false;
+            box.textContent = "";
+            box.appendChild(el("div", "", t("lastAlertTitle") + (a.via === "voice" ? t("voiceSuffix") : "") + ": " + fmtTime(new Date(a.ts))));
+            إذا كان (a.lat !== null && a.lat !== undefined) {
+                box.appendChild(el("div", "geo-coords", "Lat " + fmtNum(a.lat) + " | Lng " + fmtNum(a.lng) + " (" + Math.round(a.acc) + " " + t("unitMeter") + ")"));
+                var link = "https://maps.google.com/?q=" + Number(a.lat).toFixed(6) + "," + Number(a.lng).toFixed(6);
+                var cb = el("button", "action-btn small grey", t("copyLoc"));
+                cb.type = "button";
+                cb.addEventListener("click", function () { copyAny(link); });
+                box.appendChild(cb);
+            } else {
+                box.appendChild(el("div", "geo-meta", t("locPending")));
+            }
+            var cl = el("button", "action-btn small grey", t("clearAlert"));
+            cl.type = "button";
+            cl.addEventListener("click", function () {
+                state.lastAlert = null;
+                saveState();
+                renderLastAlert();
+                toast(t("deleted"));
+            });
+            box.appendChild(cl);
+        }
+
+        دالة fireSOS() {
+            SOS.active = true;
+            SOS.mode = "sos";
+            SOS.startedAt = new Date();
+            SOS.via = Countdown.via || "button";
+            var f0 = state.lastFix;
+            state.lastAlert = {
+                ts: Date.now(),
+                المستوى: "عالي"،
+                خط العرض: f0 ؟ f0.lat : لا شيء،
+                lng: f0 ? f0.lng : null,
+                acc: f0 ? f0.acc : null,
+                fixTs: f0 ? f0.ts : null
+            };
+            saveState();
+            startAlarm("high");
+            $("alarmPanel").hidden = false;
+            requestFix();
+            بدء الجلسة (120000)؛
+            renderSend();
+            renderLastAlert();
+            حاول { $("alarmPanel").scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+        }
+
+        دالة imSafe() {
+            إيقاف الإنذار();
+            إيقاف الجلسة();
+            SOS.mode = "safe";
+            SOS.active = true;
+            $("alarmPanel").hidden = true;
+            uiTone("ok");
+            toast(t("safeTitle"));
+            renderSend();
+            حاول { $("sec-send").scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+        }
+
+        دالة فتح المكالمة (الهاتف) {
+            var clean = String(phone || "").replace(/[^0-9+]/g, "");
+            إذا لم يكن نظيفًا، فارجع؛
+            window.location.href = "tel:" + clean;
+        }
+
+        دالة فتح الرسائل النصية القصيرة (الهاتف، نص الرسالة) {
+            var clean = String(phone || "").replace(/[^0-9+]/g, "");
+            إذا لم يكن نظيفًا، فارجع؛
+            var url = "sms:" + clean + "?&body=" + encodeURIComponent(body);
+            window.location.href = url;
+            setTimeout(function () { toast(t("sendFallback")); }, 1200);
+        }
+
+        دالة نسخ الرسالة() {
+            var text = currentMessage();
+            function done(ok) { toast(ok ? t("copied") : t("copyFail")); }
+            إذا كان (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(legacyCopy(text)); });
+            } else {
+                تم (نسخة قديمة (نص));
+            }
+        }
+
+        دالة legacyCopy(text) {
+            حاول {
+                var ta = document.createElement("textarea");
+                ta.value = text;
+                ta.style.position = "fixed";
+                ta.style.opacity = "0";
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                var ok = document.execCommand("copy");
+                document.body.removeChild(ta);
+                إرجاع موافق؛
+            } catch (e) { return false; }
+        }
+
+        /* ---------------- مستويات الخطر ---------------- */
+        دالة levelLabel(l) { تُرجع t("lvl" + l.charAt(0).toUpperCase() + l.slice(1)); }
+
+        دالة renderLevels() {
+            var l = state.level;
+            var map = { low: "btn-low", med: "btn-med", high: "btn-high" };
+            for (var k in map) {
+                إذا كان (Object.prototype.hasOwnProperty.call(map, k)) {
+                    var b = $(map[k]);
+                    إذا (ب) b.classList.toggle("active", k === l);
+                }
+            }
+            document.body.setAttribute("data-level", l);
+            for (var pk in PANELS) {
+                إذا كان (Object.prototype.hasOwnProperty.call(PANELS, pk)) {
+                    var pn = $(PANELS[pk]);
+                    إذا كان (pn) pn.hidden = (pk !== l)؛
+                }
+            }
+            إذا كان ("tab-low")) $("tab-low").textContent = t("lvlLow");
+            إذا كان ("tab-low-sub")) $("tab-low-sub").textContent = t("lvlLowSub");
+            إذا ($("tab-med")) $("tab-med").textContent = t("lvlMed");
+            إذا كان $("tab-med-sub")) $("tab-med-sub").textContent = t("lvlMedSub");
+            إذا كان ("tab-high")) $("tab-high").textContent = t("lvlHigh");
+            إذا كان العنصر موجودًا في علامة التبويب الفرعية العالية ($("tab-high-sub")))، فسيتم تعيين محتوى النص الخاص به إلى t("lvlHighSub");
+            $("sosBtn").textContent = t("btnSos");
+            $("sosCaption").textContent = t("cap" + l.charAt(0).toUpperCase() + l.slice(1));
+            إذا كان ($("levelDesc")) $("levelDesc").textContent = t("desc" + l.charAt(0).toUpperCase() + l.slice(1));
+            $("sosLocalNote").textContent = t("sosNote");
+        }
+
+        دالة selectLevel(l) {
+            إذا كان (LEVEL_KEYS.indexOf(l) === -1) فارجع؛
+            state.level = l;
+            saveState();
+            renderLevels();
+            applyHomeTexts();
+            renderChooseRows();
+            تشغيل مستوى الصوت (l، صحيح)؛
+            toast(t("desc" + l.charAt(0).toUpperCase() + l.slice(1)));
+        }
+
+        /* ---------------- جهات الاتصال ---------------- */
+        دالة renderContacts() {
+            var list = $("contactList");
+            list.textContent = "";
+            إذا لم يكن عدد جهات الاتصال في الولاية {
+                list.appendChild(el("p", "hint", t("cEmpty")));
+            }
+            for (var i = 0; i < state.contacts.length; i++) {
+                (function (c) {
+                    var row = el("div", "contact-row");
+                    var info = el("div", "contact-name");
+                    info.appendChild(el("div", "", c.name || "—"));
+                    var ph = el("div", "contact-phone", c.phone);
+                    info.appendChild(ph);
+                    var callBtn = el("button", "mini-btn mini-call", t("cCall"));
+                    callBtn.type = "button";
+                    callBtn.addEventListener("click", function () { openCall(c.phone); });
+                    var smsBtn = el("button", "mini-btn mini-sms", t("cSms"));
+                    smsBtn.type = "button";
+                    smsBtn.addEventListener("click", function () { openSms(c.phone, currentMessage()); });
+                    var delBtn = el("button", "mini-btn mini-del", t("cDel"));
+                    delBtn.type = "button";
+                    delBtn.addEventListener("click", function () { removeContact(c.id); });
+                    row.appendChild(info);
+                    row.appendChild(smsBtn);
+                    row.appendChild(callBtn);
+                    row.appendChild(delBtn);
+                    list.appendChild(row);
+                })(state.contacts[i]);
+            }
+            $("contactName").placeholder = t("cName");
+            $("contactPhone").placeholder = t("cPhone");
+            $("btnAddContact").textContent = t("cAdd");
+            $("contactsTitle").textContent = t("cTitle");
+            $("contactsHint").textContent = t("cHint");
+            إذا كان (SOS.active) renderSend();
+            renderLastAlert();
+        }
+
+        دالة addContact() {
+            إذا كان عدد جهات الاتصال في الولاية أكبر من أو يساوي 3، فسيتم عرض رسالة "cMax" ونغمة "خطأ" والخروج من البرنامج.
+            var name = $("contactName").value.trim();
+            var phone = String($("contactPhone").value).replace(/[^0-9+]/g, "");
+            إذا كان طول النص الناتج عن استبدال الأحرف من 0 إلى 9 في كلمة "g" أقل من 6، فسيتم عرض رسالة خطأ، ثم يتم إنهاء البرنامج.
+            state.contacts.push({ id: Date.now(), name: name, phone: phone });
+            saveState();
+            $("contactName").value = "";
+            $("contactPhone").value = "";
+            renderContacts();
+            uiTone("ok");
+            toast(t("saved"));
+        }
+
+        دالة removeContact(id) {
+            state.contacts = state.contacts.filter(function (c) { return c.id !== id; });
+            saveState();
+            renderContacts();
+            toast(t("deleted"));
+        }
+
+        /* ---------------- مساعدة مجتمعية / يومية ---------------- */
+        var Help = { message: "" };
+
+        دالة helpMessage(text) {
+            var lines = [];
+            lines.push(t("helpMsgTitle"));
+            lines.push(identityLine());
+            lines.push(text);
+            lines.push(t("helpMsgBody"));
+            var geoBox = $("helpGeo");
+            إذا كان (geoBox && geoBox.checked && state.lastFix) {
+                lines.push(t("msgLoc") + ":");
+                lines.push(mapsLink(state.lastFix));
+            }
+            lines.push(t("msgTime") + ": " + fmtTime(new Date()));
+            return lines.join("\n");
+        }
+
+        دالة renderRequests() {
+            var list = $("requestList");
+            list.textContent = "";
+            إذا لم يكن عدد الملاحظات في الحالة يساوي صفرًا، فأضف العنصر "p" و"hint" و"nEmpty" إلى القائمة.
+            for (var i = 0; i < state.notes.length; i++) {
+                (function (n) {
+                    var row = el("div", "note-item");
+                    row.appendChild(el("div", "", n.text));
+                    row.appendChild(el("span", "note-time", fmtTime(new Date(n.ts))));
+                    var again = el("button", "mini-btn mini-sms", t("nSave"));
+                    again.type = "button";
+                    again.style.marginTop = "6px";
+                    again.addEventListener("click", function () {
+                        $("helpInput").value = n.text;
+                        prepareHelp();
+                    });
+                    var del = el("button", "mini-btn mini-del", t("cDel"));
+                    del.type = "button";
+                    del.style.marginTop = "6px";
+                    del.addEventListener("click", function () { removeRequest(n.id); });
+                    row.appendChild(again);
+                    row.appendChild(del);
+                    list.appendChild(row);
+                })(state.notes[i]);
+            }
+            $("commTitle").textContent = t("nTitle");
+            $("commHint").textContent = t("nHint");
+            $("helpInput").placeholder = t("nPh");
+            $("btnPrepareHelp").textContent = t("nSave");
+            $("btnCopyHelp").textContent = t("btnCopy");
+            $("helpGeoLabel").textContent = t("helpGeoLabel");
+        }
+
+        دالة renderHelpContacts() {
+            var box = $("helpContacts");
+            box.textContent = "";
+            إذا لم يكن عدد جهات الاتصال في الولاية {
+                box.appendChild(el("p", "hint", t("cEmpty")));
+                إرجاع؛
+            }
+            for (var i = 0; i < state.contacts.length; i++) {
+                (function (c) {
+                    var row = el("div", "contact-row");
+                    row.appendChild(el("div", "contact-name", c.name || c.phone));
+                    var wa = el("button", "mini-btn mini-sms", t("btnWhats"));
+                    wa.type = "button";
+                    wa.addEventListener("click", function () { openWhatsApp(c.phone, Help.message); });
+                    var sm = el("button", "mini-btn mini-call", t("cSms"));
+                    sm.type = "button";
+                    sm.addEventListener("click", function () { openSms(c.phone, Help.message); });
+                    row.appendChild(wa);
+                    row.appendChild(sm);
+                    box.appendChild(row);
+                })(state.contacts[i]);
+            }
+        }
+
+        دالة prepareHelp() {
+            var v = $("helpInput").value.trim();
+            إذا لم يكن v موجودًا، فسيتم عرض رسالة "helpNoText" ونغمة "err" والخروج من البرنامج.
+            Help.message = helpMessage(v);
+            $("helpPreviewWrap").hidden = false;
+            $("helpPreview").textContent = Help.message;
+            renderHelpContacts();
+            var exists = false;
+            for (var i = 0; i < state.notes.length; i++) {
+                إذا كان (state.notes[i].text === v) موجود = صحيح؛
+            }
+            إذا لم يكن موجودًا {
+                state.notes.unshift({ id: Date.now(), text: v, ts: Date.now() });
+                إذا كان طول (state.notes) أكبر من 20، فسيتم تعيين state.notes إلى state.notes.slice(0, 20)؛
+                saveState();
+                renderRequests();
+            }
+            uiTone("ok");
+            toast(t("saved"));
+        }
+
+        دالة removeRequest(id) {
+            state.notes = state.notes.filter(function (n) { return n.id !== id; });
+            saveState();
+            renderRequests();
+            toast(t("deleted"));
+        }
+
+        دالة فتح واتساب (الهاتف، النص) {
+            var digits = String(phone || "").replace(/[^0-9]/g, "");
+            إذا لم تكن هناك أرقام، فقم بالإرجاع؛
+            openExternal("https://wa.me/" + digits + "?text=" + encodeURIComponent(text));
+        }
+
+        دالة copyHelp() {
+            var text = Help.message || $("helpPreview").textContent;
+            function done(ok) { toast(ok ? t("copied") : t("copyFail")); }
+            إذا كان (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(legacyCopy(text)); });
+            } else {
+                تم (نسخة قديمة (نص));
+            }
+        }
+
+        دالة openHelpComposer() {
+            تشغيل مستوى الصوت ("منخفض", صحيح)؛
+            scrollToSec("sec-community");
+            toast(t("helpIntro"));
+            setTimeout(function () { try { $("helpInput").focus(); } catch (e) {} }, 450);
+        }
+
+        /* ========================================================================================================
+        var PANELS = { low: "panel-low", med: "panel-med", high: "panel-high" };
+
+        دالة فتح خارجي (url) {
+            إذا لم يكن عنوان URL موجودًا، فقم بالإرجاع؛
+            حاول {
+                إذا كان (window.Pi && typeof window.Pi.openUrlInSystemBrowser === "function") {
+                    window.Pi.openUrlInSystemBrowser(url).then(null, function () { window.location.href = url; });
+                    إرجاع؛
+                }
+            } catch (e) {}
+            window.location.href = url;
+        }
+
+        دالة renderHomeStatus() {
+            var chip = $("chipGeo"), txt = $("chipGeoText");
+            إذا لم يكن هناك شريحة أو لم يكن هناك نص، فقم بالخروج.
+            var f = state.lastFix;
+            var num = $("chipGeoNum");
+            chip.className = "chip";
+            إذا (رقم) num.textContent = ""؛
+            إذا لم يكن f {
+                chip.classList.add("warn");
+                txt.textContent = t("geoLocating");
+            } else if (Date.now() - f.ts < 90000) {
+                chip.classList.add("ok");
+                txt.textContent = t("geoReady");
+                إذا كان (الرقم) num.textContent = "±" + Math.round(f.acc) + " " + t("unitM");
+            } else {
+                chip.classList.add("warn");
+                txt.textContent = t("geoOld");
+                إذا كان (الرقم) رقم.محتوى النص = العمر النص(f.ts)؛
+            }
+            var ac = $("chipAlert"), at = $("chipAlertText"), atime = $("chipAlertTime");
+            إذا كان (ac && at) {
+                إذا (state.lastAlert) {
+                    ac.hidden = false;
+                    at.textContent = t("alertChip");
+                    إذا كان (atime) atime.textContent = fmtTime(new Date(state.lastAlert.ts));
+                } else {
+                    ac.hidden = true;
+                }
+            }
+        }
+
+        /* ---------- أسماء: أقرب الأماكن من OpenStreetMap ---------- */
+        /* لإضافة نوع مكان، أضف سطرًا واحدًا هنا:
+           المفتاح = نص pl_<key> في السلاسل أدناه، الأيقونة = معرف الرمز في الصورة المتحركة،
+           الوسوم = واحد أو أكثر من عوامل تصفية الوسوم في OpenStreetMap. لا يلزم تغيير أي شيء آخر. */
+        var PLACES = [
+            { key: "pharmacy", icon: "i-pharmacy", tags: ['["amenity"="pharmacy"]'] },
+            { key: "nightpharm", icon: "i-night", tags: ['["amenity"="pharmacy"]["opening_hours"="24/7"]'] },
+            { key: "hospital", icon: "i-hospital", tags: ['["amenity"="hospital"]'] },
+            { key: "police", icon: "i-police", tags: ['["amenity"="police"]'] },
+            { key: "fuel", icon: "i-fuel", tags: ['["amenity"="fuel"]'] },
+            { key: "atm", icon: "i-atm", tags: ['["amenity"="atm"]'] },
+            { key: "metro", icon: "i-metro", tags: ['["railway"="subway_entrance"]', '["railway"="station"]["station"="subway"]'] },
+            { key: "bus", icon: "i-bus", tags: ['["highway"="bus_stop"]', '["amenity"="bus_station"]'] },
+            { key: "restaurant", icon: "i-restaurant", tags: ['["amenity"="restaurant"]'] },
+            { key: "mosque", icon: "i-mosque", tags: ['["amenity"="place_of_worship"]["religion"="muslim"]'] },
+            { key: "library", icon: "i-library", tags: ['["amenity"="library"]'] },
+            { key: "cinema", icon: "i-cinema", tags: ['["amenity"="cinema"]'] }
+        ];
+        var Near = { cat: null, busy: false, pending: false, cache: null, items: [], open: false };
+
+        دالة catByKey(k) {
+            for (var i = 0; i < PLACES.length; i++) {
+                إذا كان (PLACES[i].key === k) فقم بإرجاع PLACES[i]؛
+            }
+            إرجاع قيمة فارغة؛
+        }
+
+        دالة svgUse(id, cls) {
+            var s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            s.setAttribute("class", cls || "ico");
+            s.setAttribute("aria-hidden", "true");
+            var u = document.createElementNS("http://www.w3.org/2000/svg", "use");
+            u.setAttribute("href", "#" + id);
+            u.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", "#" + id);
+            s.appendChild(u);
+            إرجاع s؛
+        }
+
+        دالة هافرساين (la1، lo1، la2، lo2) {
+            var R = 6371000;
+            فار dLa = (la2 - la1) * Math.PI / 180;
+            فار dLo = (lo2 - lo1) * Math.PI / 180;
+            فار أ = Math.sin(dLa / 2) * Math.sin(dLa / 2) +
+                Math.cos(la1 * Math.PI / 180) * Math.cos(la2 * Math.PI / 180) *
+                Math.sin(dLo / 2) * Math.sin(dLo / 2);
+            أرجع 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+        }
+
+        دالة bearingTo(la1, lo1, la2, lo2) {
+            var y = Math.sin((lo2 - lo1) * Math.PI / 180) * Math.cos(la2 * Math.PI / 180);
+            فار x = Math.cos(la1 * Math.PI / 180) * Math.sin(la2 * Math.PI / 180) -
+                Math.sin(la1 * Math.PI / 180) * Math.cos(la2 * Math.PI / 180) *
+                Math.cos((lo2 - lo1) * Math.PI / 180);
+            return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+        }
+
+        دالة distText(m) {
+            إذا كان (m < 950) أرجع Math.round(m) + " " + t("unitM");
+            return (m / 1000).toFixed(1) + " " + t("unitKm");
+        }
+
+        دالة dirText(b) {
+            var i = Math.round(b / 45) % 8;
+            أعد t("dir" + i)؛
+        }
+
+        دالة renderNearGrid() {
+            var g = $("nearGrid");
+            إذا لم يكن g موجودًا، فقم بالإرجاع؛
+            g.textContent = "";
+            for (var i = 0; i < PLACES.length; i++) {
+                (function (c) {
+                    var b = document.createElement("button");
+                    b.type = "button";
+                    b.className = "ico-btn" + (Near.cat === c.key ? " sel" : "");
+                    b.appendChild(svgUse(c.icon));
+                    b.appendChild(el("span", "", t("pl_" + c.key)));
+                    b.addEventListener("click", function () { pickPlace(c.key); });
+                    g.appendChild(b);
+                })(PLACES[i]);
+            }
+        }
+
+        دالة setNearStatus(msg) {
+            var s = $("nearStatus");
+            إذا كان (s) s.textContent = msg || "";
+        }
+
+        دالة nearMapsUrl() {
+            var cat = catByKey(Near.cat);
+            var q = cat ? t("pl_" + cat.key) : t("nearTitle");
+            return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+        }
+
+        دالة pickPlace(key) {
+            Near.cat = key;
+            renderNearGrid();
+            loadNearby(false);
+        }
+
+        دالة تجاوز (القط، خط العرض، خط الطول، تم) {
+            var parts = [], i, tag;
+            var radius = 3500;
+            for (i = 0; i < cat.tags.length; i++) {
+                tag = cat.tags[i];
+                parts.push("node" + tag + "(around:" + radius + "," + lat + "," + lng + ");");
+                parts.push("way" + tag + "(around:" + radius + "," + lat + "," + lng + ");");
+            }
+            var q = "[out:json][timeout:12];(" + parts.join("") + ");out center 40;";
+            إذا لم يكن نوع fetch دالة، فسيتم استدعاء الدالة done مع رسالة خطأ جديدة (nofetch)، ثم يتم إنهاء العملية.
+            var finished = false;
+            var timer = setTimeout(function () { fin(new Error("timeout")); }, 12000);
+            دالة fin(err, j) {
+                إذا (تم الانتهاء) إرجاع؛
+                تم الانتهاء = صحيح؛
+                clearTimeout(timer);
+                تم (خطأ، j)؛
+            }
+            var opts = {
+                طريقة: "POST"،
+                headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
+                body: "data=" + encodeURIComponent(q)
+            };
+            حاول {
+                إذا كان نوع AbortController غير مُعرّف،
+                    var ctrl = new AbortController();
+                    opts.signal = ctrl.signal;
+                    setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 11000);
+                }
+            } catch (e) {}
+            fetch("https://overpass-api.de/api/interpreter", opts).then(function (r) {
+                إذا لم يكن r.ok صحيحًا، فقم برمي خطأ جديد ("http " + r.status)؛
+                إرجاع r.json();
+            }).then(function (j) {
+                fin(null, j);
+            }, function (e) {
+                fin(e || new Error("fail"));
+            });
+        }
+
+        دالة loadNearby(force) {
+            var cat = catByKey(Near.cat);
+            إذا لم يكن هناك قطة، فارجع؛
+            var f = state.lastFix;
+            إذا لم يكن f {
+                Near.pending = true;
+                setNearStatus(t("nearLocating"));
+                requestFix();
+                إرجاع؛
+            }
+            إذا لم يكن (force) وكان التاريخ الحالي - f.ts أكبر من 120000 {
+                Near.pending = true;
+                setNearStatus(t("nearLocating"));
+                requestFix();
+                إرجاع؛
+            }
+            var ck = Near.cat + "@" + f.lat.toFixed(2) + "," + f.lng.toFixed(2);
+            إذا لم يتم تطبيق فرض، وكان Near.cache موجودًا، وكان مفتاح Near.cache هو ck، وكان الفرق بين التاريخ الحالي و Near.cache.at أقل من 300000، {
+                paintNear(Near.cache.items);
+                إرجاع؛
+            }
+            Near.busy = true;
+            $("nearList").textContent = "";
+            setNearStatus(t("nearLoading"));
+            overpass(cat, f.lat, f.lng, function (err, j) {
+                Near.busy = false;
+                إذا (كان هناك خطأ || لم يكن j موجودًا || لم يكن j موجودًا) {
+                    setNearStatus(t("nearFail"));
+                    paintNear([]);
+                    إرجاع؛
+                }
+                var out = [], i;
+                for (i = 0; i < j.elements.length; i++) {
+                    var e = j.elements[i];
+                    var la = e.lat, lo = e.lon;
+                    إذا كان (نوع la ليس "رقمًا" أو نوع lo ليس "رقمًا") وكان e.center) {
+                        la = e.center.lat;
+                        lo = e.center.lon;
+                    }
+                    إذا كان نوع la لا يساوي "رقم" أو نوع lo لا يساوي "رقم"، فتابع.
+                    var nm = "";
+                    إذا كان (e.tags) nm = e.tags["name:ar"] || e.tags.name || e.tags["name:en"] || e.tags.brand || "";
+                    out.push({
+                        الاسم: nm || t("pl_" + cat.key),
+                        خط العرض: la، خط الطول: lo
+                        د: هافرسين (f.lat، f.lng، la، lo)،
+                        ب: تحمل إلى (f.lat، f.lng، la، lo)
+                    });
+                }
+                out.sort(function (a, b) { return ad - bd; });
+                out = out.slice(0, 5);
+                Near.cache = { key: ck, at: Date.now(), items: out };
+                Near.items = out;
+                إذا لم يكن طول الإخراج {
+                    setNearStatus(t("nearEmpty"));
+                    paintNear([]);
+                    إرجاع؛
+                }
+                setNearStatus(fill(t("nearCount"), { n: out.length, cat: t("pl_" + cat.key) }));
+                paintNear(out);
+            });
+        }
+
+        دالة paintNear(items) {
+            var list = $("nearList");
+            إذا لم تكن القائمة موجودة، فقم بالإرجاع؛
+            list.textContent = "";
+            إذا كان هناك عناصر وعددها يساوي صفرًا، {
+                for (var i = 0; i < items.length; i++) {
+                    (function (p) {
+                        var row = el("div", "near-item");
+                        var ar = svgUse("i-arrow", "ico near-arrow");
+                        ar.setAttribute("style", "transform: rotate(" + Math.round(pb) + "deg)");
+                        row.appendChild(ar);
+                        var main = el("div", "near-main");
+                        main.appendChild(el("div", "near-name", p.name));
+                        var meta = el("div", "near-meta");
+                        var dist = el("span", ", distText(pd));
+                        dist.setAttribute("dir", "ltr");
+                        meta.appendChild(dist);
+                        meta.appendChild(el("span", "", "·"));
+                        meta.appendChild(el("span", "", dirText(pb)));
+                        main.appendChild(meta);
+                        row.appendChild(main);
+                        var open = el("button", "near-open", t("nearOpen"));
+                        open.type = "button";
+                        open.addEventListener("click", function () {
+                            openExternal("https://www.google.com/maps/search/?api=1&query=" +
+                                p.lat.toFixed(5) + "," + p.lng.toFixed(5));
+                        });
+                        row.appendChild(open);
+                        list.appendChild(row);
+                    })(items[i]);
+                }
+            }
+            $("nearActions").hidden = false;
+        }
+
+        /* ---------- متوسط: مشكلة في الطريق ---------- */
+        var ROAD = [
+            { key: "fuel", icon: "i-fuel" },
+            { key: "tyre", icon: "i-tyre" },
+            { key: "elec", icon: "i-battery" },
+            { key: "mech", icon: "i-wrench" },
+            { key: "tow", icon: "i-tow" }
+        ];
+        var Road = {pick: null, message: ""، معلق: false, open: false };
+
+        دالة renderRoadGrid() {
+            var g = $("roadGrid");
+            إذا لم يكن g موجودًا، فقم بالإرجاع؛
+            g.textContent = "";
+            for (var i = 0; i < ROAD.length; i++) {
+                (function (c) {
+                    var b = document.createElement("button");
+                    b.type = "button";
+                    b.className = "ico-btn" + (Road.pick === c.key ? " sel" : "");
+                    b.appendChild(svgUse(c.icon));
+                    b.appendChild(el("span", "", t("rd_" + c.key)));
+                    b.addEventListener("click", function () { pickRoad(c.key); });
+                    g.appendChild(b);
+                })(ROAD[i]);
+            }
+        }
+
+        دالة pickRoad(key) {
+            Road.pick = key;
+            renderRoadGrid();
+            buildRoadMessage();
+            uiTone("ok");
+        }
+
+        دالة buildRoadMessage() {
+            إذا لم يكن Road.pick موجودًا، فقم بالإرجاع
+            var lines = [];
+            lines.push(t("roadMsgTitle"));
+            lines.push(identityLine());
+            lines.push(t("rdm_" + Road.pick));
+            var f = state.lastFix;
+            إذا (و) {
+                lines.push(t("msgLoc") + ":");
+                lines.push(mapsLink(f));
+                lines.push(t("msgAcc") + ": " + Math.round(f.acc) + " " + t("unitMeter"));
+                lines.push(t("msgUpd") + ": " + ageText(f.ts));
+            } else {
+                lines.push(t("msgLoc") + ": " + t("msgNoLoc"));
+                Road.pending = true;
+                requestFix();
+            }
+            lines.push(t("msgTime") + ": " + fmtTime(new Date()));
+            Road.message = lines.join("\n");
+            $("roadPreview").textContent = Road.message;
+            $("roadPreviewWrap").hidden = false;
+            renderRoadContacts();
+            toast(t("roadReady"));
+        }
+
+        دالة renderRoadContacts() {
+            var box = $("roadContacts");
+            إذا لم يكن المربع موجودًا، فقم بالإرجاع؛
+            box.textContent = "";
+            إذا لم يكن عدد جهات الاتصال في الولاية {
+                box.appendChild(el("p", "hint", t("cEmpty")));
+                إرجاع؛
+            }
+            for (var i = 0; i < state.contacts.length; i++) {
+                (function (c) {
+                    var row = el("div", "contact-row");
+                    row.appendChild(el("div", "contact-name", c.name || c.phone));
+                    var wa = el("button", "mini-btn mini-sms", t("btnWhats"));
+                    wa.type = "button";
+                    wa.addEventListener("click", function () { openWhatsApp(c.phone, Road.message); });
+                    var sm = el("button", "mini-btn mini-call", t("cSms"));
+                    sm.type = "button";
+                    sm.addEventListener("click", function () { openSms(c.phone, Road.message); });
+                    row.appendChild(wa);
+                    row.appendChild(sm);
+                    box.appendChild(row);
+                })(state.contacts[i]);
+            }
+        }
+
+        دالة renderChooseRows() {
+            var g1 = $("nearGrid"), g2 = $("roadGrid");
+            إذا كان (g1) g1.hidden = !Near.open;
+            إذا كان (g2) g2.hidden = !Road.open;
+            var l1 = $("nearOpenLabel"), l2 = $("roadOpenLabel");
+            إذا كان (l1) l1.textContent = t(Near.open ? "chooseClose" : "chooseOpen");
+            إذا كان (l2) l2.textContent = t(Road.open ? "chooseClose" : "chooseOpen");
+        }
+
+        دالة applyHomeTexts() {
+            إذا كان $("nearTitle")) $("nearTitle").textContent = t("nearTitle");
+            إذا كان ("nearSub")) $("nearSub").textContent = t("nearSub");
+            إذا كان $("osmCredit")) $("osmCredit").textContent = t("osmCredit");
+            إذا كان الزر "btnNearMaps" موجودًا، فسيتم تعيين محتوى النص الخاص به إلى "nearMaps".
+            إذا كان الزر "btnNearAgain" موجودًا، فسيتم تعيين محتوى النص الخاص به إلى "nearAgain".
+            إذا كان ($("roadTitle")) $("roadTitle").textContent = t("roadTitle");
+            إذا كان $("roadSub")) $("roadSub").textContent = t("roadSub");
+            إذا كان ("btnRoadCopy")) $("btnRoadCopy").textContent = t("btnCopy");
+            إذا كان زر "btnRoadClose" موجودًا، فسيتم تعيين محتوى النص الخاص به إلى "إلغاء".
+            إذا ($("nearStatus") && !Near.cat) $("nearStatus").textContent = t("nearPick");
+            renderNearGrid();
+            renderRoadGrid();
+            renderHomeStatus();
+        }
+
+        /* ---------- سلاسل للأقسام الجديدة ---------- */
+        (function () {
+            var MORE = {
+                ar: {
+                    lvlLow: "عادي"، lvlLowSub: "قريب منك"، lvlMedSub: "عطلة في الطريق"، lvlHighSub: "استغاثة فورية"،
+                    descLow: "عادي: دليل الأماكن القريبة منك. اختر نوع المكان، والتطبيق يوريك الأقرب 5 بمسافتهم وتجاههم.",
+                    descMed: "متوسط: عطل في الطريق. اختر المشكلة، والتطبيق إيجهّز رسالة لأرقام الطوارئ لموقعك.",
+                    descHigh: "شديد: بصوت عالٍ للغاية ما دوس أنا بخير، بحد أقصى 3 دقايق، مع اهتزاز ووميض.",
+                    capLow: "هي العمل: دليل أماكن منك، من غير أي صوت.",
+                    capMed: "هي العمل: رسالة مساعدة في مكان عملك، من غير أي صوت.",
+                    levelHint: "اختر الأكبر:",
+                    تحديد الموقع الجغرافي: "بنحدد موقعك"، GeoReady: "موقعك جاهز"، GeoOld: "آخر قراءة"،
+                    تنبيه: "آخر استغاثة"، الوحدة M: "م"، الوحدة Km: "كم"، الوحدة القياس: "متر"،
+                    msgFrom: "مين بيطلب", msgAnon: "مش مسجل دخول بـ Pi",
+                    whoOut: "مش مسجل بـ Pi"، whoChecking: "بن تأكد من دخول حساب Pi..."،
+                    whoLine: "الرسالة هتطلع باسم @{u}. الرد هيوصلك على نفس المبلغ (SMS أو واتساب)، مش جوه التطبيق.",
+                    whoAnon: "مش مسجل بـ Pi، فالرسالة مش هتحمل الاسم. دوس الدخول على الاسم فوق لكي تسجل.",
+                    اخترفتح: "افتح الاختيارات"، اخترإغلاق: "اقفل الاختيارات"،
+                    extNote: "أي رابط للتطبيق (خرائط أو واتساب أو مكالمة) ما بيتفتحش لوحده، بس لما تستخدمه بنفسك، وبطريقة Pi الرسمية لفتح الروابط الخارجية. جميع البيانات والأرقام المحفوظة على جهازك بس.",
+                    dir0: "شمال"، dir1: "شمال الشرق"، dir2: "شرق"، dir3: "جنوب الشرق"،
+                    dir4: "جنوب"، dir5: "جنوب غرب"، dir6: "غرب"، dir7: "شمال غرب"،
+                    navNear: "قريب مني"،
+                    nearTitle: "قريب بـ",
+                    nearSub: "اختر نوع المكان، والتطبيق يجيب أين الأماكن وذكرك من خريطة OpenStreetMap مخصصة. تحتاج نت.",
+                    nearPick: "اختر نوع المكان من فوق.",
+                    nearLocation: "بندور على موقعك الأول..."،
+                    nearLoading: "بندور على أقرب الأماكن..."،
+                    nearCount: "أقرب {n} {cat} ليك:",
+                    nearEmpty: "مفيش موجود من ده النوع في حدود 3.5 كم. جرب نوع تاني أو افتح خرائط جوجل.",
+                    nearFail: "الخريطة ماردتش.جرّب تحديث، أو فتح خرائط جوجل.",
+                    nearOpen: "افتح"، nearMaps: "خرائط جوجل"، nearAgain: "تحديث"،
+                    osmCredit: "بيانات الأماكن © مساهمو OpenStreetMap",
+                    pl_pharmacy: "صيدلية"، pl_nightpharm: "صيدلية ليلية"، pl_hospital: "مستشفى"، pl_police: "قسم شرطة"،
+                    pl_fuel: "بنزينة"، pl_atm: "صراف آلي"، pl_metro: "مترو"، pl_bus: "موقف"،
+                    pl_restaurant: "مطعم"، pl_mosque: "مسجد"، pl_library: "مكتبة"، pl_cinema: "سينما"،
+                    roadTitle: "محتاج إيه؟",
+                    roadSub: "اختار المشكلة، والتطبيق يجهّز رسالة فيها موقعك. انت اللي بتبعتها لأرقام الطوارئ.",
+                    roadReady: "الرسالة جاهزة. تم اختيار مين تبعتها له.",
+                    roadMsgTitle: "🛠️ محتاج مساعدة على الطريق — SOS Global"،
+                    rd_fuel: "بنزين خلص"، rd_tyre: "كاوتش"، rd_elec: "كهرباء أو بطارية"، rd_mech: "ميكانيكا"، rd_tow: "ونش"،
+                    rdm_fuel: "البنزين خلص والعربية وقفة.",
+                    rdm_tyre: "عندي مشكلة في الكاوتش. محتاج كوريك أو فردة بديلة.",
+                    rdm_elec: "البطارية فاضية ومحتاجة وصلة بطارية.",
+                    rdm_mech: "محتاج ميكانيكي.",
+                    rdm_tow: "محتاج ونش أو سطحة.",
+                    nTitle: "طلبات المساعدة (على جهازك)"،
+                    nHint: "مفيش شبكة التعاون بين المستخدمين. اللي بتكتبيه بيتحفظ على جهازك، وانت اللي بتبعته لي تعرفهم.",
+                    navHome: "الرئيسية"، navجهات الاتصال: "الطوارئ"، navCommunity: "المساعدة"، إعدادات nav: "الإعدادات"
+                },
+                en: {
+                    lvlLow: "عادي"، lvlLowSub: "بالقرب منك"، lvlMedSub: "مشكلة في الطريق"، lvlHighSub: "حالة طوارئ".
+                    الوصف: "عادي: دليل لما هو قريب منك. اختر نوع المكان وسيعرض التطبيق أقرب 5 أماكن مع المسافة والاتجاه."،
+                    الوصف المتوسط: "مشكلة على الطريق. اختر المشكلة وسيقوم التطبيق بإعداد رسالة مع موقعك لأرقام الطوارئ الخاصة بك."،
+                    الوصف: عالي: "شديد: إنذار عالٍ يستمر في الرنين حتى تنقر على زر "أنا بأمان"، لمدة تصل إلى 3 دقائق، مع اهتزاز ووميض."،
+                    capLow: "هذا يفتح الدليل القريب. لا يوجد صوت."،
+                    capMed: "هذا يُجهز رسالة مساعدة مع موقعك. بدون صوت."،
+                    تلميح المستوى: "اختر موقفك:"،
+                    تحديد الموقع الجغرافي: "العثور على موقعك"، جاهزية الموقع الجغرافي: "الموقع جاهز"، الموقع الجغرافي القديم: "آخر تحديد للموقع".
+                    شريحة التنبيه: "آخر تنبيه"، وحدة القياس: "م"، وحدة القياس: "كم"، وحدة القياس: "متر"،
+                    msgFrom: "من"، msgAnon: "غير مسجل الدخول إلى Pi".
+                    whoOut: "غير مسجل الدخول إلى Pi"، whoChecking: "جارٍ التحقق من حساب Pi الخاص بك..."،
+                    whoLine: "يتم إرسال الرسالة باسم @{u}. تصل الردود في نفس محادثة الرسائل النصية القصيرة أو واتساب، وليس في التطبيق."
+                    whoAnon: "أنت غير مسجل دخولك إلى Pi، لذا لا تحمل الرسالة اسمًا. انقر على الاسم أعلاه لتسجيل الدخول."،
+                    اختر فتح: "افتح الخيارات"، اختر إغلاق: "أغلق الخيارات".
+                    ملاحظة إضافية: "أي رابط خارج التطبيق (الخرائط، واتساب، مكالمة هاتفية) لا يفتح تلقائيًا. يفتح فقط عند النقر عليه، من خلال طريقة Pi الرسمية للروابط الخارجية. كل شيء آخر يبقى على جهازك."
+                    dir0: "شمال"، dir1: "شمال شرق"، dir2: "شرق"، dir3: "جنوب شرق"،
+                    dir4: "جنوب"، dir5: "جنوب غرب"، dir6: "غرب"، dir7: "شمال غرب"،
+                    navNear: "بالقرب مني"،
+                    nearTitle: "بالقرب منك"،
+                    nearSub: "اختر نوع المكان وسيقوم التطبيق بالعثور على أقرب الأماكن إليك من خريطة OpenStreetMap المجانية. يتطلب اتصالاً بالإنترنت."،
+                    nearPick: "اختر نوع مكان من الأعلى."،
+                    تحديد الموقع القريب: "الحصول على موقعك أولاً..."
+                    جارٍ التحميل: "جارٍ البحث عن أقرب الأماكن..."
+                    nearCount: "أقرب {قطة} {n} إليك:"
+                    NearEmpty: "لا يوجد شيء من هذا النوع ضمن نطاق 3.5 كم. جرب نوعًا آخر أو افتح خرائط جوجل."،
+                    خطأ شبه تام: "لم تستجب الخريطة. حاول تحديث الصفحة، أو افتح خرائط جوجل."
+                    nearOpen: "فتح"، nearMaps: "خرائط جوجل"، nearAgain: "تحديث"،
+                    osmCredit: "بيانات المكان © مساهمو OpenStreetMap".
+                    pl_pharmacy: "صيدلية"، pl_nightpharm: "صيدلية تعمل على مدار 24 ساعة"، pl_hospital: "مستشفى"، pl_police: "شرطة".
+                    pl_fuel: "محطة وقود"، pl_atm: "صراف آلي"، pl_metro: "مترو"، pl_bus: "موقف حافلات".
+                    pl_restaurant: "مطعم"، pl_mosque: "مسجد"، pl_library: "مكتبة"، pl_cinema: "سينما"،
+                    عنوان الطريق: "ماذا تحتاج؟"
+                    roadSub: "اختر المشكلة وسيقوم التطبيق بإعداد رسالة تتضمن موقعك. ثم ترسلها إلى أرقام الطوارئ الخاصة بك."
+                    roadReady: "الرسالة جاهزة. اختر من تريد إرسالها إليه."
+                    عنوان رسالة الطريق: "🛠️ أحتاج إلى مساعدة على الطريق - SOS Global".
+                    rd_fuel: "نفاد الوقود"، rd_tyre: "إطار"، rd_elec: "كهرباء / بطارية"، rd_mech: "ميكانيكا"، rd_tow: "شاحنة سحب"،
+                    rdm_fuel: "نفد مني الوقود والسيارة متوقفة."،
+                    rdm_tyre: "لدي مشكلة في الإطار. أحتاج إلى رافعة أو إطار احتياطي."،
+                    rdm_elec: "بطارية سيارتي فارغة وأحتاج إلى كابلات توصيل البطارية."،
+                    rdm_mech: "أحتاج إلى ميكانيكي."،
+                    rdm_tow: "أحتاج إلى شاحنة سحب."،
+                    nTitle: "طلبات المساعدة (على هذا الجهاز)"،
+                    ملاحظة: "لا توجد شبكة مشتركة بين المستخدمين حتى الآن. ما تكتبه يُحفظ على جهازك، وترسله إلى الأشخاص الذين تعرفهم."
+                    navHome: "الرئيسية"، navContacts: "الطوارئ"، navCommunity: "المساعدة"، navSettings: "الإعدادات"
+                },
+                fr: {
+                    nTitle: "Demandes d'aide (sur cet appareil)"،
+                    navNear: "Près de moi"
+                    عنوان قريب: "Près de vous"
+                    nearSub: "اختر نوع بديل: التطبيق سيوفر لك المزيد من الخيارات التالية على بطاقة OpenStreetMap المجانية. يلزمك الاتصال بالإنترنت.",
+                    roadTitle: "De quoi avez-vous besoin ؟"،
+                    roadSub: "اختيار المشكلة: يقوم التطبيق بإعداد رسالة بموقعك. هذا هو ما تريد."
+                },
+                es: {
+                    nTitle: "Peticiones de ayuda (في هذا الجهاز)"،
+                    navNear: "Cerca de mí",
+                    عنوان قريب: "Cerca de ti"
+                    nearSub: "ابحث عن نوع المكان والتطبيق الذي يبحث عنك أكثر من خلال خريطة OpenStreetMap المجانية. يلزم الاتصال بالإنترنت.",
+                    عنوان الطريق: "ما الذي تحتاجه؟"
+                    roadSub: "قم بإزالة المشكلة وقم بإعداد التطبيق لرسالة بموقعك. يرجى إرسالها إليك."
+                }
+            };
+            for (var lg in MORE) {
+                إذا لم يكن (I18N[lg]) استمر؛
+                for (var k in MORE[lg]) {
+                    إذا كان (Object.prototype.hasOwnProperty.call(MORE[lg], k)) I18N[lg][k] = MORE[lg][k];
+                }
+            }
+            var HEAD = ["sosTitle", "gpsTitle", "cTitle", "commTitle", "piTitle", "voiceTitle", "setTitle"];
+            var EMOJI = /^(?:[\u2600-\u27BF\uFE0F\u200D]|[\uD83C-\uD83E][\uDC00-\uDFFF])+\s*/;
+            for (var l2 in I18N) {
+                for (var h = 0; h < HEAD.length; h++) {
+                    var v = I18N[l2][HEAD[h]];
+                    إذا كان نوع v هو "سلسلة نصية"، فسيتم استبدال EMOJI بـ "" في I18N[l2][HEAD[h]]؛
+                }
+            }
+        })();
+
+        /* ---------------- باي ---------------- */
+        var PiApp = { inited: false, auth: null, Busy: false };
+
+        دالة setPiBadge(txt) { $("piUser").textContent = txt; }
+
+        دالة setPiStatus(msg) { $("piStatus").textContent = msg; }
+
+        دالة onIncompletePaymentFound(payment) {
+            حاول {
+                إذا لم يتم الدفع، فقم بالإرجاع؛
+                var id = payment.identifier;
+                var txid = payment.transaction && payment.transaction.txid;
+                إذا لم يكن هناك معرف، فقم بالإرجاع؛
+                إذا (txid) {
+                    fetch("/api/complete", {
+                        طريقة: "POST"،
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ paymentId: id, txid: txid })
+                    }).catch(function () {});
+                }
+            } catch (e) {}
+        }
+
+        دالة initPi() {
+            إذا لم يكن جهاز Raspberry Pi مُفعّلاً، فسيتم تعيين شارة Raspberry Pi باستخدام رسالة "piUnavailable". ثم يتم إنهاء العملية.
+            حاول {
+                var p = window.Pi.init({ version: "2.0"، sandbox: false });
+                إذا كان (p && typeof p.then === "function") {
+                    p.then(function () { PiApp.inited = true; setPiBadge(t("piSignIn")); renderIdentity(); piSignIn(); },
+                           function () { setPiBadge(t("piUnavailable")); renderIdentity(); });
+                } else {
+                    PiApp.inited = true;
+                    setPiBadge(t("piSignIn"));
+                    renderIdentity();
+                }
+            } catch (e) { setPiBadge(t("piUnavailable")); }
+        }
+
+        دالة piSignIn() {
+            إذا لم يتم تهيئة تطبيق PiApp، فسيتم عرض رسالة تنبيه "piNeedBrowser"، ثم يتم حلّ الوعد باستخدام Promise.resolve(null).
+            حاول {
+                return window.Pi.authenticate(["username", "payments"], onIncompletePaymentFound).then(function (auth) {
+                    PiApp.auth = auth;
+                    إذا كان (auth && auth.user && auth.user.username) setPiBadge(auth.user.username);
+                    وإلا setPiBadge(t("piSignIn"));
+                    renderIdentity();
+                    إرجاع المصادقة؛
+                }, function () { setPiBadge(t("piSignIn")); renderIdentity(); return null; });
+            } catch (e) { setPiBadge(t("piSignIn")); return Promise.resolve(null); }
+        }
+
+        دالة التبرع() {
+            إذا كان (PiApp.busy) إرجاع؛
+            إذا لم يتم تهيئة تطبيق PiApp، فسيتم تعيين حالة Pi باستخدام رسالة "piNeedBrowser"، وسيتم عرض رسالة "piNeedBrowser" في الخلفية، ثم يتم إنهاء العملية.
+            var go = function () {
+                PiApp.busy = true;
+                var amount = state.donateAmount;
+                setPiStatus(t("piProcessing"));
+                حاول {
+                    window.Pi.createPayment({
+                        المبلغ: المبلغ،
+                        مذكرة: "دعم SOS العالمي"،
+                        البيانات الوصفية: { النوع: "تبرع"، المبلغ: المبلغ }
+                    }, {
+                        onReadyForServerApproval: function (paymentId) {
+                            fetch("/api/approve", {
+                                طريقة: "POST"،
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ paymentId: paymentId })
+                            }).catch(function () {});
+                        },
+                        onReadyForServerCompletion: function (paymentId, txid) {
+                            fetch("/api/complete", {
+                                طريقة: "POST"،
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ paymentId: paymentId, txid: txid })
+                            }).then(function (res) {
+                                PiApp.busy = false;
+                                setPiStatus(res.ok ? t("piDone") : t("piError"));
+                                إذا كانت (res.ok) uiTone("ok");
+                            }).catch(function () { PiApp.busy = false; setPiStatus(t("piError")); });
+                        },
+                        onCancel: function () { PiApp.busy = false; setPiStatus(t("piCanceled")); },
+                        onError: function () { PiApp.busy = false; setPiStatus(t("piError")); }
+                    });
+                } catch (e) { PiApp.busy = false; setPiStatus(t("piError")); }
+            };
+            إذا لم يكن PiApp.auth {
+                piSignIn().then(function (a) {
+                    إذا (أ) اذهب();
+                    وإلا setPiStatus(t("piSignInFirst"));
+                });
+            } else {
+                go();
+            }
+        }
+
+        دالة renderPi() {
+            $("piTitle").textContent = t("piTitle");
+            $("piDesc").textContent = t("piDesc");
+            $("btn-pi").textContent = t("piDonate");
+            var btns = document.querySelectorAll("[data-amount]");
+            for (var i = 0; i < btns.length; i++) {
+                var a = Number(btns[i].getAttribute("data-amount"));
+                btns[i].classList.toggle("active", a === Number(state.donateAmount));
+            }
+        }
+
+        /* ---------------- الهوية (اسم مستخدم باي في كل طلب) ---------------- */
+        دالة piName() {
+            return (PiApp.auth && PiApp.auth.user && PiApp.auth.user.username) ? PiApp.auth.user.username : "";
+        }
+
+        دالة identityLabel() {
+            var u = piName();
+            إذا كان (u) فأرجع "@" + u؛
+            return t(PiApp.inited ? "whoOut" : "whoChecking");
+        }
+
+        دالة identityLine() {
+            return t("msgFrom") + ": " + (piName() ? "@" + piName() : t("msgAnon"));
+        }
+
+        دالة renderIdentity() {
+            var txt = $("chipWhoText");
+            إذا كان (txt) txt.textContent = identityLabel();
+            var chip = $("chipWho");
+            إذا كان (chip) chip.className = "chip " + (piName() ? "ok" : "warn");
+            var line = piName() ? fill(t("whoLine"), { u: piName() }) : t(PiApp.inited ? "whoAnon" : "whoChecking");
+            var ids = ["alarmWho"، "roadWho"، "sendWho"، "helpWho"]؛
+            for (var i = 0; i < ids.length; i++) {
+                var e = $(ids[i]);
+                إذا كان (هـ) فإن محتوى النص هـ = سطر؛
+            }
+        }
+
+        /* ---------------- اللغة، المظهر، الخلفية ---------------- */
+        دالة applyLang() {
+            document.documentElement.lang = state.lang;
+            document.documentElement.dir = (state.lang === "ar") ؟ "rtl" : "ltr";
+            document.title = t("docTitle");
+
+            $("txt-subtitle").textContent = t("subtitle");
+            $("txt-sos-title").textContent = t("sosTitle");
+            $("alarmTitle").textContent = t("alarmTitle");
+            $("btnImSafe").textContent = t("imSafe");
+            $("txt-gps-title").textContent = t("gpsTitle");
+            $("btn-gps").textContent = t("gpsBtn");
+            $("settingsTitle").textContent = t("setTitle");
+            $("lbl-lang").textContent = t("setLang");
+            $("lbl-sound").textContent = t("setSounds");
+            $("soundNote").textContent = t("sNote");
+            $("lbl-wp").textContent = t("setWp");
+            $("btn-theme").textContent = t("setTheme");
+            $("btnReset").textContent = t("setReset");
+            var navMap = { "nav-home": "navHome", "nav-near": "navNear", "nav-contacts": "navContacts", "nav-community": "navCommunity", "nav-settings": "navSettings" };
+            for (var nk in navMap) {
+                إذا كان (Object.prototype.hasOwnProperty.call(navMap, nk) && $(nk)) $(nk).textContent = t(navMap[nk]);
+            }
+            applyHomeTexts();
+            renderIdentity();
+
+            var soundSel = $("soundSelect");
+            soundSel.options[0].text = t("sOn");
+            soundSel.options[1].text = t("sOff");
+
+            $("lbl-cd").textContent = t("setCountdown");
+            var cdSel = $("countdownSelect");
+            for (var ci = 0; ci < cdSel.options.length; ci++) {
+                cdSel.options[ci].text = fill(t("secs"), { n: cdSel.options[ci].value });
+            }
+            cdSel.value = String(state.countdown);
+            $("lbl-shake").textContent = t("setShake");
+            $("shakeNote").textContent = t("shakeNote");
+            $("hwNote").textContent = t("hwNote");
+            إذا كان ($("extNote")) $("extNote").textContent = t("extNote");
+            $("shakeToggle").checked = !!state.shake;
+            $("phraseInput").value = state.phrase || "";
+            renderVoiceUI();
+
+            var wps = document.querySelectorAll("[data-wp]");
+            var wpKeys = { "default": "wpDefault", "calm-green": "wpGreen", "warm-sand": "wpSand", "clean-white": "wpWhite" };
+            for (var i = 0; i < wps.length; i++) {
+                var k = wps[i].getAttribute("data-wp");
+                wps[i].setAttribute("title", t(wpKeys[k] || "wpDefault"));
+            }
+
+            renderLevels();
+            renderContacts();
+            renderRequests();
+            renderPi();
+            renderGeo();
+            إذا كان (SOS.active) renderSend();
+            إذا كان (Countdown.id) renderCountdown();
+            $("langSelect").value = state.lang;
+            $("soundSelect").value = state.uiMuted ? "off" : "on";
+        }
+
+        function applyTheme() { document.body.setAttribute("data-theme", state.theme); }
+
+        دالة applyWallpaper() {
+            إذا كانت (state.wallpaper === "default") document.body.removeAttribute("data-wallpaper");
+            وإلا document.body.setAttribute("data-wallpaper", state.wallpaper);
+        }
+
+        دالة toggleTheme() {
+            state.theme = state.theme === "dark" ? "light" : "dark";
+            saveState();
+            تطبيق السمة();
+            uiTone("tap");
+        }
+
+        دالة setWallpaper(wp) {
+            state.wallpaper = wp;
+            saveState();
+            تطبيق خلفية الشاشة();
+            uiTone("tap");
+        }
+
+        دالة resetAll() {
+            إذا لم يتم تأكيد النافذة (t("resetAsk")))، فسيتم إرجاعها
+            حاول { localStorage.removeItem(STORE_KEY); } catch (e) {}
+            window.location.reload();
+        }
+
+        دالة scrollToSec(id) {
+            var e = $(id);
+            إذا (هـ) {
+                حاول { e.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (err) { e.scrollIntoView(); }
+            }
+            uiTone("tap");
+        }
+
+        /* ---------------- التوصيلات ---------------- */
+        دالة wire() {
+            document.addEventListener("pointerdown", unlockAudio, { once: true, passive: true });
+
+            $("sosBtn").addEventListener("click", function () { startCountdown(); });
+            $("ovCancel").addEventListener("click", cancelCountdown);
+            document.addEventListener("keydown", function (e) { if (e.key === "Escape") cancelCountdown(); });
+
+            $("btn-low").addEventListener("click", function () { selectLevel("low"); });
+            $("btn-med").addEventListener("click", function () { selectLevel("med"); });
+            $("btn-high").addEventListener("click", function () { selectLevel("high"); });
+            $("btnImSafe").addEventListener("click", imSafe);
+            $("btnOpenNear").addEventListener("click", function () {
+                Near.open = !Near.open;
+                renderChooseRows();
+                uiTone("tap");
+            });
+            $("btnOpenRoad").addEventListener("click", function () {
+                Road.open = !Road.open;
+                renderChooseRows();
+                uiTone("tap");
+            });
+            $("btnNearMaps").addEventListener("click", function () { openExternal(nearMapsUrl()); });
+            $("btnNearAgain").addEventListener("click", function () { Near.cache = null; loadNearby(true); });
+            $("btnRoadCopy").addEventListener("click", function () { copyAny(Road.message); });
+            $("btnRoadClose").addEventListener("click", function () {
+                Road.pick = null;
+                Road.message = "";
+                $("roadPreviewWrap").hidden = true;
+                renderRoadGrid();
+            });
+
+            $("btn-gps").addEventListener("click", function () { requestFix(); });
+
+            $("btnAddContact").addEventListener("click", addContact);
+            $("contactPhone").addEventListener("keypress", function (e) { if (e.key === "Enter") addContact(); });
+            $("contactName").addEventListener("keypress", function (e) { if (e.key === "Enter") addContact(); });
+
+            $("btnPrepareHelp").addEventListener("click", prepareHelp);
+            $("btnCopyHelp").addEventListener("click", copyHelp);
+            $("helpGeo").addEventListener("change", function () {
+                إذا (Help.message) prepareHelp();
+            });
+
+            $("btnCall").addEventListener("click", function () {
+                إذا كان (state.contacts.length) openCall(state.contacts[0].phone);
+            });
+            $("btnSms").addEventListener("click", function () {
+                إذا كان عدد جهات الاتصال في الولاية (state.contacts.length) افتح رسالة نصية (state.contacts[0].phone، الرسالة الحالية())؛
+            });
+            $("btnCopy").addEventListener("click", copyMessage);
+
+            $("btn-pi").addEventListener("click", donate);
+            $("piUser").addEventListener("click", function () { piSignIn(); });
+            $("chipWho").addEventListener("click", function () { piSignIn(); });
+
+            var amountBtns = document.querySelectorAll("[data-amount]");
+            for (var i = 0; i < amountBtns.length; i++) {
+                (function (b) {
+                    b.addEventListener("click", function () {
+                        state.donateAmount = Number(b.getAttribute("data-amount"));
+                        saveState();
+                        renderPi();
+                        uiTone("tap");
+                    });
+                })(amountBtns[i]);
+            }
+
+            $("langSelect").addEventListener("change", function () {
+                state.lang = this.value;
+                saveState();
+                applyLang();
+                uiTone("ok");
+            });
+
+            $("soundSelect").addEventListener("change", function () {
+                state.uiMuted = (this.value === "off");
+                saveState();
+                إذا لم يكن (state.uiMuted) uiTone("ok");
+            });
+
+            $("countdownSelect").addEventListener("change", function () {
+                state.countdown = Number(this.value) || 5;
+                saveState();
+                uiTone("ok");
+            });
+
+            $("phraseInput").addEventListener("input", function () {
+                state.phrase = this.value.trim();
+                saveState();
+            });
+
+            $("voiceToggle").addEventListener("change", function () {
+                var box = this;
+                إذا (تم تحديد المربع) {
+                    إذا كان طول (normalizeAr(state.phrase).length < 8) {
+                        box.checked = false;
+                        toast(t("voiceNeedPhrase"));
+                        إرجاع؛
+                    }
+                    state.voiceOn = true;
+                    saveState();
+                    Voice.blocked = false;
+                    Voice.want = true;
+                    tryStartVoice();
+                } else {
+                    state.voiceOn = false;
+                    saveState();
+                    stopVoice();
+                }
+                renderVoiceUI();
+            });
+
+            $("shakeToggle").addEventListener("change", function () {
+                var box = this;
+                إذا (تم تحديد المربع) {
+                    enableShakeFromGesture().then(function (ok) {
+                        state.shake = !!ok;
+                        إذا لم يكن (ok) box.checked = false;
+                        saveState();
+                    });
+                } else {
+                    state.shake = false;
+                    saveState();
+                    detachMotion();
+                }
+            });
+
+            var wps = document.querySelectorAll("[data-wp]");
+            for (var j = 0; j < wps.length; j++) {
+                (function (w) {
+                    w.addEventListener("click", function () { setWallpaper(w.getAttribute("data-wp")); });
+                })(wps[j]);
+            }
+
+            $("btn-theme").addEventListener("click", toggleTheme);
+            $("btnReset").addEventListener("click", resetAll);
+
+            var navs = document.querySelectorAll("[data-goto]");
+            لـ (var n = 0; n < navs.length; n++) {
+                (function (b) {
+                    b.addEventListener("click", function () {
+                        var target = b.getAttribute("data-goto");
+                        إذا كان الهدف هو "panel-low"، فسيتم تحديد المستوى "low"، ثم التمرير إلى "sec-home"، ثم الخروج من الدالة.
+                        scrollToSec(target);
+                    });
+                })(navs[n]);
+            }
+
+            document.addEventListener("visibilitychange", function () {
+                إذا كان المستند مخفيًا ولم يكن التنبيه نشطًا، فقم بإيقاف الجلسة.
+            });
+        }
+
+        دالة init() {
+            تطبيق السمة();
+            تطبيق خلفية الشاشة();
+            wire();
+            applyLang();
+            initPi();
+            إذا (state.lastFix) renderGeo();
+            وإلا اطلب الإصلاح();
+            initShake();
+            إذا كان (voiceSupported() && state.voiceOn && normalizeAr(state.phrase).length >= 8) {
+                Voice.want = true;
+                tryStartVoice();
+            }
+            renderVoiceUI();
+
+            setInterval(function () {
+                إذا (state.lastFix) renderGeo();
+                renderHomeStatus();
+                إذا كان (SOS.active) renderSend();
+            }, 5000);
+        }
+
+        إذا كانت حالة تحميل المستند هي "جارٍ التحميل" {
+            document.addEventListener("DOMContentLoaded", init);
+        } else {
+            init();
+        }
+    })();
+    </script>
 </body>
 </html>
