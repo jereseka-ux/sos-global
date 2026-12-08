@@ -74,6 +74,7 @@
             box-shadow: 0 10px 25px rgba(220, 38, 38, 0.45);
             cursor: pointer; margin: 14px 0; transition: transform 0.15s, box-shadow 0.15s;
             -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+            -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
         }
         .sos-btn:active { transform: scale(0.93); }
         .sos-btn[disabled] { opacity: 0.55; }
@@ -202,6 +203,11 @@
             box-shadow: 0 10px 26px rgba(185, 28, 28, 0.16);
         }
 
+        .silent-dot {
+            position: fixed; left: 12px; bottom: 74px; width: 22px; height: 22px; border-radius: 50%;
+            border: 1px solid rgba(148, 163, 184, 0.45); background: rgba(148, 163, 184, 0.20);
+            z-index: 90; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent;
+        }
         .toast {
             position: fixed; bottom: 92px; left: 50%; transform: translateX(-50%);
             background: rgba(15, 23, 42, 0.94); color: #fff; padding: 11px 18px; border-radius: 12px;
@@ -537,6 +543,12 @@
             <div id="requestList" style="margin-top:12px;"></div>
         </div>
 
+        <div class="section-card" id="sec-silent-help">
+            <h3><span id="helpSilentTitle">الاستغاثة الصامتة</span></h3>
+            <p class="hint" id="helpSilent1"></p>
+            <p class="hint" id="helpSilent2"></p>
+        </div>
+
         <div class="section-card" id="sec-pi">
             <h3><svg class="ico h3-ico" aria-hidden="true"><use href="#i-coin"></use></svg><span id="piTitle">دعم التطبيق (Pi)</span></h3>
             <p class="hint" id="piDesc"></p>
@@ -612,8 +624,17 @@
             <p class="hint" id="voiceBlocked" hidden style="margin-top:6px;"></p>
             <p class="hint" id="hwNote" style="margin-top:6px;"></p>
             <p class="hint" id="extNote" style="margin-top:6px;"></p>
+            <p class="hint" id="setSilentNote" style="margin-top:6px;"></p>
             <button class="action-btn grey" id="btn-theme" type="button">ليلي / ضوئي</button>
             <button class="action-btn red" id="btnReset" type="button" style="margin-top:10px;">مسح كل البيانات من الجهاز</button>
+        </div>
+
+        <div class="section-card" id="sec-privacy">
+            <h3><span id="privacyTitle">الخصوصية</span></h3>
+            <p class="hint" id="priv1"></p>
+            <p class="hint" id="priv2"></p>
+            <p class="hint" id="priv3"></p>
+            <p class="hint" id="priv4"></p>
         </div>
     </div>
 
@@ -624,6 +645,8 @@
         <button class="nav-item" type="button" data-goto="sec-community"><svg class="ico" aria-hidden="true"><use href="#i-help"></use></svg><span id="nav-community">المساعدة</span></button>
         <button class="nav-item" type="button" data-goto="sec-settings"><svg class="ico" aria-hidden="true"><use href="#i-gear"></use></svg><span id="nav-settings">الإعدادات</span></button>
     </div>
+
+    <button class="silent-dot" id="silentDot" type="button" hidden></button>
 
     <div class="overlay" id="overlay" hidden role="alertdialog" aria-modal="true">
         <div class="overlay-num" id="ovNum">5</div>
@@ -660,7 +683,7 @@
                 descLow: "للتنبيه البسيط، زي حد عايز يستلف حاجة. نغمة واحدة قصيرة بصوت واطي.",
                 descMed: "تنبيه جاد بس مش إنذار. نغمة أوضح متكررة 3 مرات.",
                 descHigh: "إنذار كامل: صفارة عالية مستمرة لحد ما تدوس أنا بخير، بحد أقصى 3 دقايق، مع اهتزاز ووميض الشاشة.",
-                sosNote: "الإنذار ده على جهازك بس. محدش بيوصله حاجة غير لما تدوس إرسال في الرسالة.",
+                sosNote: "الاستغاثة وموقعك بيوصلوا على جروب تيليجرام اللي انت اخترته أول ما تدوس، من غير ما تدوس حاجة تانية.",
                 ovTitle: "الاستغاثة هتبدأ",
                 ovHint: "دوس إلغاء لو ضغطت بالغلط.",
                 cancel: "إلغاء",
@@ -743,7 +766,7 @@
                 descLow: "For small things, like asking to borrow something. One short, quiet tone.",
                 descMed: "A serious alert, not a full alarm. A clearer tone, three times.",
                 descHigh: "Full alarm: a loud siren that keeps going until you press I'm safe, 3 minutes at most, with vibration and screen flashing.",
-                sosNote: "This alarm is on your phone only. Nobody is notified until you press send.",
+                sosNote: "The alert and your location reach the Telegram group you set the moment you press, with no other tap needed.",
                 ovTitle: "The SOS will start",
                 ovHint: "Press cancel if this was a mistake.",
                 cancel: "Cancel",
@@ -826,7 +849,7 @@
                 descLow: "Pour les petites choses, comme demander à emprunter quelque chose. Une note courte et discrète.",
                 descMed: "Une alerte sérieuse, pas une alarme complète. Une note plus claire, trois fois.",
                 descHigh: "Alarme complète : sirène forte qui continue jusqu'à ce que vous appuyiez sur Je vais bien, 3 minutes au plus, vibration et écran qui clignote.",
-                sosNote: "Cette alarme reste sur votre téléphone. Personne n'est prévenu avant que vous appuyiez sur envoyer.",
+                sosNote: "L'alerte et votre position arrivent au groupe Telegram que vous avez choisi dès que vous appuyez, sans aucun autre appui.",
                 ovTitle: "L'alerte va démarrer",
                 ovHint: "Appuyez sur annuler en cas d'erreur.",
                 cancel: "Annuler",
@@ -909,7 +932,7 @@
                 descLow: "Para avisos pequeños, como pedir algo prestado. Un tono corto y suave.",
                 descMed: "Una alerta seria, no una alarma completa. Un tono más claro, tres veces.",
                 descHigh: "Alarma completa: sirena fuerte que sigue hasta que pulses Estoy bien, 3 minutos como máximo, con vibración y pantalla parpadeando.",
-                sosNote: "Esta alarma es solo en tu teléfono. Nadie recibe nada hasta que pulses enviar.",
+                sosNote: "La alerta y tu ubicación llegan al grupo de Telegram que elegiste en el momento en que pulsas, sin pulsar nada más.",
                 ovTitle: "La alerta va a empezar",
                 ovHint: "Pulsa cancelar si fue un error.",
                 cancel: "Cancelar",
@@ -1482,7 +1505,7 @@
             Shake.last = now;
             if (dx + dy + dz > 32) {
                 if (Countdown.id || Alarm.active) return;
-                startCountdown();
+                fireSilent("shake");
             }
         }
 
@@ -1596,11 +1619,12 @@
             triggerVoiceSOS();
         }
 
-        function captureAlertNow(via) {
+        function captureAlertNow(via, mode) {
             var f0 = state.lastFix;
             state.lastAlert = {
                 ts: Date.now(),
                 level: "high",
+                mode: mode || "loud",
                 lat: f0 ? f0.lat : null,
                 lng: f0 ? f0.lng : null,
                 acc: f0 ? f0.acc : null,
@@ -1614,10 +1638,8 @@
 
         function triggerVoiceSOS() {
             if (Alarm.active || Countdown.id) return;
-            captureAlertNow("voice");
-            toast(t("voiceTriggered"));
-            uiTone("warn");
-            startCountdown("voice");
+            captureAlertNow("voice", "silent");
+            fireSilent("voice");
         }
 
         function setVoiceBlocked(key) {
@@ -1758,6 +1780,10 @@
             renderSend();
             renderLastAlert();
             renderHomeStatus();
+            if (AlertNet.pending && Date.now() - AlertNet.ts < 120000) {
+                AlertNet.pending = false;
+                postAlert(AlertNet.mode, AlertNet.via, state.lastFix);
+            }
             if (Near.pending) { Near.pending = false; loadNearby(true); }
             if (Road.pending) { Road.pending = false; buildRoadMessage(); }
         }
@@ -1826,10 +1852,43 @@
         }
 
         /* ---------------- SOS ---------------- */
-        var SOS = { active: false, mode: "sos", startedAt: null };
+        var SOS = { active: false, mode: "sos", startedAt: null, silent: false, reveal: false, silentFresh: false };
 
         function mapsLink(fix) {
             return "https://maps.google.com/?q=" + Number(fix.lat).toFixed(6) + "," + Number(fix.lng).toFixed(6);
+        }
+
+        /* Sends the alert to /api/alert, which relays it to Telegram.
+           Fire and forget: no sound, no vibration, no UI, and any failure is silent. */
+        var AlertNet = { pending: false, mode: "", via: "", ts: 0 };
+
+        function postAlert(mode, via, fix) {
+            try {
+                var f = fix || state.lastFix;
+                var hasFix = !!(f && f.lat !== null && f.lat !== undefined && f.lng !== null && f.lng !== undefined);
+                if (!hasFix) {
+                    AlertNet.pending = true;
+                    AlertNet.mode = mode;
+                    AlertNet.via = via;
+                    AlertNet.ts = Date.now();
+                }
+                var body = {
+                    mode: mode,
+                    via: via,
+                    lat: hasFix ? Number(f.lat) : null,
+                    lng: hasFix ? Number(f.lng) : null,
+                    accuracy: hasFix && f.acc ? Math.round(f.acc) : null,
+                    mapsUrl: hasFix ? mapsLink(f) : "",
+                    username: piName() || "",
+                    ts: Date.now()
+                };
+                fetch("/api/alert", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(body),
+                    keepalive: true
+                }).catch(function () {});
+            } catch (e) {}
         }
 
         function fmtTime(d) {
@@ -1864,12 +1923,14 @@
 
         function renderSend() {
             var panel = $("sec-send");
-            if (!SOS.active) { panel.hidden = true; return; }
+            if (!SOS.active || (SOS.silent && !SOS.reveal)) { panel.hidden = true; return; }
             panel.hidden = false;
             var fix = state.lastFix;
             var fresh = fix && (Date.now() - fix.ts) < 120000;
             var statusEl = $("sendStatus");
-            if (SOS.mode === "safe") {
+            if (SOS.silent) {
+                statusEl.textContent = t("silentStatus");
+            } else if (SOS.mode === "safe") {
                 statusEl.textContent = t("safeHint");
             } else if (!fix) {
                 statusEl.textContent = t("sendPreparing");
@@ -1927,10 +1988,14 @@
         function renderLastAlert() {
             var box = $("lastAlertBox");
             var a = state.lastAlert;
+            if (SOS.silentFresh && !SOS.reveal) { box.hidden = true; box.textContent = ""; return; }
             if (!a) { box.hidden = true; box.textContent = ""; return; }
             box.hidden = false;
             box.textContent = "";
-            box.appendChild(el("div", "", t("lastAlertTitle") + (a.via === "voice" ? t("voiceSuffix") : "") + ": " + fmtTime(new Date(a.ts))));
+            var tag = "";
+            if (a.mode === "silent") tag = t("silentSuffix");
+            else if (a.via === "voice") tag = t("voiceSuffix");
+            box.appendChild(el("div", "", t("lastAlertTitle") + tag + ": " + fmtTime(new Date(a.ts))));
             if (a.lat !== null && a.lat !== undefined) {
                 box.appendChild(el("div", "geo-coords", "Lat " + fmtNum(a.lat) + " | Lng " + fmtNum(a.lng) + " (" + Math.round(a.acc) + " " + t("unitMeter") + ")"));
                 var link = "https://maps.google.com/?q=" + Number(a.lat).toFixed(6) + "," + Number(a.lng).toFixed(6);
@@ -1952,15 +2017,86 @@
             box.appendChild(cl);
         }
 
-        function fireSOS() {
+        var Press = { timer: null, fired: false };
+        var LONG_PRESS_MS = 1200;
+
+        function pressStart() {
+            if (Press.timer) return;
+            Press.fired = false;
+            Press.timer = setTimeout(function () {
+                Press.timer = null;
+                Press.fired = true;
+                startCountdown();
+            }, LONG_PRESS_MS);
+        }
+
+        function pressEnd() {
+            if (Press.timer) {
+                clearTimeout(Press.timer);
+                Press.timer = null;
+            }
+        }
+
+        function renderSilentDot() {
+            var d = $("silentDot");
+            if (!d) return;
+            d.hidden = !(SOS.silent && SOS.active);
+        }
+
+        function fireSilent(via) {
+            if (Alarm.active || Countdown.id) return;
+            if (SOS.silent && SOS.active) { requestFix(); return; }
+            postAlert("silent", via || "tap");
             SOS.active = true;
             SOS.mode = "sos";
+            SOS.silent = true;
+            SOS.silentFresh = true;
+            SOS.reveal = false;
+            SOS.startedAt = new Date();
+            SOS.via = via || "tap";
+            var f0 = state.lastFix;
+            state.lastAlert = {
+                ts: Date.now(),
+                level: "high",
+                mode: "silent",
+                via: SOS.via,
+                lat: f0 ? f0.lat : null,
+                lng: f0 ? f0.lng : null,
+                acc: f0 ? f0.acc : null,
+                fixTs: f0 ? f0.ts : null
+            };
+            saveState();
+            requestFix();
+            startSession(120000);
+            renderSend();
+            renderSilentDot();
+        }
+
+        function revealSilent() {
+            if (!SOS.silent) return;
+            SOS.reveal = !SOS.reveal;
+            renderSend();
+            renderLastAlert();
+            renderHomeStatus();
+            if (SOS.reveal) {
+                try { $("sec-send").scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+            }
+        }
+
+        function fireSOS() {
+            postAlert("loud", Countdown.via || "button");
+            SOS.active = true;
+            SOS.mode = "sos";
+            SOS.silent = false;
+            SOS.reveal = false;
+            SOS.silentFresh = false;
             SOS.startedAt = new Date();
             SOS.via = Countdown.via || "button";
             var f0 = state.lastFix;
             state.lastAlert = {
                 ts: Date.now(),
                 level: "high",
+                mode: "loud",
                 lat: f0 ? f0.lat : null,
                 lng: f0 ? f0.lng : null,
                 acc: f0 ? f0.acc : null,
@@ -1973,14 +2109,19 @@
             startSession(120000);
             renderSend();
             renderLastAlert();
+            renderSilentDot();
             try { $("alarmPanel").scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
         }
 
         function imSafe() {
             stopAlarm();
             stopSession();
+            SOS.silent = false;
+            SOS.reveal = false;
+            SOS.silentFresh = false;
             SOS.mode = "safe";
             SOS.active = true;
+            renderSilentDot();
             $("alarmPanel").hidden = true;
             uiTone("ok");
             toast(t("safeTitle"));
@@ -2290,7 +2431,7 @@
             }
             var ac = $("chipAlert"), at = $("chipAlertText"), atime = $("chipAlertTime");
             if (ac && at) {
-                if (state.lastAlert) {
+                if (state.lastAlert && !(SOS.silentFresh && !SOS.reveal)) {
                     ac.hidden = false;
                     at.textContent = t("alertChip");
                     if (atime) atime.textContent = fmtTime(new Date(state.lastAlert.ts));
@@ -2665,6 +2806,21 @@
                     whoLine: "الرسالة هتطلع باسم @{u}. الرد هيوصلك على نفس المحادثة (SMS أو واتساب)، مش جوه التطبيق.",
                     whoAnon: "مش مسجّل دخول بـ Pi، فالرسالة مش هتحمل اسم. دوس على الاسم فوق عشان تسجّل.",
                     chooseOpen: "افتح الاختيارات", chooseClose: "اقفل الاختيارات",
+                    silentStatus: "الاستغاثة الصامتة اتسجلت. الرسالة والموقع جاهزين. ابعت لما تبقى آمن.",
+                    silentSuffix: " (صامتة)",
+                    silentDotAria: "الاستغاثة الصامتة: افتح الرسالة",
+                    setSilentNote: "دوسة عادية على الزرار الأحمر = استغاثة صامتة: مفيش صوت ولا اهتزاز ولا أي تغيير في الشاشة، والرسالة والموقع بيتجهزوا في الهدوء. دوسة طويلة 1.2 ثانية = الإنذار العالي زي الأول. بعد الاستغاثة الصامتة بتظهر نقطة صغيرة تحت على الشمال، دوس عليها تفتح الرسالة الجاهزة.",
+                    privacyTitle: "الخصوصية",
+                    priv1: "لما تدوس استغاثة، التطبيق بيبعت موقعك ووقت الاستغاثة على جروب تيليجرام اللي انت اخترته، وده عشان أهلك يعرفوا مكانك.",
+                    priv2: "مفيش أي حاجة تانية بتخرج من الموبايل. الموقع مش بيتسجل عند حد ولا بيتبعت لحد غير الجروب ده.",
+                    priv3: "تسجيل الدخول بـ Pi بيستخدم بس عشان التطبيق يعرف اسم المستخدم بتاعك.",
+                    priv4: "تقدر توقف الإرسال في أي وقت لو شلت بيانات الجروب من إعدادات المطور.",
+                    helpSilentTitle: "الاستغاثة الصامتة",
+                    helpSilent1: "دوسة عادية على الزرار الأحمر = استغاثة صامتة: مفيش صوت ولا اهتزاز ولا أي تغيير في الشاشة.",
+                    helpSilent2: "بعد الاستغاثة الصامتة بتظهر نقطة صغيرة تحت على الشمال، دوس عليها تفتح الرسالة الجاهزة.",
+                    capHigh: "دوسة طويلة 1.2 ثانية = الإنذار العالي: صوت مستمر لحد ما تدوس أنا بخير (بحد أقصى 3 دقايق) + اهتزاز + وميض.",
+                    shakeNote: "لو هزّيت الموبايل هزّة قوية، استغاثة صامتة تبدأ لوحدها من غير صوت ولا اهتزاز. بيشتغل والتطبيق مفتوح قدامك بس.",
+                    voiceHint: "اكتب كلمة من كلمتين أو أكتر. لما تقولها والتطبيق مفتوح، استغاثة صامتة تبدأ لوحدها من غير صوت ولا اهتزاز.",
                     extNote: "أي رابط برا التطبيق (خرائط أو واتساب أو مكالمة) ما بيتفتحش لوحده، بس لما تدوس بنفسك، وبطريقة Pi الرسمية لفتح الروابط الخارجية. كل البيانات والأرقام محفوظة على جهازك بس.",
                     dir0: "شمال", dir1: "شمال شرق", dir2: "شرق", dir3: "جنوب شرق",
                     dir4: "جنوب", dir5: "جنوب غرب", dir6: "غرب", dir7: "شمال غرب",
@@ -2711,6 +2867,21 @@
                     whoLine: "The message goes out as @{u}. Replies arrive in the same SMS or WhatsApp thread, not in the app.",
                     whoAnon: "You are not signed in to Pi, so the message carries no name. Tap the name above to sign in.",
                     chooseOpen: "Open the choices", chooseClose: "Close the choices",
+                    silentStatus: "The silent alert is saved. The message and the location are ready. Send it when you are safe.",
+                    silentSuffix: " (silent)",
+                    silentDotAria: "Silent alert - open the message",
+                    setSilentNote: "A normal tap on the red button fires a silent alert: no sound, no vibration, no change on the screen; the message and the location are prepared quietly. A long press of 1.2 seconds fires the loud alarm as before. After a silent alert a small dot appears at the bottom left; tap it to open the ready message.",
+                    privacyTitle: "Privacy",
+                    priv1: "When you tap the SOS button, the app sends your location and the time of the alert to the Telegram group you chose, so your family knows where you are.",
+                    priv2: "Nothing else leaves the phone. Your location is not saved by anyone and is not sent to anyone except that group.",
+                    priv3: "Signing in with Pi is used only so the app knows your username.",
+                    priv4: "You can stop the sending at any time by removing the group details from the developer settings.",
+                    helpSilentTitle: "Silent alert",
+                    helpSilent1: "A normal tap on the red button = a silent alert: no sound, no vibration, no change on the screen.",
+                    helpSilent2: "After a silent alert a small dot appears at the bottom left; tap it to open the ready message.",
+                    capHigh: "A long press of 1.2 seconds = the loud alarm: sound that keeps going until you press I'm safe (3 minutes max), with vibration and flashing.",
+                    shakeNote: "A strong shake starts a silent alert on its own, with no sound and no vibration. Works only while the app is open in front of you.",
+                    voiceHint: "Write two words or more. Say them with the app open and a silent alert starts on its own, with no sound and no vibration.",
                     extNote: "Any link outside the app (maps, WhatsApp, a phone call) never opens by itself. It opens only when you tap it, through Pi's official method for external links. Everything else stays on your device.",
                     dir0: "north", dir1: "north-east", dir2: "east", dir3: "south-east",
                     dir4: "south", dir5: "south-west", dir6: "west", dir7: "north-west",
@@ -2749,6 +2920,21 @@
                     nearSub: "Choisissez un type de lieu : l'application trouve les plus proches autour de vous sur la carte gratuite OpenStreetMap. Nécessite internet.",
                     roadTitle: "De quoi avez-vous besoin ?",
                     roadSub: "Choisissez le problème : l'application prépare un message avec votre position. C'est vous qui l'envoyez."
+                    ,silentStatus: "L'alerte silencieuse est enregistrée. Le message et la position sont prêts. Envoyez quand vous êtes en sécurité."
+                    ,silentSuffix: " (silencieuse)"
+                    ,silentDotAria: "Alerte silencieuse - ouvrir le message"
+                    ,setSilentNote: "Un appui normal sur le bouton rouge déclenche une alerte silencieuse : aucun son, aucune vibration, aucun changement à l'écran ; le message et la position se préparent discrètement. Un appui long de 1,2 seconde déclenche l'alarme sonore comme avant. Après une alerte silencieuse, un petit point apparaît en bas à gauche : appuyez dessus pour ouvrir le message prêt."
+                    ,privacyTitle: "Confidentialité"
+                    ,priv1: "Quand vous appuyez sur le bouton SOS, l'application envoie votre position et l'heure de l'alerte au groupe Telegram que vous avez choisi, pour que votre famille sache où vous êtes."
+                    ,priv2: "Rien d'autre ne quitte le téléphone. Votre position n'est enregistrée par personne et n'est envoyée à personne d'autre qu'à ce groupe."
+                    ,priv3: "La connexion avec Pi sert seulement à ce que l'application connaisse votre nom d'utilisateur."
+                    ,priv4: "Vous pouvez arrêter l'envoi à tout moment en retirant les données du groupe dans les réglages du développeur."
+                    ,helpSilentTitle: "Alerte silencieuse"
+                    ,helpSilent1: "Un appui normal sur le bouton rouge = une alerte silencieuse : aucun son, aucune vibration, aucun changement à l'écran."
+                    ,helpSilent2: "Après une alerte silencieuse, un petit point apparaît en bas à gauche : appuyez dessus pour ouvrir le message prêt."
+                    ,capHigh: "Un appui long de 1,2 seconde = l'alarme sonore : un son continu jusqu'à ce que vous appuyiez sur Je vais bien (3 minutes max), avec vibration et clignotement."
+                    ,shakeNote: "Une secousse forte lance une alerte silencieuse, sans son ni vibration. Fonctionne uniquement avec l'application ouverte devant vous."
+                    ,voiceHint: "Écrivez deux mots ou plus. Dites-les avec l'application ouverte et une alerte silencieuse démarre seule, sans son ni vibration."
                 },
                 es: {
                     nTitle: "Peticiones de ayuda (en este dispositivo)",
@@ -2757,6 +2943,21 @@
                     nearSub: "Elige un tipo de lugar y la app busca los más cercanos a tu alrededor en el mapa gratuito OpenStreetMap. Necesita internet.",
                     roadTitle: "¿Qué necesitas?",
                     roadSub: "Elige el problema y la app prepara un mensaje con tu ubicación. Lo envías tú."
+                    ,silentStatus: "La alerta silenciosa está registrada. El mensaje y la ubicación están listos. Envía cuando estés a salvo."
+                    ,silentSuffix: " (silenciosa)"
+                    ,silentDotAria: "Alerta silenciosa - abrir el mensaje"
+                    ,setSilentNote: "Un toque normal en el botón rojo lanza una alerta silenciosa: sin sonido, sin vibración y sin ningún cambio en la pantalla; el mensaje y la ubicación se preparan en silencio. Un toque largo de 1,2 segundos lanza la alarma con sonido como antes. Después aparece un punto pequeño abajo a la izquierda: tócalo para abrir el mensaje listo."
+                    ,privacyTitle: "Privacidad"
+                    ,priv1: "Cuando pulsas el botón de SOS, la app envía tu ubicación y la hora de la alerta al grupo de Telegram que elegiste, para que tu familia sepa dónde estás."
+                    ,priv2: "Nada más sale del teléfono. Tu ubicación no la guarda nadie y no se envía a nadie excepto a ese grupo."
+                    ,priv3: "Iniciar sesión con Pi solo se usa para que la app conozca tu nombre de usuario."
+                    ,priv4: "Puedes detener el envío en cualquier momento si quitas los datos del grupo en los ajustes del desarrollador."
+                    ,helpSilentTitle: "Alerta silenciosa"
+                    ,helpSilent1: "Un toque normal en el botón rojo = una alerta silenciosa: sin sonido, sin vibración y sin ningún cambio en la pantalla."
+                    ,helpSilent2: "Después de una alerta silenciosa aparece un punto pequeño abajo a la izquierda: tócalo para abrir el mensaje listo."
+                    ,capHigh: "Un toque largo de 1,2 segundos = la alarma con sonido: sonido continuo hasta que pulses Estoy bien (3 minutos máximo), con vibración y parpadeo."
+                    ,shakeNote: "Una sacudida fuerte lanza una alerta silenciosa, sin sonido ni vibración. Solo funciona con la app abierta delante de ti."
+                    ,voiceHint: "Escribe dos palabras o más. Dilas con la app abierta y una alerta silenciosa empieza sola, sin sonido ni vibración."
                 }
             };
             for (var lg in MORE) {
@@ -2951,6 +3152,18 @@
             $("shakeNote").textContent = t("shakeNote");
             $("hwNote").textContent = t("hwNote");
             if ($("extNote")) $("extNote").textContent = t("extNote");
+            if ($("setSilentNote")) $("setSilentNote").textContent = t("setSilentNote");
+            var helpKeys = ["helpSilentTitle", "helpSilent1", "helpSilent2"];
+            for (var hk = 0; hk < helpKeys.length; hk++) {
+                var hel = $(helpKeys[hk]);
+                if (hel) hel.textContent = t(helpKeys[hk]);
+            }
+            var privKeys = ["privacyTitle", "priv1", "priv2", "priv3", "priv4"];
+            for (var pk = 0; pk < privKeys.length; pk++) {
+                var pel = $(privKeys[pk]);
+                if (pel) pel.textContent = t(privKeys[pk]);
+            }
+            if ($("silentDot")) $("silentDot").setAttribute("aria-label", t("silentDotAria"));
             $("shakeToggle").checked = !!state.shake;
             $("phraseInput").value = state.phrase || "";
             renderVoiceUI();
@@ -3012,7 +3225,16 @@
         function wire() {
             document.addEventListener("pointerdown", unlockAudio, { once: true, passive: true });
 
-            $("sosBtn").addEventListener("click", function () { startCountdown(); });
+            $("sosBtn").addEventListener("pointerdown", pressStart);
+            $("sosBtn").addEventListener("pointerup", pressEnd);
+            $("sosBtn").addEventListener("pointercancel", pressEnd);
+            $("sosBtn").addEventListener("pointerleave", pressEnd);
+            $("sosBtn").addEventListener("contextmenu", function (e) { e.preventDefault(); });
+            $("sosBtn").addEventListener("click", function () {
+                if (Press.fired) { Press.fired = false; return; }
+                fireSilent("tap");
+            });
+            $("silentDot").addEventListener("click", revealSilent);
             $("ovCancel").addEventListener("click", cancelCountdown);
             document.addEventListener("keydown", function (e) { if (e.key === "Escape") cancelCountdown(); });
 
