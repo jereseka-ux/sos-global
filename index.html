@@ -1324,34 +1324,11 @@
 
         function addWail(ctx, at, durArg) {
             var dur = durArg || 1.2;
-            var o1 = ctx.createOscillator();
-            o1.type = "sawtooth";
-            o1.frequency.setValueAtTime(700, at);
-            o1.frequency.exponentialRampToValueAtTime(1150, at + dur / 2);
-            o1.frequency.exponentialRampToValueAtTime(700, at + dur);
-            var g1 = ctx.createGain();
-            g1.gain.setValueAtTime(0.0001, at);
-            g1.gain.exponentialRampToValueAtTime(0.6, at + 0.12);
-            g1.gain.setValueAtTime(0.6, at + dur - 0.12);
-            g1.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-            o1.connect(g1);
-            g1.connect(AC.bus);
-
-            var o2 = ctx.createOscillator();
-            o2.type = "square";
-            o2.frequency.setValueAtTime(190, at);
-            var g2 = ctx.createGain();
-            g2.gain.value = 0.2;
-            o2.connect(g2);
-            g2.connect(AC.bus);
-
-            o1.start(at); o1.stop(at + dur + 0.02);
-            o2.start(at); o2.stop(at + dur + 0.02);
-            trackNode(o1); trackNode(g1); trackNode(o2); trackNode(g2);
-            o1.onended = function () {
-                try { g1.disconnect(); } catch (e) {}
-                try { g2.disconnect(); } catch (e) {}
-            };
+            var pair = 1.2;          /* seconds between beep-pair repeats */
+            for (var t = 0; t + 0.38 <= dur; t += pair) {
+                addTone(ctx, at + t, { type: "sine", f0: 784, f1: 784, dur: 0.16, peak: 0.3 });
+                addTone(ctx, at + t + 0.22, { type: "sine", f0: 1046, f1: 1046, dur: 0.16, peak: 0.3 });
+            }
         }
 
         function scheduleLow(ctx, t0) {
