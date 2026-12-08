@@ -80,6 +80,10 @@
         .sos-btn[disabled] { opacity: 0.55; }
         .sos-caption { font-size: 0.85rem; font-weight: bold; opacity: 0.95; }
         .sos-note { font-size: 0.74rem; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+        .setup-row { display: flex; align-items: flex-start; gap: 8px; margin-top: 7px; }
+        .setup-mark { font-weight: 700; color: var(--muted); min-width: 16px; text-align: center; }
+        .setup-mark.on { color: #16a34a; }
+        .setup-text { font-size: 0.9rem; line-height: 1.45; }
 
         .levels { display: flex; justify-content: center; gap: 8px; margin-top: 14px; }
         .level-btn {
@@ -427,6 +431,12 @@
             <button class="chip" id="chipWho" type="button"><span class="dot"></span><span id="chipWhoText"></span></button>
         </div>
 
+        <div class="section-card" id="sec-setup" hidden>
+            <h3><span id="setupTitle">خطوات سريعة</span></h3>
+            <div id="setupList"></div>
+            <button class="action-btn grey small" id="btnSetupHide" type="button" style="margin-top:10px;">إخفاء</button>
+        </div>
+
         <div class="level-panel" id="panel-low">
             <div class="level-card">
                 <div class="panel-head">
@@ -625,6 +635,9 @@
             <p class="hint" id="hwNote" style="margin-top:6px;"></p>
             <p class="hint" id="extNote" style="margin-top:6px;"></p>
             <p class="hint" id="setSilentNote" style="margin-top:6px;"></p>
+            <button class="action-btn grey" id="btnTestAlert" type="button" style="margin-top:10px;">جرّب الإرسال</button>
+            <p class="hint" id="testStatus" style="margin-top:6px;"></p>
+            <p class="hint" id="addHomeNote" style="margin-top:6px;"></p>
             <button class="action-btn grey" id="btn-theme" type="button">ليلي / ضوئي</button>
             <button class="action-btn red" id="btnReset" type="button" style="margin-top:10px;">مسح كل البيانات من الجهاز</button>
         </div>
@@ -679,10 +692,10 @@
                 lvlLow: "طلب مساعدة", lvlMed: "متوسط", lvlHigh: "شديد",
                 capLow: "هيشتغل: نغمة قصيرة هادية.",
                 capMed: "هيشتغل: نغمة متكررة 3 مرات + اهتزاز.",
-                capHigh: "هيشتغل: إنذار مستمر لحد ما تدوس أنا بخير (بحد أقصى 3 دقايق) + اهتزاز + وميض.",
+                capHigh: "هيشتغل: إنذار مستمر لحد ما تدوس أنا بخير (بحد أقصى 3 دقايق) + اهتزاز + الكارت بينوّر ويطفي.",
                 descLow: "للتنبيه البسيط، زي حد عايز يستلف حاجة. نغمة واحدة قصيرة بصوت واطي.",
                 descMed: "تنبيه جاد بس مش إنذار. نغمة أوضح متكررة 3 مرات.",
-                descHigh: "إنذار كامل: صفارة عالية مستمرة لحد ما تدوس أنا بخير، بحد أقصى 3 دقايق، مع اهتزاز ووميض الشاشة.",
+                descHigh: "إنذار كامل: صفارة عالية مستمرة لحد ما تدوس أنا بخير، بحد أقصى 3 دقايق، مع اهتزاز ونبض الكارت الأحمر.",
                 sosNote: "الاستغاثة وموقعك بيوصلوا على جروب تيليجرام اللي انت اخترته أول ما تدوس، من غير ما تدوس حاجة تانية.",
                 ovTitle: "الاستغاثة هتبدأ",
                 ovHint: "دوس إلغاء لو ضغطت بالغلط.",
@@ -762,10 +775,10 @@
                 lvlLow: "Help request", lvlMed: "Medium", lvlHigh: "Severe",
                 capLow: "Will play: one short soft tone.",
                 capMed: "Will play: a tone repeated 3 times, with vibration.",
-                capHigh: "Will play: an alarm that keeps going until you press I'm safe (3 minutes max), with vibration and flashing.",
+                capHigh: "Will play: an alarm that keeps going until you press I'm safe (3 minutes max), with vibration and the card pulsing.",
                 descLow: "For small things, like asking to borrow something. One short, quiet tone.",
                 descMed: "A serious alert, not a full alarm. A clearer tone, three times.",
-                descHigh: "Full alarm: a loud siren that keeps going until you press I'm safe, 3 minutes at most, with vibration and screen flashing.",
+                descHigh: "Full alarm: a loud siren that keeps going until you press I'm safe, 3 minutes at most, with vibration and the red card pulsing.",
                 sosNote: "The alert and your location reach the Telegram group you set the moment you press, with no other tap needed.",
                 ovTitle: "The SOS will start",
                 ovHint: "Press cancel if this was a mistake.",
@@ -845,10 +858,10 @@
                 lvlLow: "Demande d'aide", lvlMed: "Moyen", lvlHigh: "Grave",
                 capLow: "Joue : une note courte et douce.",
                 capMed: "Joue : une note répétée 3 fois, avec vibration.",
-                capHigh: "Joue : une alarme qui continue jusqu'à ce que vous appuyiez sur Je vais bien (3 minutes max), vibration et clignotement.",
+                capHigh: "Joue : une alarme qui continue jusqu'à ce que vous appuyiez sur Je vais bien (3 minutes max), vibration et la carte qui pulse.",
                 descLow: "Pour les petites choses, comme demander à emprunter quelque chose. Une note courte et discrète.",
                 descMed: "Une alerte sérieuse, pas une alarme complète. Une note plus claire, trois fois.",
-                descHigh: "Alarme complète : sirène forte qui continue jusqu'à ce que vous appuyiez sur Je vais bien, 3 minutes au plus, vibration et écran qui clignote.",
+                descHigh: "Alarme complète : sirène forte qui continue jusqu'à ce que vous appuyiez sur Je vais bien, 3 minutes au plus, vibration et la carte rouge qui pulse.",
                 sosNote: "L'alerte et votre position arrivent au groupe Telegram que vous avez choisi dès que vous appuyez, sans aucun autre appui.",
                 ovTitle: "L'alerte va démarrer",
                 ovHint: "Appuyez sur annuler en cas d'erreur.",
@@ -928,10 +941,10 @@
                 lvlLow: "Pedido de ayuda", lvlMed: "Medio", lvlHigh: "Grave",
                 capLow: "Sonará: un tono corto y suave.",
                 capMed: "Sonará: un tono repetido 3 veces, con vibración.",
-                capHigh: "Sonará: una alarma que sigue hasta que pulses Estoy bien (3 minutos máximo), con vibración y parpadeo.",
+                capHigh: "Sonará: una alarma que sigue hasta que pulses Estoy bien (3 minutos máximo), con vibración y la tarjeta que pulsa.",
                 descLow: "Para avisos pequeños, como pedir algo prestado. Un tono corto y suave.",
                 descMed: "Una alerta seria, no una alarma completa. Un tono más claro, tres veces.",
-                descHigh: "Alarma completa: sirena fuerte que sigue hasta que pulses Estoy bien, 3 minutos como máximo, con vibración y pantalla parpadeando.",
+                descHigh: "Alarma completa: sirena fuerte que sigue hasta que pulses Estoy bien, 3 minutos como máximo, con vibración y la tarjeta roja pulsando.",
                 sosNote: "La alerta y tu ubicación llegan al grupo de Telegram que elegiste en el momento en que pulsas, sin pulsar nada más.",
                 ovTitle: "La alerta va a empezar",
                 ovHint: "Pulsa cancelar si fue un error.",
@@ -1026,11 +1039,11 @@
                 clearAlert: "مسح",
                 locPending: "لسه مفيش قراءة موقع محفوظة",
                 voiceTitle: "🎙️ كلمة السر الصوتية",
-                voiceHint: "اكتب كلمة من كلمتين أو أكتر. لما تقولها والتطبيق مفتوح، الاستغاثة تبدأ لوحدها.",
+                voiceHint: "اكتب 8 حروف على الأقل (كلمتين أو أكتر). لما تقولها والتطبيق مفتوح، الاستغاثة تبدأ لوحدها.",
                 voiceToggleLabel: "تشغيل الاستماع",
                 voiceListening: "بيسمع كلمة السر دلوقتي",
                 voiceOff: "الاستماع متوقف",
-                voiceNeedPhrase: "اكتب كلمة سر من كلمتين على الأقل الأول.",
+                voiceNeedPhrase: "اكتب 8 حروف على الأقل الأول.",
                 voiceUnsupported: "المتصفح ده مش بيدعم التعرف على الصوت، فكلمة السر الصوتية مش متاحة.",
                 voiceDenied: "الميكروفون مرفوض، فكلمة السر الصوتية مش متاحة. تقدر تسمح بالميكروفون من إعدادات المتصفح.",
                 voiceTriggered: "الاستغاثة اشتغلت بكلمة السر.",
@@ -1067,11 +1080,11 @@
                 clearAlert: "Clear",
                 locPending: "No location fix saved yet",
                 voiceTitle: "🎙️ Voice passphrase",
-                voiceHint: "Write two words or more. Say them while the app is open and the alert starts by itself.",
+                voiceHint: "Write at least 8 characters (two words or more). Say them while the app is open and the alert starts by itself.",
                 voiceToggleLabel: "Start listening",
                 voiceListening: "Listening for the passphrase",
                 voiceOff: "Listening is off",
-                voiceNeedPhrase: "Write a passphrase of at least two words first.",
+                voiceNeedPhrase: "Write at least 8 characters first.",
                 voiceUnsupported: "This browser does not support speech recognition, so the voice passphrase is unavailable.",
                 voiceDenied: "The microphone is blocked, so the voice passphrase is unavailable. You can allow the microphone in your browser settings.",
                 voiceTriggered: "The alert was started by your voice passphrase.",
@@ -1106,11 +1119,11 @@
                 clearAlert: "Effacer",
                 locPending: "Aucune position enregistrée",
                 voiceTitle: "🎙️ Phrase secrète vocale",
-                voiceHint: "Écrivez au moins deux mots. Dites-les avec l'application ouverte et l'alerte démarre seule.",
+                voiceHint: "Écrivez au moins 8 caractères (deux mots ou plus). Dites-les avec l'application ouverte et l'alerte démarre seule.",
                 voiceToggleLabel: "Démarrer l'écoute",
                 voiceListening: "Écoute de la phrase en cours",
                 voiceOff: "L'écoute est arrêtée",
-                voiceNeedPhrase: "Écrivez d'abord une phrase d'au moins deux mots.",
+                voiceNeedPhrase: "Écrivez d'abord au moins 8 caractères.",
                 voiceUnsupported: "Ce navigateur ne prend pas en charge la reconnaissance vocale, la phrase secrète n'est pas disponible.",
                 voiceDenied: "Le micro est bloqué, la phrase secrète n'est pas disponible. Vous pouvez autoriser le micro dans les réglages du navigateur.",
                 voiceTriggered: "L'alerte a démarré avec votre phrase.",
@@ -1147,11 +1160,11 @@
                 clearAlert: "Borrar",
                 locPending: "Aún sin ubicación guardada",
                 voiceTitle: "🎙️ Frase secreta de voz",
-                voiceHint: "Escribe dos palabras o más. Dilas con la app abierta y la alerta empieza sola.",
+                voiceHint: "Escribe al menos 8 caracteres (dos palabras o más). Dilas con la app abierta y la alerta empieza sola.",
                 voiceToggleLabel: "Empezar a escuchar",
                 voiceListening: "Escuchando la frase",
                 voiceOff: "La escucha está apagada",
-                voiceNeedPhrase: "Escribe primero una frase de al menos dos palabras.",
+                voiceNeedPhrase: "Escribe primero al menos 8 caracteres.",
                 voiceUnsupported: "Este navegador no admite reconocimiento de voz, así que la frase secreta no está disponible.",
                 voiceDenied: "El micrófono está bloqueado, así que la frase secreta no está disponible. Puedes permitir el micrófono en los ajustes del navegador.",
                 voiceTriggered: "La alerta se activó con tu frase.",
@@ -1254,18 +1267,11 @@
             if (!Ctx) return null;
             try {
                 AC.ctx = new Ctx();
-                AC.comp = AC.ctx.createDynamicsCompressor();
-                AC.comp.threshold.value = -12;
-                AC.comp.knee.value = 6;
-                AC.comp.ratio.value = 12;
-                AC.comp.attack.value = 0.003;
-                AC.comp.release.value = 0.25;
                 AC.bus = AC.ctx.createGain();
                 AC.bus.gain.value = 0.9;
                 AC.ui = AC.ctx.createGain();
                 AC.ui.gain.value = 1;
-                AC.bus.connect(AC.comp);
-                AC.comp.connect(AC.ctx.destination);
+                AC.bus.connect(AC.ctx.destination);
                 AC.ui.connect(AC.ctx.destination);
             } catch (e) { AC.ctx = null; }
             return AC.ctx;
@@ -1316,18 +1322,18 @@
             osc.onended = function () { try { g.disconnect(); } catch (e) {} };
         }
 
-        function addWail(ctx, at) {
-            var dur = 1.2;
+        function addWail(ctx, at, durArg) {
+            var dur = durArg || 1.2;
             var o1 = ctx.createOscillator();
             o1.type = "sawtooth";
             o1.frequency.setValueAtTime(700, at);
-            o1.frequency.exponentialRampToValueAtTime(1150, at + 0.6);
-            o1.frequency.exponentialRampToValueAtTime(700, at + 1.2);
+            o1.frequency.exponentialRampToValueAtTime(1150, at + dur / 2);
+            o1.frequency.exponentialRampToValueAtTime(700, at + dur);
             var g1 = ctx.createGain();
             g1.gain.setValueAtTime(0.0001, at);
-            g1.gain.exponentialRampToValueAtTime(0.7, at + 0.05);
-            g1.gain.setValueAtTime(0.7, at + 1.1);
-            g1.gain.exponentialRampToValueAtTime(0.0001, at + 1.2);
+            g1.gain.exponentialRampToValueAtTime(0.6, at + 0.12);
+            g1.gain.setValueAtTime(0.6, at + dur - 0.12);
+            g1.gain.exponentialRampToValueAtTime(0.0001, at + dur);
             o1.connect(g1);
             g1.connect(AC.bus);
 
@@ -1335,7 +1341,7 @@
             o2.type = "square";
             o2.frequency.setValueAtTime(190, at);
             var g2 = ctx.createGain();
-            g2.gain.value = 0.3;
+            g2.gain.value = 0.2;
             o2.connect(g2);
             g2.connect(AC.bus);
 
@@ -1360,11 +1366,8 @@
         }
 
         function scheduleHigh(ctx, t0, bursts) {
-            var n = bursts || 7;
-            for (var b = 0; b < n; b++) {
-                var base = t0 + b * 4.5;
-                for (var w = 0; w < 3; w++) addWail(ctx, base + w * 1.45);
-            }
+            var n = bursts || 1;
+            for (var b = 0; b < n; b++) addWail(ctx, t0 + b * 4.4, 4.5);
         }
 
         function playLevelSound(level, preview, bursts) {
@@ -1408,7 +1411,7 @@
 
         /* ---------------- alarm ---------------- */
         var ALARM_CAP_MS = 180000;
-        var BURST_MS = 4500;
+        var BURST_MS = 4400;
         var Alarm = { active: false, level: null, startedAt: 0, endAt: 0, tick: null, loop: null };
 
         function renderAlarm() {
@@ -1421,9 +1424,50 @@
 
         function scheduleBurst() {
             if (!Alarm.active) return;
-            playLevelSound("high", false, 1);
+            var ctx = ensureAudio();
+            if (ctx) addWail(ctx, ctx.currentTime + 0.02, 4.5);
             vibrateFor("high");
             Alarm.loop = setTimeout(scheduleBurst, BURST_MS);
+        }
+
+        var Wake = { lock: null };
+
+        function requestWakeLock() {
+            try {
+                if (!navigator.wakeLock || typeof navigator.wakeLock.request !== "function") return;
+                if (Wake.lock) return;
+                navigator.wakeLock.request("screen").then(function (lock) {
+                    Wake.lock = lock;
+                    try {
+                        lock.addEventListener("release", function () { Wake.lock = null; });
+                    } catch (e) {}
+                }).catch(function () {});
+            } catch (e) {}
+        }
+
+        function releaseWakeLock() {
+            try {
+                if (Wake.lock && Wake.lock.release) Wake.lock.release();
+            } catch (e) {}
+            Wake.lock = null;
+        }
+
+        var AlarmUpdate = { timer: null, count: 0, max: 5, every: 60000 };
+
+        function startAlarmUpdates(level) {
+            stopAlarmUpdates();
+            if (level !== "high") return;
+            AlarmUpdate.count = 0;
+            AlarmUpdate.timer = setInterval(function () {
+                if (!Alarm.active) { stopAlarmUpdates(); return; }
+                if (AlarmUpdate.count >= AlarmUpdate.max) { stopAlarmUpdates(); return; }
+                AlarmUpdate.count++;
+                postAlarmUpdate();
+            }, AlarmUpdate.every);
+        }
+
+        function stopAlarmUpdates() {
+            if (AlarmUpdate.timer) { clearInterval(AlarmUpdate.timer); AlarmUpdate.timer = null; }
         }
 
         function startAlarm(level) {
@@ -1433,6 +1477,8 @@
             Alarm.level = cfg.key;
             Alarm.startedAt = Date.now();
             Alarm.endAt = Alarm.startedAt + (cfg.key === "high" ? ALARM_CAP_MS : cfg.ms);
+            requestWakeLock();
+            startAlarmUpdates(cfg.key);
             if (cfg.key === "high") {
                 scheduleBurst();
             } else {
@@ -1457,6 +1503,8 @@
         function finishAlarm() {
             stopAllAudio();
             stopVibration();
+            releaseWakeLock();
+            stopAlarmUpdates();
             if (Alarm.loop) { clearTimeout(Alarm.loop); Alarm.loop = null; }
             if (Alarm.tick) { clearInterval(Alarm.tick); Alarm.tick = null; }
             Alarm.active = false;
@@ -1467,6 +1515,8 @@
         function stopAlarm() {
             stopAllAudio();
             stopVibration();
+            releaseWakeLock();
+            stopAlarmUpdates();
             if (Alarm.loop) { clearTimeout(Alarm.loop); Alarm.loop = null; }
             if (Alarm.tick) { clearInterval(Alarm.tick); Alarm.tick = null; }
             $("sosCard").classList.remove("flash");
@@ -1714,7 +1764,7 @@
         }
 
         /* ---------------- location ---------------- */
-        var Geo = { watchId: null, sessionTimer: null, retried: false, locating: false, lastError: null };
+        var Geo = { watchId: null, sessionTimer: null, retried: false, locating: false, lastError: null, quiet: false, refreshTimer: null };
 
         function geoOptions(timeoutMs) {
             return { enableHighAccuracy: true, timeout: timeoutMs, maximumAge: 0 };
@@ -1790,6 +1840,11 @@
 
         function onGeoError(err) {
             Geo.locating = false;
+            if (Geo.quiet) {
+                Geo.quiet = false;
+                renderGeo();
+                return;
+            }
             var code = err && err.code;
             if (code === 1) {
                 Geo.errKey = "gpsDenied";
@@ -1820,16 +1875,32 @@
             if (Road.pending) { Road.pending = false; }
         }
 
-        function requestFix() {
+        var GEO_REFRESH_MS = 120000;
+
+        function startGeoRefresh() {
+            if (Geo.refreshTimer) clearInterval(Geo.refreshTimer);
+            Geo.refreshTimer = setInterval(function () {
+                if (document.hidden) return;
+                if (Geo.locating) return;
+                var f = state.lastFix;
+                if (f && (Date.now() - f.ts) < (GEO_REFRESH_MS - 15000)) return;
+                requestFix(true);
+            }, GEO_REFRESH_MS / 4);
+        }
+
+        function requestFix(quiet) {
             if (!navigator.geolocation) {
-                Geo.errKey = "gpsUnsupported";
-                renderGeo();
+                if (!quiet) {
+                    Geo.errKey = "gpsUnsupported";
+                    renderGeo();
+                }
                 return;
             }
             Geo.locating = true;
             Geo.retried = false;
             Geo.lastError = null;
             Geo.errKey = null;
+            Geo.quiet = !!quiet;
             renderGeo();
             navigator.geolocation.getCurrentPosition(onFix, onGeoError, geoOptions(12000));
         }
@@ -1861,6 +1932,7 @@
         /* Sends the alert to /api/alert, which relays it to Telegram.
            Fire and forget: no sound, no vibration, no UI, and any failure is silent. */
         var AlertNet = { pending: false, mode: "", via: "", ts: 0 };
+        var Queue = { items: [] };
 
         function postAlert(mode, via, fix) {
             try {
@@ -1882,13 +1954,119 @@
                     username: piName() || "",
                     ts: Date.now()
                 };
-                fetch("/api/alert", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(body),
-                    keepalive: true
-                }).catch(function () {});
+                sendOrQueue(body);
             } catch (e) {}
+        }
+
+        function sendAlert(body) {
+            return fetch("/api/alert", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(body),
+                keepalive: true
+            });
+        }
+
+        function queueAlert(body) {
+            try {
+                Queue.items.push(body);
+                if (Queue.items.length > 10) Queue.items = Queue.items.slice(-10);
+                saveQueue();
+            } catch (e) {}
+        }
+
+        function saveQueue() {
+            try { localStorage.setItem("sosGlobal.queue.v1", JSON.stringify(Queue.items)); } catch (e) {}
+        }
+
+        function loadQueue() {
+            try {
+                var raw = localStorage.getItem("sosGlobal.queue.v1");
+                var arr = raw ? JSON.parse(raw) : [];
+                Queue.items = Array.isArray(arr) ? arr : [];
+            } catch (e) { Queue.items = []; }
+        }
+
+        function sendOrQueue(body) {
+            sendAlert(body).then(function (r) {
+                if (r && !r.ok) queueAlert(body);
+            }).catch(function () { queueAlert(body); });
+        }
+
+        function flushQueue() {
+            if (!Queue.items.length) return;
+            if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+            var body = Queue.items[0];
+            var age = Date.now() - (Number(body && body.ts) || 0);
+            if (!body || age > 21600000) {
+                Queue.items.shift();
+                saveQueue();
+                if (Queue.items.length) flushQueue();
+                return;
+            }
+            sendAlert(body).then(function (r) {
+                if (r && r.ok) {
+                    Queue.items.shift();
+                    saveQueue();
+                    if (Queue.items.length) flushQueue();
+                }
+            }).catch(function () {});
+        }
+
+        function postAlarmUpdate() {
+            try {
+                var f = state.lastFix;
+                var hasFix = !!(f && f.lat !== null && f.lat !== undefined && f.lng !== null && f.lng !== undefined);
+                var body = {
+                    mode: Alarm.level === "high" ? "loud" : String(Alarm.level || ""),
+                    via: "update",
+                    update: true,
+                    n: AlarmUpdate.count,
+                    lat: hasFix ? Number(f.lat) : null,
+                    lng: hasFix ? Number(f.lng) : null,
+                    accuracy: hasFix && f.acc ? Math.round(f.acc) : null,
+                    mapsUrl: hasFix ? mapsLink(f) : "",
+                    username: piName() || "",
+                    ts: Date.now()
+                };
+                sendOrQueue(body);
+                requestFix(true);
+            } catch (e) {}
+        }
+
+        function sendTestAlert() {
+            var st = $("testStatus");
+            if (st) st.textContent = t("testSending");
+            try {
+                requestFix(true);
+                var f = state.lastFix;
+                var hasFix = !!(f && f.lat !== null && f.lat !== undefined && f.lng !== null && f.lng !== undefined);
+                var body = {
+                    mode: "silent",
+                    via: "test",
+                    test: true,
+                    lat: hasFix ? Number(f.lat) : null,
+                    lng: hasFix ? Number(f.lng) : null,
+                    accuracy: hasFix && f.acc ? Math.round(f.acc) : null,
+                    mapsUrl: hasFix ? mapsLink(f) : "",
+                    username: piName() || "",
+                    ts: Date.now()
+                };
+                sendAlert(body).then(function (r) {
+                    return r.json().then(function (d) {
+                        if (d && d.ok === true) {
+                            if (st) st.textContent = t("testOk");
+                            state.tested = true;
+                            saveState();
+                            renderSetup();
+                        } else if (st) {
+                            st.textContent = t("testFail");
+                        }
+                    });
+                }).catch(function () { if (st) st.textContent = t("testFail"); });
+            } catch (e) {
+                if (st) st.textContent = t("testFail");
+            }
         }
 
         function fmtTime(d) {
@@ -2410,7 +2588,37 @@
             window.location.href = url;
         }
 
+        function setupItems() {
+            return [
+                { key: "setupGeo", done: !!(state.lastFix && state.lastFix.ts) },
+                { key: "setupContacts", done: !!(state.contacts && state.contacts.length) },
+                { key: "setupPhrase", done: normalizeAr(state.phrase || "").length >= 8 },
+                { key: "setupTest", done: state.tested === true }
+            ];
+        }
+
+        function renderSetup() {
+            var box = $("sec-setup");
+            if (!box) return;
+            if (state.setupHidden) { box.hidden = true; return; }
+            var items = setupItems();
+            var left = 0;
+            for (var i = 0; i < items.length; i++) { if (!items[i].done) left++; }
+            if (!left) { box.hidden = true; return; }
+            box.hidden = false;
+            var list = $("setupList");
+            if (!list) return;
+            list.textContent = "";
+            for (var j = 0; j < items.length; j++) {
+                var row = el("div", "setup-row");
+                row.appendChild(el("span", "setup-mark" + (items[j].done ? " on" : ""), items[j].done ? "✓" : "○"));
+                row.appendChild(el("span", "setup-text", t(items[j].key)));
+                list.appendChild(row);
+            }
+        }
+
         function renderHomeStatus() {
+            renderSetup();
             var chip = $("chipGeo"), txt = $("chipGeoText");
             if (!chip || !txt) return;
             var f = state.lastFix;
@@ -2795,7 +3003,7 @@
                     lvlLow: "عادي", lvlLowSub: "قريب منك", lvlMedSub: "عطل في الطريق", lvlHighSub: "استغاثة فورية",
                     descLow: "عادي: دليل الأماكن القريبة منك. تختار نوع المكان، والتطبيق يوريك أقرب 5 بمسافتهم واتجاههم.",
                     descMed: "متوسط: عطل في الطريق. تختار المشكلة، والتطبيق يجهّز رسالة لأرقام الطوارئ بموقعك.",
-                    descHigh: "شديد: إنذار بصوت عالي مستمر لحد ما تدوس أنا بخير، بحد أقصى 3 دقايق، مع اهتزاز ووميض.",
+                    descHigh: "شديد: إنذار بصوت عالي مستمر لحد ما تدوس أنا بخير، بحد أقصى 3 دقايق، مع اهتزاز ونبض الكارت.",
                     capLow: "هيشتغل: دليل أماكن قريبة منك، من غير أي صوت.",
                     capMed: "هيشتغل: رسالة مساعدة جاهزة بموقعك، من غير أي صوت.",
                     levelHint: "اختر الحالة:",
@@ -2818,9 +3026,20 @@
                     helpSilentTitle: "الاستغاثة الصامتة",
                     helpSilent1: "دوسة عادية على الزرار الأحمر = استغاثة صامتة: مفيش صوت ولا اهتزاز ولا أي تغيير في الشاشة.",
                     helpSilent2: "بعد الاستغاثة الصامتة بتظهر نقطة صغيرة تحت على الشمال، دوس عليها تفتح الرسالة الجاهزة.",
-                    capHigh: "دوسة طويلة 1.2 ثانية = الإنذار العالي: صوت مستمر لحد ما تدوس أنا بخير (بحد أقصى 3 دقايق) + اهتزاز + وميض.",
+                    setupTitle: "خطوات سريعة",
+                    setupHide: "إخفاء",
+                    setupGeo: "اسمحي للتطبيق بالموقع",
+                    setupContacts: "ضيفي رقم طوارئ واحد على الأقل",
+                    setupPhrase: "اكتبي كلمة السر الصوتية (8 حروف أو أكتر)",
+                    setupTest: "اعملي تجربة إرسال للجروب",
+                    testBtn: "جرّب الإرسال",
+                    testSending: "بجرب...",
+                    testOk: "وصلت. بصي على الجروب.",
+                    testFail: "مش عارف يبعت. راجع إعدادات تيليجرام في Vercel.",
+                    addHomeNote: "لو عايزة التطبيق على الشاشة الرئيسية: من قايمة المتصفح اختاري إضافة إلى الشاشة الرئيسية. لو مش لاقيها، يبقى Pi Browser مش بيسمح بيها.",
+                    capHigh: "دوسة طويلة 1.2 ثانية = الإنذار العالي: صوت مستمر لحد ما تدوس أنا بخير (بحد أقصى 3 دقايق) + اهتزاز + نبض الكارت.",
                     shakeNote: "لو هزّيت الموبايل هزّة قوية، استغاثة صامتة تبدأ لوحدها من غير صوت ولا اهتزاز. بيشتغل والتطبيق مفتوح قدامك بس.",
-                    voiceHint: "اكتب كلمة من كلمتين أو أكتر. لما تقولها والتطبيق مفتوح، استغاثة صامتة تبدأ لوحدها من غير صوت ولا اهتزاز.",
+                    voiceHint: "اكتب 8 حروف على الأقل (كلمتين أو أكتر). لما تقولها والتطبيق مفتوح، استغاثة صامتة تبدأ لوحدها من غير صوت ولا اهتزاز.",
                     extNote: "أي رابط برا التطبيق (خرائط أو واتساب أو مكالمة) ما بيتفتحش لوحده، بس لما تدوس بنفسك، وبطريقة Pi الرسمية لفتح الروابط الخارجية. كل البيانات والأرقام محفوظة على جهازك بس.",
                     dir0: "شمال", dir1: "شمال شرق", dir2: "شرق", dir3: "جنوب شرق",
                     dir4: "جنوب", dir5: "جنوب غرب", dir6: "غرب", dir7: "شمال غرب",
@@ -2856,7 +3075,7 @@
                     lvlLow: "Normal", lvlLowSub: "near you", lvlMedSub: "road trouble", lvlHighSub: "emergency",
                     descLow: "Normal: a guide to what is near you. Pick a place type and the app shows the 5 nearest with distance and direction.",
                     descMed: "Medium: trouble on the road. Pick the problem and the app prepares a message with your location for your emergency numbers.",
-                    descHigh: "Severe: a loud alarm that keeps ringing until you tap I am safe, up to 3 minutes, with vibration and flashing.",
+                    descHigh: "Severe: a loud alarm that keeps ringing until you tap I am safe, up to 3 minutes, with vibration and the card pulsing.",
                     capLow: "This opens the nearby guide. No sound.",
                     capMed: "This prepares a help message with your location. No sound.",
                     levelHint: "Pick your situation:",
@@ -2879,9 +3098,20 @@
                     helpSilentTitle: "Silent alert",
                     helpSilent1: "A normal tap on the red button = a silent alert: no sound, no vibration, no change on the screen.",
                     helpSilent2: "After a silent alert a small dot appears at the bottom left; tap it to open the ready message.",
-                    capHigh: "A long press of 1.2 seconds = the loud alarm: sound that keeps going until you press I'm safe (3 minutes max), with vibration and flashing.",
+                    setupTitle: "Quick steps",
+                    setupHide: "Hide",
+                    setupGeo: "Allow the app to use your location",
+                    setupContacts: "Add at least one emergency number",
+                    setupPhrase: "Write the voice passphrase (8 characters or more)",
+                    setupTest: "Send one test to the group",
+                    testBtn: "Send a test",
+                    testSending: "Sending...",
+                    testOk: "It arrived. Check the group.",
+                    testFail: "Could not send. Check the Telegram settings in Vercel.",
+                    addHomeNote: "To put the app on your home screen: open the browser menu and choose Add to Home screen. If you do not see it, Pi Browser does not allow it.",
+                    capHigh: "A long press of 1.2 seconds = the loud alarm: sound that keeps going until you press I'm safe (3 minutes max), with vibration and the card pulsing.",
                     shakeNote: "A strong shake starts a silent alert on its own, with no sound and no vibration. Works only while the app is open in front of you.",
-                    voiceHint: "Write two words or more. Say them with the app open and a silent alert starts on its own, with no sound and no vibration.",
+                    voiceHint: "Write at least 8 characters (two words or more). Say them with the app open and a silent alert starts on its own, with no sound and no vibration.",
                     extNote: "Any link outside the app (maps, WhatsApp, a phone call) never opens by itself. It opens only when you tap it, through Pi's official method for external links. Everything else stays on your device.",
                     dir0: "north", dir1: "north-east", dir2: "east", dir3: "south-east",
                     dir4: "south", dir5: "south-west", dir6: "west", dir7: "north-west",
@@ -2932,9 +3162,20 @@
                     ,helpSilentTitle: "Alerte silencieuse"
                     ,helpSilent1: "Un appui normal sur le bouton rouge = une alerte silencieuse : aucun son, aucune vibration, aucun changement à l'écran."
                     ,helpSilent2: "Après une alerte silencieuse, un petit point apparaît en bas à gauche : appuyez dessus pour ouvrir le message prêt."
-                    ,capHigh: "Un appui long de 1,2 seconde = l'alarme sonore : un son continu jusqu'à ce que vous appuyiez sur Je vais bien (3 minutes max), avec vibration et clignotement."
+                    ,setupTitle: "Étapes rapides"
+                    ,setupHide: "Masquer"
+                    ,setupGeo: "Autorisez l'application à utiliser votre position"
+                    ,setupContacts: "Ajoutez au moins un numéro d'urgence"
+                    ,setupPhrase: "Écrivez la phrase secrète (8 caractères ou plus)"
+                    ,setupTest: "Envoyez un test au groupe"
+                    ,testBtn: "Envoyer un test"
+                    ,testSending: "Envoi..."
+                    ,testOk: "C'est arrivé. Regardez le groupe."
+                    ,testFail: "Envoi impossible. Vérifiez les réglages Telegram dans Vercel."
+                    ,addHomeNote: "Pour mettre l'application sur l'écran d'accueil : menu du navigateur, puis Ajouter à l'écran d'accueil. Si vous ne le voyez pas, Pi Browser ne le permet pas."
+                    ,capHigh: "Un appui long de 1,2 seconde = l'alarme sonore : un son continu jusqu'à ce que vous appuyiez sur Je vais bien (3 minutes max), avec vibration et la carte qui pulse."
                     ,shakeNote: "Une secousse forte lance une alerte silencieuse, sans son ni vibration. Fonctionne uniquement avec l'application ouverte devant vous."
-                    ,voiceHint: "Écrivez deux mots ou plus. Dites-les avec l'application ouverte et une alerte silencieuse démarre seule, sans son ni vibration."
+                    ,voiceHint: "Écrivez au moins 8 caractères (deux mots ou plus). Dites-les avec l'application ouverte et une alerte silencieuse démarre seule, sans son ni vibration."
                 },
                 es: {
                     nTitle: "Peticiones de ayuda (en este dispositivo)",
@@ -2955,9 +3196,20 @@
                     ,helpSilentTitle: "Alerta silenciosa"
                     ,helpSilent1: "Un toque normal en el botón rojo = una alerta silenciosa: sin sonido, sin vibración y sin ningún cambio en la pantalla."
                     ,helpSilent2: "Después de una alerta silenciosa aparece un punto pequeño abajo a la izquierda: tócalo para abrir el mensaje listo."
-                    ,capHigh: "Un toque largo de 1,2 segundos = la alarma con sonido: sonido continuo hasta que pulses Estoy bien (3 minutos máximo), con vibración y parpadeo."
+                    ,setupTitle: "Pasos rápidos"
+                    ,setupHide: "Ocultar"
+                    ,setupGeo: "Permite que la app use tu ubicación"
+                    ,setupContacts: "Añade al menos un número de emergencia"
+                    ,setupPhrase: "Escribe la frase secreta (8 caracteres o más)"
+                    ,setupTest: "Envía una prueba al grupo"
+                    ,testBtn: "Enviar una prueba"
+                    ,testSending: "Enviando..."
+                    ,testOk: "Llegó. Mira el grupo."
+                    ,testFail: "No se pudo enviar. Revisa los ajustes de Telegram en Vercel."
+                    ,addHomeNote: "Para poner la app en la pantalla de inicio: menú del navegador y Añadir a pantalla de inicio. Si no aparece, Pi Browser no lo permite."
+                    ,capHigh: "Un toque largo de 1,2 segundos = la alarma con sonido: sonido continuo hasta que pulses Estoy bien (3 minutos máximo), con vibración y la tarjeta que pulsa."
                     ,shakeNote: "Una sacudida fuerte lanza una alerta silenciosa, sin sonido ni vibración. Solo funciona con la app abierta delante de ti."
-                    ,voiceHint: "Escribe dos palabras o más. Dilas con la app abierta y una alerta silenciosa empieza sola, sin sonido ni vibración."
+                    ,voiceHint: "Escribe al menos 8 caracteres (dos palabras o más). Dilas con la app abierta y una alerta silenciosa empieza sola, sin sonido ni vibración."
                 }
             };
             for (var lg in MORE) {
@@ -3163,6 +3415,19 @@
                 var pel = $(privKeys[pk]);
                 if (pel) pel.textContent = t(privKeys[pk]);
             }
+            if ($("setupTitle")) $("setupTitle").textContent = t("setupTitle");
+            if ($("btnSetupHide")) $("btnSetupHide").textContent = t("setupHide");
+            if ($("btnTestAlert")) $("btnTestAlert").textContent = t("testBtn");
+            var addHome = $("addHomeNote");
+            if (addHome) {
+                var standalone = false;
+                try {
+                    standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+                } catch (e) {}
+                addHome.hidden = !!standalone;
+                if (!standalone) addHome.textContent = t("addHomeNote");
+            }
+            renderSetup();
             if ($("silentDot")) $("silentDot").setAttribute("aria-label", t("silentDotAria"));
             $("shakeToggle").checked = !!state.shake;
             $("phraseInput").value = state.phrase || "";
@@ -3235,6 +3500,12 @@
                 fireSilent("tap");
             });
             $("silentDot").addEventListener("click", revealSilent);
+            $("btnTestAlert").addEventListener("click", sendTestAlert);
+            $("btnSetupHide").addEventListener("click", function () {
+                state.setupHidden = true;
+                saveState();
+                renderSetup();
+            });
             $("ovCancel").addEventListener("click", cancelCountdown);
             document.addEventListener("keydown", function (e) { if (e.key === "Escape") cancelCountdown(); });
 
@@ -3264,7 +3535,7 @@
 
             $("btn-gps").addEventListener("click", function () { requestFix(); });
 
-            $("btnAddContact").addEventListener("click", addContact);
+            $("btnAddContact").addEventListener("click", function () { addContact(); renderSetup(); });
             $("contactPhone").addEventListener("keypress", function (e) { if (e.key === "Enter") addContact(); });
             $("contactName").addEventListener("keypress", function (e) { if (e.key === "Enter") addContact(); });
 
@@ -3320,6 +3591,7 @@
             $("phraseInput").addEventListener("input", function () {
                 state.phrase = this.value.trim();
                 saveState();
+                renderSetup();
             });
 
             $("voiceToggle").addEventListener("change", function () {
@@ -3392,6 +3664,11 @@
             initPi();
             if (state.lastFix) renderGeo();
             else requestFix();
+            startGeoRefresh();
+            loadQueue();
+            flushQueue();
+            setInterval(flushQueue, 60000);
+            window.addEventListener("online", flushQueue);
             initShake();
             if (voiceSupported() && state.voiceOn && normalizeAr(state.phrase).length >= 8) {
                 Voice.want = true;
