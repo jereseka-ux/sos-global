@@ -290,18 +290,7 @@
         .chip.bad .dot { background: var(--r2); }
         .chip.bad { color: var(--r1); }
         #chipLight { color: var(--primary-color); }
-
-        .light-screen {
-            position: fixed; inset: 0; z-index: 400; background: #ffffff; color: #0f172a;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            gap: 10px; padding: 26px 22px; text-align: center; overflow-y: auto;
-        }
-        .light-screen[hidden] { display: none; }
-        .light-screen .light-title { font-size: 1.3rem; font-weight: 800; }
-        .light-screen .light-hint { font-size: 0.86rem; color: #475569; line-height: 1.75; max-width: 330px; }
-        .light-screen .light-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 330px; margin-top: 8px; }
-        .light-screen .action-btn { background: #0284c7; }
-        .light-screen .action-btn.grey { background: #475569; }
+        #chipLight .ico { width: 14px; height: 14px; }
 
         .level-panel[hidden] { display: none; }
         .level-card {
@@ -408,6 +397,7 @@
         <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M12 3.4 19 20l-7-4-7 4z"/></symbol>
         <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.6 9.6 17.7 20 6.9"/></symbol>
         <symbol id="i-night" viewBox="0 0 24 24"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4 8.6 8.6 0 1 0 20 14.6z"/><path d="M16.6 6.4v3M15.1 7.9h3"/></symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.3M12 19.1v2.3M2.6 12h2.3M19.1 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></symbol>
         <symbol id="i-police" viewBox="0 0 24 24"><path d="M12 3l7.2 2.9v6.2c0 4.6-3.1 7.8-7.2 9.2-4.1-1.4-7.2-4.6-7.2-9.2V5.9z"/><path d="M12 9.4l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/></symbol>
         <symbol id="i-atm" viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="14" rx="2.4"/><path d="M2.8 10.2h18.4"/><path d="M6.4 15h4.2M15 15h2.6"/></symbol>
         <symbol id="i-bus" viewBox="0 0 24 24"><rect x="4" y="3.6" width="16" height="13" rx="3"/><path d="M4 10.4h16"/><path d="M8 16.6v1.8M16 16.6v1.8"/><path d="M7.4 13.4h1.4M15.2 13.4h1.4"/></symbol>
@@ -448,7 +438,7 @@
             <span class="chip warn" id="chipGeo"><span class="dot"></span><span id="chipGeoText">بنحدد موقعك</span><span id="chipGeoNum" dir="ltr"></span></span>
             <span class="chip" id="chipAlert" hidden><span class="dot"></span><span id="chipAlertText"></span><span id="chipAlertTime" dir="ltr"></span></span>
             <button class="chip" id="chipWho" type="button"><span class="dot"></span><span id="chipWhoText"></span></button>
-            <button class="chip" id="chipLight" type="button"><span id="lightChipText">أضاءة</span></button>
+            <button class="chip" id="chipLight" type="button" aria-pressed="false"><svg class="ico" aria-hidden="true" id="lightChipIcon"><use href="#i-sun"></use></svg><span id="lightChipText">أضاءة</span></button>
         </div>
 
         <div class="section-card" id="sec-setup" hidden>
@@ -697,16 +687,6 @@
         <h2 id="ovTitle"></h2>
         <p id="ovHint"></p>
         <button class="overlay-cancel" id="ovCancel" type="button"></button>
-    </div>
-
-    <div class="light-screen" id="lightScreen" hidden>
-        <p class="light-title" id="lightTitle">الإضاءة شغالة</p>
-        <p class="light-hint" id="lightHint"></p>
-        <div class="light-actions">
-            <button class="action-btn grey" id="btnTorch" type="button">كشاف الموبايل</button>
-            <button class="action-btn" id="btnLightOff" type="button">اقفل الإضاءة</button>
-        </div>
-        <p class="light-hint" id="torchStatus" hidden></p>
     </div>
 
     <div class="toast" id="toast" hidden></div>
@@ -3127,13 +3107,8 @@
                     contactCopyFail: "مش عارف أنسخ. اكتبه بإيدك.",
                     contactNav: "تواصل معنا",
                     lightChip: "أضاءة",
-                    lightTitle: "الإضاءة شغالة",
-                    lightHint: "الشاشة بتبقى بيضاء قوية، تنفع إضاءة في الضلمة. لو الموبايل فيه كشاف، جرّب الزرار اللي تحت. دوس اقفل الإضاءة عشان ترجع زي الأول.",
-                    lightOffBtn: "اقفل الإضاءة",
-                    torchBtn: "كشاف الموبايل",
-                    torchOn: "الكشاف شغال",
-                    torchOff: "الكشاف اتقفل",
-                    torchNo: "الجهاز ده مش بيدعم الكشاف من المتصفح. الشاشة البيضاء لسه شغالة.",
+                    lightChipDay: "الوضع الضوئي — دوس للليلي",
+                    lightChipNight: "الوضع الليلي — دوس للضوئي",
                     navHome: "الرئيسية", navContacts: "الطوارئ", navCommunity: "المساعدة", navSettings: "الإعدادات"
                 },
                 en: {
@@ -3215,13 +3190,8 @@
                     contactCopyFail: "Couldn't copy. Type it by hand.",
                     contactNav: "Contact us",
                     lightChip: "Light",
-                    lightTitle: "The light is on",
-                    lightHint: "The screen goes bright white, enough to see in the dark. If your phone has a flashlight, try the button below. Tap Turn off the light to go back.",
-                    lightOffBtn: "Turn off the light",
-                    torchBtn: "Phone flashlight",
-                    torchOn: "Flashlight on",
-                    torchOff: "Flashlight off",
-                    torchNo: "This phone does not allow the flashlight from the browser. The white screen still works.",
+                    lightChipDay: "Day mode — tap for night",
+                    lightChipNight: "Night mode — tap for day",
                     navHome: "Home", navContacts: "Emergency", navCommunity: "Help", navSettings: "Settings"
                 },
                 fr: {
@@ -3266,13 +3236,8 @@
                     ,contactCopyFail: "Copie impossible. Écrivez-le à la main."
                     ,contactNav: "Nous contacter"
                     ,lightChip: "Lumière"
-                    ,lightTitle: "La lumière est allumée"
-                    ,lightHint: "L'écran devient blanc et lumineux, assez pour voir dans le noir. Si votre téléphone a une lampe, essayez le bouton ci-dessous. Appuyez sur Éteindre la lumière pour revenir."
-                    ,lightOffBtn: "Éteindre la lumière"
-                    ,torchBtn: "Lampe du téléphone"
-                    ,torchOn: "Lampe allumée"
-                    ,torchOff: "Lampe éteinte"
-                    ,torchNo: "Ce téléphone ne permet pas la lampe depuis le navigateur. L'écran blanc fonctionne toujours."
+                    ,lightChipDay: "Mode jour — appuyez pour la nuit"
+                    ,lightChipNight: "Mode nuit — appuyez pour le jour"
                 },
                 es: {
                     nTitle: "Peticiones de ayuda (en este dispositivo)",
@@ -3316,13 +3281,8 @@
                     ,contactCopyFail: "No se pudo copiar. Escríbelo a mano."
                     ,contactNav: "Contáctanos"
                     ,lightChip: "Luz"
-                    ,lightTitle: "La luz está encendida"
-                    ,lightHint: "La pantalla se pone blanca y brillante, suficiente para ver en la oscuridad. Si tu teléfono tiene linterna, prueba el botón de abajo. Pulsa Apagar la luz para volver."
-                    ,lightOffBtn: "Apagar la luz"
-                    ,torchBtn: "Linterna del teléfono"
-                    ,torchOn: "Linterna encendida"
-                    ,torchOff: "Linterna apagada"
-                    ,torchNo: "Este teléfono no permite la linterna desde el navegador. La pantalla blanca sigue funcionando."
+                    ,lightChipDay: "Modo día — pulsa para la noche"
+                    ,lightChipNight: "Modo noche — pulsa para el día"
                 }
             };
             for (var lg in MORE) {
@@ -3538,10 +3498,7 @@
             if ($("btnContactCopy")) $("btnContactCopy").textContent = t("contactCopyBtn");
             if ($("btnContactGo")) $("btnContactGo").textContent = t("contactNav");
             if ($("lightChipText")) $("lightChipText").textContent = t("lightChip");
-            if ($("lightTitle")) $("lightTitle").textContent = t("lightTitle");
-            if ($("lightHint")) $("lightHint").textContent = t("lightHint");
-            if ($("btnLightOff")) $("btnLightOff").textContent = t("lightOffBtn");
-            if ($("btnTorch")) $("btnTorch").textContent = t("torchBtn");
+            applyTheme();
             var addHome = $("addHomeNote");
             if (addHome) {
                 var standalone = false;
@@ -3575,7 +3532,22 @@
             $("soundSelect").value = state.uiMuted ? "off" : "on";
         }
 
-        function applyTheme() { document.body.setAttribute("data-theme", state.theme); }
+        function applyTheme() {
+            document.body.setAttribute("data-theme", state.theme);
+            var dark = state.theme === "dark";
+            var icon = $("lightChipIcon");
+            if (icon) {
+                var use = icon.querySelector("use");
+                if (use) use.setAttribute("href", dark ? "#i-night" : "#i-sun");
+            }
+            var chip = $("chipLight");
+            if (chip) {
+                var lbl = t(dark ? "lightChipNight" : "lightChipDay");
+                chip.setAttribute("aria-label", lbl);
+                chip.setAttribute("title", lbl);
+                chip.setAttribute("aria-pressed", dark ? "true" : "false");
+            }
+        }
 
         function applyWallpaper() {
             if (state.wallpaper === "default") document.body.removeAttribute("data-wallpaper");
@@ -3610,76 +3582,6 @@
             uiTone("tap");
         }
 
-        /* ---------------- light ---------------- */
-        var Light = { on: false, wake: null, stream: null, track: null };
-
-        function setTorchStatus(msg) {
-            var p = $("torchStatus");
-            if (!p) return;
-            p.textContent = msg || "";
-            p.hidden = !msg;
-        }
-
-        function openLight() {
-            var s = $("lightScreen");
-            if (!s) return;
-            s.hidden = false;
-            Light.on = true;
-            setTorchStatus("");
-            try {
-                if (navigator.wakeLock && navigator.wakeLock.request) {
-                    navigator.wakeLock.request("screen").then(function (lock) { Light.wake = lock; }, function () {});
-                }
-            } catch (e) {}
-        }
-
-        function torchOff() {
-            try {
-                if (Light.track) { try { Light.track.applyConstraints({ advanced: [{ torch: false }] }); } catch (e) {} }
-                if (Light.stream) {
-                    var ts = Light.stream.getTracks();
-                    for (var i = 0; i < ts.length; i++) { try { ts[i].stop(); } catch (e) {} }
-                }
-            } catch (e) {}
-            Light.track = null;
-            Light.stream = null;
-        }
-
-        function closeLight() {
-            var s = $("lightScreen");
-            if (!s || s.hidden) return;
-            s.hidden = true;
-            Light.on = false;
-            setTorchStatus("");
-            try { if (Light.wake) { Light.wake.release(); Light.wake = null; } } catch (e) {}
-            torchOff();
-        }
-
-        function toggleTorch() {
-            if (Light.track) { torchOff(); setTorchStatus(t("torchOff")); return; }
-            setTorchStatus("");
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { setTorchStatus(t("torchNo")); return; }
-            navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } } }).then(function (stream) {
-                var track = stream.getVideoTracks()[0];
-                var caps = (track && track.getCapabilities) ? track.getCapabilities() : {};
-                if (!track || !caps.torch) {
-                    var ts = stream.getTracks();
-                    for (var i = 0; i < ts.length; i++) { try { ts[i].stop(); } catch (e) {} }
-                    setTorchStatus(t("torchNo"));
-                    return;
-                }
-                Light.stream = stream;
-                Light.track = track;
-                var res = null;
-                try { res = track.applyConstraints({ advanced: [{ torch: true }] }); } catch (e) { res = null; }
-                if (res && res.then) {
-                    res.then(function () { setTorchStatus(t("torchOn")); }, function () { torchOff(); setTorchStatus(t("torchNo")); });
-                } else {
-                    setTorchStatus(t("torchOn"));
-                }
-            }, function () { setTorchStatus(t("torchNo")); });
-        }
-
         /* ---------------- wiring ---------------- */
         function wire() {
             document.addEventListener("pointerdown", unlockAudio, { once: true, passive: true });
@@ -3701,7 +3603,7 @@
                 renderSetup();
             });
             $("ovCancel").addEventListener("click", cancelCountdown);
-            document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeLight(); cancelCountdown(); } });
+            document.addEventListener("keydown", function (e) { if (e.key === "Escape") cancelCountdown(); });
 
             $("btn-low").addEventListener("click", function () { selectLevel("low"); });
             $("btn-med").addEventListener("click", function () { selectLevel("med"); });
@@ -3836,9 +3738,7 @@
             if ($("btnContactMail")) $("btnContactMail").addEventListener("click", openContactMail);
             if ($("btnContactCopy")) $("btnContactCopy").addEventListener("click", copyContactEmail);
             if ($("contactMail")) $("contactMail").addEventListener("click", openContactMail);
-            if ($("chipLight")) $("chipLight").addEventListener("click", openLight);
-            if ($("btnLightOff")) $("btnLightOff").addEventListener("click", closeLight);
-            if ($("btnTorch")) $("btnTorch").addEventListener("click", toggleTorch);
+            if ($("chipLight")) $("chipLight").addEventListener("click", toggleTheme);
 
             var navs = document.querySelectorAll("[data-goto]");
             for (var n = 0; n < navs.length; n++) {
