@@ -131,6 +131,12 @@
 
         .row { display: flex; gap: 8px; align-items: stretch; }
         .row > input { flex: 1; min-width: 0; }
+        .contact-mail {
+            display: block; text-align: center; font-family: ui-monospace, Menlo, Consolas, monospace;
+            font-size: 0.95rem; word-break: break-all; padding: 11px 12px;
+            border: 1px dashed var(--border-color); border-radius: 12px; margin-top: 4px;
+            color: var(--primary-color); user-select: all; -webkit-user-select: all;
+        }
         input[type="text"], input[type="tel"], textarea, select {
             width: 100%; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 10px;
             background: var(--card-bg); color: var(--text-color); font-size: 0.92rem;
@@ -283,6 +289,19 @@
         .chip.warn .dot { background: var(--o2); }
         .chip.bad .dot { background: var(--r2); }
         .chip.bad { color: var(--r1); }
+        #chipLight { color: var(--primary-color); }
+
+        .light-screen {
+            position: fixed; inset: 0; z-index: 400; background: #ffffff; color: #0f172a;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 10px; padding: 26px 22px; text-align: center; overflow-y: auto;
+        }
+        .light-screen[hidden] { display: none; }
+        .light-screen .light-title { font-size: 1.3rem; font-weight: 800; }
+        .light-screen .light-hint { font-size: 0.86rem; color: #475569; line-height: 1.75; max-width: 330px; }
+        .light-screen .light-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 330px; margin-top: 8px; }
+        .light-screen .action-btn { background: #0284c7; }
+        .light-screen .action-btn.grey { background: #475569; }
 
         .level-panel[hidden] { display: none; }
         .level-card {
@@ -429,6 +448,7 @@
             <span class="chip warn" id="chipGeo"><span class="dot"></span><span id="chipGeoText">بنحدد موقعك</span><span id="chipGeoNum" dir="ltr"></span></span>
             <span class="chip" id="chipAlert" hidden><span class="dot"></span><span id="chipAlertText"></span><span id="chipAlertTime" dir="ltr"></span></span>
             <button class="chip" id="chipWho" type="button"><span class="dot"></span><span id="chipWhoText"></span></button>
+            <button class="chip" id="chipLight" type="button"><span id="lightChipText">أضاءة</span></button>
         </div>
 
         <div class="section-card" id="sec-setup" hidden>
@@ -553,6 +573,16 @@
             <div id="requestList" style="margin-top:12px;"></div>
         </div>
 
+        <div class="section-card" id="sec-contact">
+            <h3><svg class="ico h3-ico" aria-hidden="true"><use href="#i-msg"></use></svg><span id="contactTitle">تواصل معنا</span></h3>
+            <p class="hint" id="contactHint"></p>
+            <span class="contact-mail" id="contactMail" dir="ltr">yasmineelhenawy6@gmail.com</span>
+            <div class="row" style="margin-top:10px;">
+                <button class="action-btn small green" id="btnContactMail" type="button">ابعت لنا إيميل</button>
+                <button class="action-btn small grey" id="btnContactCopy" type="button">انسخ الإيميل</button>
+            </div>
+        </div>
+
         <div class="section-card" id="sec-silent-help">
             <h3><span id="helpSilentTitle">الاستغاثة الصامتة</span></h3>
             <p class="hint" id="helpSilent1"></p>
@@ -635,6 +665,7 @@
             <p class="hint" id="hwNote" style="margin-top:6px;"></p>
             <p class="hint" id="extNote" style="margin-top:6px;"></p>
             <p class="hint" id="setSilentNote" style="margin-top:6px;"></p>
+            <button class="action-btn grey" id="btnContactGo" type="button" data-goto="sec-contact" style="margin-top:10px;">تواصل معنا</button>
             <button class="action-btn grey" id="btnTestAlert" type="button" style="margin-top:10px;">جرّب الإرسال</button>
             <p class="hint" id="testStatus" style="margin-top:6px;"></p>
             <p class="hint" id="addHomeNote" style="margin-top:6px;"></p>
@@ -668,6 +699,16 @@
         <button class="overlay-cancel" id="ovCancel" type="button"></button>
     </div>
 
+    <div class="light-screen" id="lightScreen" hidden>
+        <p class="light-title" id="lightTitle">الإضاءة شغالة</p>
+        <p class="light-hint" id="lightHint"></p>
+        <div class="light-actions">
+            <button class="action-btn grey" id="btnTorch" type="button">كشاف الموبايل</button>
+            <button class="action-btn" id="btnLightOff" type="button">اقفل الإضاءة</button>
+        </div>
+        <p class="light-hint" id="torchStatus" hidden></p>
+    </div>
+
     <div class="toast" id="toast" hidden></div>
 
     <script>
@@ -675,6 +716,7 @@
         "use strict";
 
         var STORE_KEY = "sosGlobal.v2";
+        var CONTACT_EMAIL = "yasmineelhenawy6@gmail.com";
 
         var LEVELS = {
             low:  { key: "low",  color: "#059669", ms: 900,   vibrate: [90],                 repeats: 1 },
@@ -1252,6 +1294,36 @@
             box.hidden = false;
             if (toastTimer) clearTimeout(toastTimer);
             toastTimer = setTimeout(function () { box.hidden = true; }, 3200);
+        }
+
+        function copyContactEmail() {
+            function legacy() {
+                var ta = document.createElement("textarea");
+                ta.value = CONTACT_EMAIL;
+                ta.setAttribute("readonly", "");
+                ta.style.position = "fixed";
+                ta.style.top = "-1000px";
+                document.body.appendChild(ta);
+                try { ta.select(); } catch (e) {}
+                var ok = false;
+                try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+                document.body.removeChild(ta);
+                toast(t(ok ? "contactCopied" : "contactCopyFail"));
+            }
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(CONTACT_EMAIL).then(function () {
+                        toast(t("contactCopied"));
+                    }, legacy);
+                    return;
+                }
+            } catch (e) {}
+            legacy();
+        }
+
+        function openContactMail() {
+            var href = "mailto:" + CONTACT_EMAIL + "?subject=" + encodeURIComponent(t("contactSubject"));
+            try { window.location.href = href; } catch (e) {}
         }
 
         /* ---------------- audio ---------------- */
@@ -3046,6 +3118,22 @@
                     rdm_tow: "محتاج ونش أو سطحة.",
                     nTitle: "طلبات المساعدة (على جهازك)",
                     nHint: "مفيش شبكة مشتركة بين المستخدمين. اللي بتكتبيه بيتحفظ على جهازك، وانت اللي بتبعته للي تعرفيهم.",
+                    contactTitle: "تواصل معنا",
+                    contactHint: "الإيميل اللي تحت هو إيميل التطبيق الرسمي، وأي حد بيستخدم SOS Global بيشوفه. اكتب لنا لو عندك سؤال، أو مشكلة في التطبيق، أو اقتراح. الرد بيوصلك على نفس الإيميل.",
+                    contactSubject: "استفسار عن تطبيق SOS Global",
+                    contactMailBtn: "ابعت لنا إيميل",
+                    contactCopyBtn: "انسخ الإيميل",
+                    contactCopied: "الإيميل اتنسخ",
+                    contactCopyFail: "مش عارف أنسخ. اكتبه بإيدك.",
+                    contactNav: "تواصل معنا",
+                    lightChip: "أضاءة",
+                    lightTitle: "الإضاءة شغالة",
+                    lightHint: "الشاشة بتبقى بيضاء قوية، تنفع إضاءة في الضلمة. لو الموبايل فيه كشاف، جرّب الزرار اللي تحت. دوس اقفل الإضاءة عشان ترجع زي الأول.",
+                    lightOffBtn: "اقفل الإضاءة",
+                    torchBtn: "كشاف الموبايل",
+                    torchOn: "الكشاف شغال",
+                    torchOff: "الكشاف اتقفل",
+                    torchNo: "الجهاز ده مش بيدعم الكشاف من المتصفح. الشاشة البيضاء لسه شغالة.",
                     navHome: "الرئيسية", navContacts: "الطوارئ", navCommunity: "المساعدة", navSettings: "الإعدادات"
                 },
                 en: {
@@ -3118,6 +3206,22 @@
                     rdm_tow: "I need a tow truck.",
                     nTitle: "Help requests (on this device)",
                     nHint: "There is no shared network between users yet. What you write is saved on your device, and you send it to people you know.",
+                    contactTitle: "Contact us",
+                    contactHint: "The email below is the app's official address, and everyone who uses SOS Global sees it. Write to us with a question, a problem in the app, or a suggestion. The reply comes to the same address.",
+                    contactSubject: "About the SOS Global app",
+                    contactMailBtn: "Email us",
+                    contactCopyBtn: "Copy the email",
+                    contactCopied: "Email copied",
+                    contactCopyFail: "Couldn't copy. Type it by hand.",
+                    contactNav: "Contact us",
+                    lightChip: "Light",
+                    lightTitle: "The light is on",
+                    lightHint: "The screen goes bright white, enough to see in the dark. If your phone has a flashlight, try the button below. Tap Turn off the light to go back.",
+                    lightOffBtn: "Turn off the light",
+                    torchBtn: "Phone flashlight",
+                    torchOn: "Flashlight on",
+                    torchOff: "Flashlight off",
+                    torchNo: "This phone does not allow the flashlight from the browser. The white screen still works.",
                     navHome: "Home", navContacts: "Emergency", navCommunity: "Help", navSettings: "Settings"
                 },
                 fr: {
@@ -3153,6 +3257,22 @@
                     ,capHigh: "Un appui long de 1,2 seconde = l'alarme sonore : un son continu jusqu'à ce que vous appuyiez sur Je vais bien (3 minutes max), avec vibration et la carte qui pulse."
                     ,shakeNote: "Une secousse forte lance une alerte silencieuse, sans son ni vibration. Fonctionne uniquement avec l'application ouverte devant vous."
                     ,voiceHint: "Écrivez au moins 8 caractères (deux mots ou plus). Dites-les avec l'application ouverte et une alerte silencieuse démarre seule, sans son ni vibration."
+                    ,contactTitle: "Nous contacter"
+                    ,contactHint: "L'e-mail ci-dessous est l'adresse officielle de l'application, visible par tous ceux qui utilisent SOS Global. Écrivez-nous pour une question, un problème dans l'application ou une suggestion. La réponse arrive sur la même adresse."
+                    ,contactSubject: "À propos de l'application SOS Global"
+                    ,contactMailBtn: "Écrivez-nous"
+                    ,contactCopyBtn: "Copier l'e-mail"
+                    ,contactCopied: "E-mail copié"
+                    ,contactCopyFail: "Copie impossible. Écrivez-le à la main."
+                    ,contactNav: "Nous contacter"
+                    ,lightChip: "Lumière"
+                    ,lightTitle: "La lumière est allumée"
+                    ,lightHint: "L'écran devient blanc et lumineux, assez pour voir dans le noir. Si votre téléphone a une lampe, essayez le bouton ci-dessous. Appuyez sur Éteindre la lumière pour revenir."
+                    ,lightOffBtn: "Éteindre la lumière"
+                    ,torchBtn: "Lampe du téléphone"
+                    ,torchOn: "Lampe allumée"
+                    ,torchOff: "Lampe éteinte"
+                    ,torchNo: "Ce téléphone ne permet pas la lampe depuis le navigateur. L'écran blanc fonctionne toujours."
                 },
                 es: {
                     nTitle: "Peticiones de ayuda (en este dispositivo)",
@@ -3187,6 +3307,22 @@
                     ,capHigh: "Un toque largo de 1,2 segundos = la alarma con sonido: sonido continuo hasta que pulses Estoy bien (3 minutos máximo), con vibración y la tarjeta que pulsa."
                     ,shakeNote: "Una sacudida fuerte lanza una alerta silenciosa, sin sonido ni vibración. Solo funciona con la app abierta delante de ti."
                     ,voiceHint: "Escribe al menos 8 caracteres (dos palabras o más). Dilas con la app abierta y una alerta silenciosa empieza sola, sin sonido ni vibración."
+                    ,contactTitle: "Contáctanos"
+                    ,contactHint: "El correo de abajo es la dirección oficial de la app y lo ve todo el que usa SOS Global. Escríbenos con una pregunta, un problema en la app o una sugerencia. La respuesta llega a la misma dirección."
+                    ,contactSubject: "Sobre la app SOS Global"
+                    ,contactMailBtn: "Escríbenos"
+                    ,contactCopyBtn: "Copiar el correo"
+                    ,contactCopied: "Correo copiado"
+                    ,contactCopyFail: "No se pudo copiar. Escríbelo a mano."
+                    ,contactNav: "Contáctanos"
+                    ,lightChip: "Luz"
+                    ,lightTitle: "La luz está encendida"
+                    ,lightHint: "La pantalla se pone blanca y brillante, suficiente para ver en la oscuridad. Si tu teléfono tiene linterna, prueba el botón de abajo. Pulsa Apagar la luz para volver."
+                    ,lightOffBtn: "Apagar la luz"
+                    ,torchBtn: "Linterna del teléfono"
+                    ,torchOn: "Linterna encendida"
+                    ,torchOff: "Linterna apagada"
+                    ,torchNo: "Este teléfono no permite la linterna desde el navegador. La pantalla blanca sigue funcionando."
                 }
             };
             for (var lg in MORE) {
@@ -3395,6 +3531,17 @@
             if ($("setupTitle")) $("setupTitle").textContent = t("setupTitle");
             if ($("btnSetupHide")) $("btnSetupHide").textContent = t("setupHide");
             if ($("btnTestAlert")) $("btnTestAlert").textContent = t("testBtn");
+            if ($("contactTitle")) $("contactTitle").textContent = t("contactTitle");
+            if ($("contactHint")) $("contactHint").textContent = t("contactHint");
+            if ($("contactMail")) $("contactMail").textContent = CONTACT_EMAIL;
+            if ($("btnContactMail")) $("btnContactMail").textContent = t("contactMailBtn");
+            if ($("btnContactCopy")) $("btnContactCopy").textContent = t("contactCopyBtn");
+            if ($("btnContactGo")) $("btnContactGo").textContent = t("contactNav");
+            if ($("lightChipText")) $("lightChipText").textContent = t("lightChip");
+            if ($("lightTitle")) $("lightTitle").textContent = t("lightTitle");
+            if ($("lightHint")) $("lightHint").textContent = t("lightHint");
+            if ($("btnLightOff")) $("btnLightOff").textContent = t("lightOffBtn");
+            if ($("btnTorch")) $("btnTorch").textContent = t("torchBtn");
             var addHome = $("addHomeNote");
             if (addHome) {
                 var standalone = false;
@@ -3463,6 +3610,76 @@
             uiTone("tap");
         }
 
+        /* ---------------- light ---------------- */
+        var Light = { on: false, wake: null, stream: null, track: null };
+
+        function setTorchStatus(msg) {
+            var p = $("torchStatus");
+            if (!p) return;
+            p.textContent = msg || "";
+            p.hidden = !msg;
+        }
+
+        function openLight() {
+            var s = $("lightScreen");
+            if (!s) return;
+            s.hidden = false;
+            Light.on = true;
+            setTorchStatus("");
+            try {
+                if (navigator.wakeLock && navigator.wakeLock.request) {
+                    navigator.wakeLock.request("screen").then(function (lock) { Light.wake = lock; }, function () {});
+                }
+            } catch (e) {}
+        }
+
+        function torchOff() {
+            try {
+                if (Light.track) { try { Light.track.applyConstraints({ advanced: [{ torch: false }] }); } catch (e) {} }
+                if (Light.stream) {
+                    var ts = Light.stream.getTracks();
+                    for (var i = 0; i < ts.length; i++) { try { ts[i].stop(); } catch (e) {} }
+                }
+            } catch (e) {}
+            Light.track = null;
+            Light.stream = null;
+        }
+
+        function closeLight() {
+            var s = $("lightScreen");
+            if (!s || s.hidden) return;
+            s.hidden = true;
+            Light.on = false;
+            setTorchStatus("");
+            try { if (Light.wake) { Light.wake.release(); Light.wake = null; } } catch (e) {}
+            torchOff();
+        }
+
+        function toggleTorch() {
+            if (Light.track) { torchOff(); setTorchStatus(t("torchOff")); return; }
+            setTorchStatus("");
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { setTorchStatus(t("torchNo")); return; }
+            navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } } }).then(function (stream) {
+                var track = stream.getVideoTracks()[0];
+                var caps = (track && track.getCapabilities) ? track.getCapabilities() : {};
+                if (!track || !caps.torch) {
+                    var ts = stream.getTracks();
+                    for (var i = 0; i < ts.length; i++) { try { ts[i].stop(); } catch (e) {} }
+                    setTorchStatus(t("torchNo"));
+                    return;
+                }
+                Light.stream = stream;
+                Light.track = track;
+                var res = null;
+                try { res = track.applyConstraints({ advanced: [{ torch: true }] }); } catch (e) { res = null; }
+                if (res && res.then) {
+                    res.then(function () { setTorchStatus(t("torchOn")); }, function () { torchOff(); setTorchStatus(t("torchNo")); });
+                } else {
+                    setTorchStatus(t("torchOn"));
+                }
+            }, function () { setTorchStatus(t("torchNo")); });
+        }
+
         /* ---------------- wiring ---------------- */
         function wire() {
             document.addEventListener("pointerdown", unlockAudio, { once: true, passive: true });
@@ -3484,7 +3701,7 @@
                 renderSetup();
             });
             $("ovCancel").addEventListener("click", cancelCountdown);
-            document.addEventListener("keydown", function (e) { if (e.key === "Escape") cancelCountdown(); });
+            document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeLight(); cancelCountdown(); } });
 
             $("btn-low").addEventListener("click", function () { selectLevel("low"); });
             $("btn-med").addEventListener("click", function () { selectLevel("med"); });
@@ -3616,6 +3833,12 @@
 
             $("btn-theme").addEventListener("click", toggleTheme);
             $("btnReset").addEventListener("click", resetAll);
+            if ($("btnContactMail")) $("btnContactMail").addEventListener("click", openContactMail);
+            if ($("btnContactCopy")) $("btnContactCopy").addEventListener("click", copyContactEmail);
+            if ($("contactMail")) $("contactMail").addEventListener("click", openContactMail);
+            if ($("chipLight")) $("chipLight").addEventListener("click", openLight);
+            if ($("btnLightOff")) $("btnLightOff").addEventListener("click", closeLight);
+            if ($("btnTorch")) $("btnTorch").addEventListener("click", toggleTorch);
 
             var navs = document.querySelectorAll("[data-goto]");
             for (var n = 0; n < navs.length; n++) {
