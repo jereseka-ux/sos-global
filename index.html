@@ -32,6 +32,9 @@
         [data-wallpaper="calm-green"] { --bg-gradient: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); }
         [data-wallpaper="warm-sand"] { --bg-gradient: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); }
         [data-wallpaper="clean-white"] { --bg-gradient: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%); }
+        [data-theme="dark"][data-wallpaper="calm-green"] { --bg-gradient: linear-gradient(135deg, #0a1a15 0%, #123026 100%); }
+        [data-theme="dark"][data-wallpaper="warm-sand"] { --bg-gradient: linear-gradient(135deg, #17120c 0%, #2a2118 100%); }
+        [data-theme="dark"][data-wallpaper="clean-white"] { --bg-gradient: linear-gradient(135deg, #0b1220 0%, #16202e 100%); }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         html { -webkit-text-size-adjust: 100%; }
@@ -94,6 +97,9 @@
         .lvl-low { background: #d1fae5; color: #065f46; }
         .lvl-med { background: #fef3c7; color: #92400e; }
         .lvl-high { background: #fee2e2; color: #991b1b; }
+        [data-theme="dark"] .lvl-low { background: rgba(16, 185, 129, 0.18); color: #a7f3d0; }
+        [data-theme="dark"] .lvl-med { background: rgba(249, 115, 22, 0.18); color: #fed7aa; }
+        [data-theme="dark"] .lvl-high { background: rgba(239, 68, 68, 0.18); color: #fecaca; }
         .level-btn.active { border-color: var(--text-color); transform: scale(1.04); }
         .level-desc { font-size: 0.8rem; color: var(--muted); margin-top: 10px; line-height: 1.6; }
 
@@ -208,10 +214,11 @@
         .overlay p { font-size: 0.9rem; color: var(--muted); margin-bottom: 22px; }
         .overlay-cancel {
             width: 100%; max-width: 320px; padding: 19px; border-radius: 16px;
-            border: 3px solid var(--r1); background: #fff; color: var(--r1);
+            border: 3px solid var(--r1); background: var(--card-bg); color: var(--r1);
             font-size: 1.15rem; font-weight: 800; cursor: pointer;
             box-shadow: 0 10px 26px rgba(185, 28, 28, 0.16);
         }
+        [data-theme="dark"] .overlay-cancel { color: #fecaca; border-color: #ef4444; }
 
         .silent-dot {
             position: fixed; left: 12px; bottom: 74px; width: 22px; height: 22px; border-radius: 50%;
@@ -3535,6 +3542,8 @@
         function applyTheme() {
             document.body.setAttribute("data-theme", state.theme);
             var dark = state.theme === "dark";
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute("content", dark ? "#0f172a" : "#0284c7");
             var icon = $("lightChipIcon");
             if (icon) {
                 var use = icon.querySelector("use");
