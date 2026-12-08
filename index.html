@@ -1068,15 +1068,15 @@
                 clearAlert: "مسح",
                 locPending: "لسه مفيش قراءة موقع محفوظة",
                 voiceTitle: "🎙️ كلمة السر الصوتية",
-                voiceHint: "اكتب 8 حروف على الأقل (كلمتين أو أكتر). لما تقولها والتطبيق مفتوح، الاستغاثة تبدأ لوحدها.",
+                voiceHint: "اكتب كلمة سهلة تقولها بسرعة زي «الحقوني» (4 حروف على الأقل). لما تقولها والتطبيق مفتوح، الاستغاثة تبدأ لوحدها.",
                 voiceToggleLabel: "تشغيل الاستماع",
                 voiceListening: "بيسمع كلمة السر دلوقتي",
                 voiceOff: "الاستماع متوقف",
-                voiceNeedPhrase: "اكتب 8 حروف على الأقل الأول.",
+                voiceNeedPhrase: "اكتب كلمة 4 حروف على الأقل الأول.",
                 voiceUnsupported: "المتصفح ده مش بيدعم التعرف على الصوت، فكلمة السر الصوتية مش متاحة.",
                 voiceDenied: "الميكروفون مرفوض، فكلمة السر الصوتية مش متاحة. تقدر تسمح بالميكروفون من إعدادات المتصفح.",
                 voiceTriggered: "الاستغاثة اشتغلت بكلمة السر.",
-                voicePhrasePh: "مثال: نجدة نجدة النور قاطع",
+                voicePhrasePh: "مثال: الحقوني",
                 voiceSuffix: " (بالصوت)",
                 alarmVoiceTitle: "الإنذار شغال — اشتغل بكلمة السر",
                 setCountdown: "مدة العد التنازلي",
@@ -1109,15 +1109,15 @@
                 clearAlert: "Clear",
                 locPending: "No location fix saved yet",
                 voiceTitle: "🎙️ Voice passphrase",
-                voiceHint: "Write at least 8 characters (two words or more). Say them while the app is open and the alert starts by itself.",
+                voiceHint: "Write one easy word you would shout, like «HELP» (4 characters minimum). Say it while the app is open and the alert starts by itself.",
                 voiceToggleLabel: "Start listening",
                 voiceListening: "Listening for the passphrase",
                 voiceOff: "Listening is off",
-                voiceNeedPhrase: "Write at least 8 characters first.",
+                voiceNeedPhrase: "Write a word of 4 characters or more first.",
                 voiceUnsupported: "This browser does not support speech recognition, so the voice passphrase is unavailable.",
                 voiceDenied: "The microphone is blocked, so the voice passphrase is unavailable. You can allow the microphone in your browser settings.",
                 voiceTriggered: "The alert was started by your voice passphrase.",
-                voicePhrasePh: "e.g. help me now please",
+                voicePhrasePh: "e.g. HELP",
                 voiceSuffix: " (by voice)",
                 alarmVoiceTitle: "Alarm running - started by your voice phrase",
                 setCountdown: "Countdown length",
@@ -1148,15 +1148,15 @@
                 clearAlert: "Effacer",
                 locPending: "Aucune position enregistrée",
                 voiceTitle: "🎙️ Phrase secrète vocale",
-                voiceHint: "Écrivez au moins 8 caractères (deux mots ou plus). Dites-les avec l'application ouverte et l'alerte démarre seule.",
+                voiceHint: "Écrivez un mot simple que vous crieriez, par exemple « SECOURS » (4 caractères minimum). Dites-le avec l'application ouverte et l'alerte démarre seule.",
                 voiceToggleLabel: "Démarrer l'écoute",
                 voiceListening: "Écoute de la phrase en cours",
                 voiceOff: "L'écoute est arrêtée",
-                voiceNeedPhrase: "Écrivez d'abord au moins 8 caractères.",
+                voiceNeedPhrase: "Écrivez d'abord un mot de 4 caractères ou plus.",
                 voiceUnsupported: "Ce navigateur ne prend pas en charge la reconnaissance vocale, la phrase secrète n'est pas disponible.",
                 voiceDenied: "Le micro est bloqué, la phrase secrète n'est pas disponible. Vous pouvez autoriser le micro dans les réglages du navigateur.",
                 voiceTriggered: "L'alerte a démarré avec votre phrase.",
-                voicePhrasePh: "ex. au secours maintenant",
+                voicePhrasePh: "ex. SECOURS",
                 voiceSuffix: " (par la voix)",
                 alarmVoiceTitle: "Alarme en cours - déclenchée par la voix",
                 btnSos: "SOS",
@@ -1189,15 +1189,15 @@
                 clearAlert: "Borrar",
                 locPending: "Aún sin ubicación guardada",
                 voiceTitle: "🎙️ Frase secreta de voz",
-                voiceHint: "Escribe al menos 8 caracteres (dos palabras o más). Dilas con la app abierta y la alerta empieza sola.",
+                voiceHint: "Escribe una palabra fácil que gritarías, por ejemplo « AUXILIO » (4 caracteres como mínimo). Dila con la app abierta y la alerta empieza sola.",
                 voiceToggleLabel: "Empezar a escuchar",
                 voiceListening: "Escuchando la frase",
                 voiceOff: "La escucha está apagada",
-                voiceNeedPhrase: "Escribe primero al menos 8 caracteres.",
+                voiceNeedPhrase: "Escribe primero una palabra de 4 caracteres o más.",
                 voiceUnsupported: "Este navegador no admite reconocimiento de voz, así que la frase secreta no está disponible.",
                 voiceDenied: "El micrófono está bloqueado, así que la frase secreta no está disponible. Puedes permitir el micrófono en los ajustes del navegador.",
                 voiceTriggered: "La alerta se activó con tu frase.",
-                voicePhrasePh: "ej. ayuda ahora por favor",
+                voicePhrasePh: "ej. AUXILIO",
                 voiceSuffix: " (por voz)",
                 alarmVoiceTitle: "Alarma en marcha - activada por tu frase",
                 btnSos: "SOS",
@@ -1697,7 +1697,7 @@
                 text += ev.results[i][0].transcript + " ";
             }
             var target = normalizeAr(state.phrase);
-            if (target.length < 8) return;
+            if (target.length < 4) return;
             var heard = normalizeAr(text);
             if (heard.indexOf(target) === -1) return;
             if (Date.now() - Voice.last < 15000) return;
@@ -2628,7 +2628,7 @@
             return [
                 { key: "setupGeo", done: !!(state.lastFix && state.lastFix.ts) },
                 { key: "setupContacts", done: !!(state.contacts && state.contacts.length) },
-                { key: "setupPhrase", done: normalizeAr(state.phrase || "").length >= 8 },
+                { key: "setupPhrase", done: normalizeAr(state.phrase || "").length >= 4 },
                 { key: "setupTest", done: state.tested === true }
             ];
         }
@@ -3066,7 +3066,7 @@
                     setupHide: "إخفاء",
                     setupGeo: "اسمحي للتطبيق بالموقع",
                     setupContacts: "ضيفي رقم طوارئ واحد على الأقل",
-                    setupPhrase: "اكتبي كلمة السر الصوتية (8 حروف أو أكتر)",
+                    setupPhrase: "كلمة السر الصوتية (كلمة سهلة، 4 حروف أو أكتر)",
                     setupTest: "اعملي تجربة إرسال للجروب",
                     testBtn: "جرّب الإرسال",
                     testSending: "بجرب...",
@@ -3075,7 +3075,7 @@
                     addHomeNote: "لو عايزة التطبيق على الشاشة الرئيسية: من قايمة المتصفح اختاري إضافة إلى الشاشة الرئيسية. لو مش لاقيها، يبقى Pi Browser مش بيسمح بيها.",
                     capHigh: "دوسة طويلة 1.2 ثانية = الإنذار العالي: صوت مستمر لحد ما تدوس أنا بخير (بحد أقصى 3 دقايق) + اهتزاز + نبض الكارت.",
                     shakeNote: "لو هزّيت الموبايل هزّة قوية، استغاثة صامتة تبدأ لوحدها من غير صوت ولا اهتزاز. بيشتغل والتطبيق مفتوح قدامك بس.",
-                    voiceHint: "اكتب 8 حروف على الأقل (كلمتين أو أكتر). لما تقولها والتطبيق مفتوح، استغاثة صامتة تبدأ لوحدها من غير صوت ولا اهتزاز.",
+                    voiceHint: "اكتب كلمة سهلة تقولها بسرعة زي «الحقوني» (4 حروف على الأقل). لما تقولها والتطبيق مفتوح، استغاثة صامتة تبدأ لوحدها من غير صوت ولا اهتزاز.",
                     extNote: "أي رابط برا التطبيق (خرائط أو واتساب أو مكالمة) ما بيتفتحش لوحده، بس لما تدوس بنفسك، وبطريقة Pi الرسمية لفتح الروابط الخارجية. كل البيانات والأرقام محفوظة على جهازك بس.",
                     dir0: "شمال", dir1: "شمال شرق", dir2: "شرق", dir3: "جنوب شرق",
                     dir4: "جنوب", dir5: "جنوب غرب", dir6: "غرب", dir7: "شمال غرب",
@@ -3149,7 +3149,7 @@
                     setupHide: "Hide",
                     setupGeo: "Allow the app to use your location",
                     setupContacts: "Add at least one emergency number",
-                    setupPhrase: "Write the voice passphrase (8 characters or more)",
+                    setupPhrase: "The voice passphrase (one easy word, 4 characters or more)",
                     setupTest: "Send one test to the group",
                     testBtn: "Send a test",
                     testSending: "Sending...",
@@ -3158,7 +3158,7 @@
                     addHomeNote: "To put the app on your home screen: open the browser menu and choose Add to Home screen. If you do not see it, Pi Browser does not allow it.",
                     capHigh: "A long press of 1.2 seconds = the loud alarm: sound that keeps going until you press I'm safe (3 minutes max), with vibration and the card pulsing.",
                     shakeNote: "A strong shake starts a silent alert on its own, with no sound and no vibration. Works only while the app is open in front of you.",
-                    voiceHint: "Write at least 8 characters (two words or more). Say them with the app open and a silent alert starts on its own, with no sound and no vibration.",
+                    voiceHint: "Write one easy word you would shout, like «HELP» (4 characters minimum). Say it with the app open and a silent alert starts on its own, with no sound and no vibration.",
                     extNote: "Any link outside the app (maps, WhatsApp, a phone call) never opens by itself. It opens only when you tap it, through Pi's official method for external links. Everything else stays on your device.",
                     dir0: "north", dir1: "north-east", dir2: "east", dir3: "south-east",
                     dir4: "south", dir5: "south-west", dir6: "west", dir7: "north-west",
@@ -3224,7 +3224,7 @@
                     ,setupHide: "Masquer"
                     ,setupGeo: "Autorisez l'application à utiliser votre position"
                     ,setupContacts: "Ajoutez au moins un numéro d'urgence"
-                    ,setupPhrase: "Écrivez la phrase secrète (8 caractères ou plus)"
+                    ,setupPhrase: "La phrase secrète vocale (un mot simple, 4 caractères ou plus)"
                     ,setupTest: "Envoyez un test au groupe"
                     ,testBtn: "Envoyer un test"
                     ,testSending: "Envoi..."
@@ -3233,7 +3233,7 @@
                     ,addHomeNote: "Pour mettre l'application sur l'écran d'accueil : menu du navigateur, puis Ajouter à l'écran d'accueil. Si vous ne le voyez pas, Pi Browser ne le permet pas."
                     ,capHigh: "Un appui long de 1,2 seconde = l'alarme sonore : un son continu jusqu'à ce que vous appuyiez sur Je vais bien (3 minutes max), avec vibration et la carte qui pulse."
                     ,shakeNote: "Une secousse forte lance une alerte silencieuse, sans son ni vibration. Fonctionne uniquement avec l'application ouverte devant vous."
-                    ,voiceHint: "Écrivez au moins 8 caractères (deux mots ou plus). Dites-les avec l'application ouverte et une alerte silencieuse démarre seule, sans son ni vibration."
+                    ,voiceHint: "Écrivez un mot simple que vous crieriez, par exemple « SECOURS » (4 caractères minimum). Dites-le avec l'application ouverte et une alerte silencieuse démarre seule, sans son ni vibration."
                     ,contactTitle: "Nous contacter"
                     ,contactHint: "L'e-mail ci-dessous est l'adresse officielle de l'application, visible par tous ceux qui utilisent SOS Global. Écrivez-nous pour une question, un problème dans l'application ou une suggestion. La réponse arrive sur la même adresse."
                     ,contactSubject: "À propos de l'application SOS Global"
@@ -3269,7 +3269,7 @@
                     ,setupHide: "Ocultar"
                     ,setupGeo: "Permite que la app use tu ubicación"
                     ,setupContacts: "Añade al menos un número de emergencia"
-                    ,setupPhrase: "Escribe la frase secreta (8 caracteres o más)"
+                    ,setupPhrase: "La frase secreta de voz (una palabra fácil, 4 caracteres o más)"
                     ,setupTest: "Envía una prueba al grupo"
                     ,testBtn: "Enviar una prueba"
                     ,testSending: "Enviando..."
@@ -3278,7 +3278,7 @@
                     ,addHomeNote: "Para poner la app en la pantalla de inicio: menú del navegador y Añadir a pantalla de inicio. Si no aparece, Pi Browser no lo permite."
                     ,capHigh: "Un toque largo de 1,2 segundos = la alarma con sonido: sonido continuo hasta que pulses Estoy bien (3 minutos máximo), con vibración y la tarjeta que pulsa."
                     ,shakeNote: "Una sacudida fuerte lanza una alerta silenciosa, sin sonido ni vibración. Solo funciona con la app abierta delante de ti."
-                    ,voiceHint: "Escribe al menos 8 caracteres (dos palabras o más). Dilas con la app abierta y una alerta silenciosa empieza sola, sin sonido ni vibración."
+                    ,voiceHint: "Escribe una palabra fácil que gritarías, por ejemplo « AUXILIO » (4 caracteres como mínimo). Dila con la app abierta y una alerta silenciosa empieza sola, sin sonido ni vibración."
                     ,contactTitle: "Contáctanos"
                     ,contactHint: "El correo de abajo es la dirección oficial de la app y lo ve todo el que usa SOS Global. Escríbenos con una pregunta, un problema en la app o una sugerencia. La respuesta llega a la misma dirección."
                     ,contactSubject: "Sobre la app SOS Global"
@@ -3702,7 +3702,7 @@
             $("voiceToggle").addEventListener("change", function () {
                 var box = this;
                 if (box.checked) {
-                    if (normalizeAr(state.phrase).length < 8) {
+                    if (normalizeAr(state.phrase).length < 4) {
                         box.checked = false;
                         toast(t("voiceNeedPhrase"));
                         return;
@@ -3779,7 +3779,7 @@
             setInterval(flushQueue, 60000);
             window.addEventListener("online", flushQueue);
             initShake();
-            if (voiceSupported() && state.voiceOn && normalizeAr(state.phrase).length >= 8) {
+            if (voiceSupported() && state.voiceOn && normalizeAr(state.phrase).length >= 4) {
                 Voice.want = true;
                 tryStartVoice();
             }
