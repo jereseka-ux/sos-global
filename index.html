@@ -81,6 +81,8 @@
         }
         .sos-btn:active { transform: scale(0.93); }
         .sos-btn[disabled] { opacity: 0.55; }
+        #voiceToggle:disabled { opacity: 0.4; }
+        #voiceToggle:disabled + span { opacity: 0.55; }
         .sos-caption { font-size: 0.85rem; font-weight: bold; opacity: 0.95; }
         .sos-note { font-size: 0.74rem; color: var(--muted); margin-top: 8px; line-height: 1.5; }
         .setup-row { display: flex; align-items: flex-start; gap: 8px; margin-top: 7px; }
@@ -607,6 +609,7 @@
                 <span id="voiceToggleLabel">تشغيل الاستماع</span>
             </label>
             <p class="hint" id="voiceState" style="margin-top:8px;"></p>
+            <p class="hint" id="voiceBlocked" hidden style="margin-top:6px;"></p>
         </div>
 
         <div class="section-card" id="sec-settings">
@@ -658,7 +661,6 @@
                 </div>
             </div>
 
-            <p class="hint" id="voiceBlocked" hidden style="margin-top:6px;"></p>
             <p class="hint" id="hwNote" style="margin-top:6px;"></p>
             <p class="hint" id="extNote" style="margin-top:6px;"></p>
             <p class="hint" id="setSilentNote" style="margin-top:6px;"></p>
@@ -1079,6 +1081,8 @@
                 voiceNeedPhrase: "اكتب الكلمة اللي تختارها الأول.",
                 voiceUnsupported: "المتصفح ده مش بيدعم التعرف على الصوت، فكلمة السر الصوتية مش متاحة.",
                 voiceDenied: "الميكروفون مرفوض، فكلمة السر الصوتية مش متاحة. تقدر تسمح بالميكروفون من إعدادات المتصفح.",
+                voiceNoMic: "مش قادر أشغّل الميكروفون. اتأكد إن المتصفح مسموح له بالميكروفون وجرّب تاني.",
+                voiceUnavailable: "التعرف على الصوت مش شغال دلوقتي، فكلمة السر الصوتية مش متاحة. جرّب تاني بعد شوية.",
                 voiceTriggered: "الاستغاثة اشتغلت بكلمة السر.",
                 voicePhrasePh: "مثال: الحقوني",
                 voiceSuffix: " (بالصوت)",
@@ -1120,6 +1124,8 @@
                 voiceNeedPhrase: "Write your word first.",
                 voiceUnsupported: "This browser does not support speech recognition, so the voice passphrase is unavailable.",
                 voiceDenied: "The microphone is blocked, so the voice passphrase is unavailable. You can allow the microphone in your browser settings.",
+                voiceNoMic: "Could not start the microphone. Check that the browser is allowed to use the microphone and try again.",
+                voiceUnavailable: "Speech recognition is not working right now, so the voice passphrase is unavailable. Try again in a while.",
                 voiceTriggered: "The alert was started by your voice passphrase.",
                 voicePhrasePh: "e.g. HELP",
                 voiceSuffix: " (by voice)",
@@ -1159,6 +1165,8 @@
                 voiceNeedPhrase: "Écrivez d'abord votre mot.",
                 voiceUnsupported: "Ce navigateur ne prend pas en charge la reconnaissance vocale, la phrase secrète n'est pas disponible.",
                 voiceDenied: "Le micro est bloqué, la phrase secrète n'est pas disponible. Vous pouvez autoriser le micro dans les réglages du navigateur.",
+                voiceNoMic: "Impossible de démarrer le micro. Vérifiez que le navigateur est autorisé à utiliser le micro et réessayez.",
+                voiceUnavailable: "La reconnaissance vocale ne fonctionne pas pour le moment, la phrase secrète n'est pas disponible. Réessayez plus tard.",
                 voiceTriggered: "L'alerte a démarré avec votre phrase.",
                 voicePhrasePh: "ex. SECOURS",
                 voiceSuffix: " (par la voix)",
@@ -1200,6 +1208,8 @@
                 voiceNeedPhrase: "Escribe primero tu palabra.",
                 voiceUnsupported: "Este navegador no admite reconocimiento de voz, así que la frase secreta no está disponible.",
                 voiceDenied: "El micrófono está bloqueado, así que la frase secreta no está disponible. Puedes permitir el micrófono en los ajustes del navegador.",
+                voiceNoMic: "No se pudo iniciar el micrófono. Comprueba que el navegador tiene permiso para usarlo y vuelve a intentarlo.",
+                voiceUnavailable: "El reconocimiento de voz no funciona ahora mismo, así que la frase secreta no está disponible. Inténtalo más tarde.",
                 voiceTriggered: "La alerta se activó con tu frase.",
                 voicePhrasePh: "ej. AUXILIO",
                 voiceSuffix: " (por voz)",
@@ -1627,9 +1637,14 @@
 
         /* ---------------- voice passphrase ---------------- */
         var SRClass = window.SpeechRecognition || window.webkitSpeechRecognition;
-        var Voice = { rec: null, running: false, want: false, last: 0, blocked: false };
+        var Voice = { rec: null, running: false, want: false, last: 0, blocked: false, blockedKey: "", fails: 0 };
 
         function voiceSupported() { return !!SRClass; }
+
+        function voiceLang() {
+            var map = { ar: "ar-EG", en: "en-US", fr: "fr-FR", es: "es-ES" };
+            return map[state.lang] || "ar-EG";
+        }
 
         function normalizeAr(str) {
             return String(str || "")
@@ -1646,7 +1661,7 @@
         function buildRec() {
             if (!SRClass) return null;
             var rec = new SRClass();
-            rec.lang = "ar-EG";
+            rec.lang = voiceLang();
             rec.continuous = true;
             rec.interimResults = true;
             rec.maxAlternatives = 3;
@@ -1655,11 +1670,24 @@
                 Voice.running = false;
                 var err = e && e.error;
                 if (err === "not-allowed" || err === "service-not-allowed") {
-                    Voice.blocked = true;
                     setVoiceBlocked("voiceDenied");
-                } else if (Voice.want) {
-                    setTimeout(tryStartVoice, 1200);
+                    return;
                 }
+                if (err === "audio-capture") {
+                    setVoiceBlocked("voiceNoMic");
+                    return;
+                }
+                if (err === "no-speech" || err === "aborted") {
+                    if (Voice.want && !Voice.blocked) setTimeout(tryStartVoice, 800);
+                    renderVoiceUI();
+                    return;
+                }
+                Voice.fails = (Voice.fails || 0) + 1;
+                if (Voice.fails >= 2) {
+                    setVoiceBlocked("voiceUnavailable");
+                    return;
+                }
+                if (Voice.want && !Voice.blocked) setTimeout(tryStartVoice, 1200);
                 renderVoiceUI();
             };
             rec.onend = function () {
@@ -1680,10 +1708,7 @@
                 Voice.running = true;
                 renderVoiceUI();
             } catch (e) {
-                document.addEventListener("pointerdown", function once() {
-                    document.removeEventListener("pointerdown", once);
-                    tryStartVoice();
-                }, { once: true });
+                setVoiceBlocked("voiceNoMic");
             }
         }
 
@@ -1696,6 +1721,7 @@
 
         function onVoiceResult(ev) {
             if (!state.voiceOn || !state.phrase) return;
+            Voice.fails = 0;
             var text = "";
             for (var i = ev.resultIndex; i < ev.results.length; i++) {
                 text += ev.results[i][0].transcript + " ";
@@ -1735,31 +1761,44 @@
         function setVoiceBlocked(key) {
             Voice.want = false;
             Voice.blocked = true;
+            Voice.blockedKey = key;
+            Voice.fails = 0;
+            Voice.running = false;
             state.voiceOn = false;
             saveState();
-            $("sec-voice").hidden = true;
-            $("voiceBlocked").hidden = false;
             $("voiceBlocked").textContent = t(key);
+            $("voiceBlocked").hidden = false;
             renderVoiceUI();
         }
 
         function renderVoiceUI() {
             var bar = $("voiceBar");
-            var listening = !!(state.voiceOn && Voice.running);
+            var ok = voiceSupported() && !Voice.blocked;
+            var listening = !!(ok && state.voiceOn && Voice.running);
             bar.hidden = !listening;
             if (listening) $("voiceBarText").textContent = t("voiceListening");
-            if (!voiceSupported()) {
-                $("sec-voice").hidden = true;
-                $("voiceBlocked").hidden = false;
-                $("voiceBlocked").textContent = t("voiceUnsupported");
-                return;
-            }
-            if (Voice.blocked) return;
+            if (Voice.rec) Voice.rec.lang = voiceLang();
+            $("sec-voice").hidden = false;
             $("voiceTitle").textContent = t("voiceTitle");
             $("voiceHint").textContent = t("voiceHint");
             $("voiceToggleLabel").textContent = t("voiceToggleLabel");
             $("phraseInput").placeholder = t("voicePhrasePh");
-            $("voiceToggle").checked = !!state.voiceOn;
+            $("voiceToggle").disabled = !ok;
+            $("voiceToggle").checked = ok && !!state.voiceOn;
+            if (!voiceSupported()) {
+                $("voiceBlocked").hidden = false;
+                $("voiceBlocked").textContent = t("voiceUnsupported");
+                $("voiceState").textContent = "";
+                return;
+            }
+            if (Voice.blocked) {
+                $("voiceBlocked").hidden = false;
+                $("voiceBlocked").textContent = t(Voice.blockedKey || "voiceUnavailable");
+                $("voiceState").textContent = "";
+                return;
+            }
+            $("voiceBlocked").hidden = true;
+            $("voiceBlocked").textContent = "";
             $("voiceState").textContent = listening ? t("voiceListening") : t("voiceOff");
         }
 
@@ -2467,8 +2506,14 @@
             renderLastAlert();
         }
 
+        function asciiDigits(str) {
+            return String(str || "")
+                .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+                .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); });
+        }
+
         function cleanPhone(raw) {
-            var s = String(raw || "").replace(/[\s\u00A0\-.()]/g, "");
+            var s = asciiDigits(raw).replace(/[\s\u00A0\-.()]/g, "");
             if (s.charAt(0) === "+") s = s.slice(1);
             s = s.replace(/[^0-9]/g, "");
             if (!s) return "";
@@ -2501,7 +2546,7 @@
         function addContact() {
             if (state.contacts.length >= 3) { toast(t("cMax")); uiTone("err"); return; }
             var name = $("contactName").value.trim();
-            var raw = String($("contactPhone").value);
+            var raw = asciiDigits(String($("contactPhone").value));
             var digits = raw.replace(/[^0-9]/g, "");
             var phone = cleanPhone(raw);
             if (!digits) { toast(t("cBadPhone")); uiTone("err"); return; }
@@ -3819,6 +3864,10 @@
             setInterval(flushQueue, 60000);
             window.addEventListener("online", flushQueue);
             initShake();
+            if (!voiceSupported() && state.voiceOn) {
+                state.voiceOn = false;
+                saveState();
+            }
             if (voiceSupported() && state.voiceOn && normalizeAr(state.phrase).length >= 1) {
                 Voice.want = true;
                 tryStartVoice();
