@@ -769,6 +769,7 @@
                 cAdd: "إضافة", cCall: "اتصال", cSms: "رسالة", cDel: "حذف",
                 cMax: "الحد الأقصى 3 أرقام.",
                 cBadPhone: "اكتب رقم صحيح (6 أرقام على الأقل).",
+                cPhoneCc: "اكتب الرقم مع كود البلد، من غير الصفر اللي في الأول. مثال: 201012345678",
                 nTitle: "📝 ملاحظاتي",
                 nHint: "بتتحفظ على جهازك بس، ومحدش بيقراها.",
                 nPh: "اكتب ملاحظة...", nSave: "حفظ", nEmpty: "مفيش ملاحظات.",
@@ -852,6 +853,7 @@
                 cAdd: "Add", cCall: "Call", cSms: "SMS", cDel: "Delete",
                 cMax: "Three numbers maximum.",
                 cBadPhone: "Enter a valid number (at least 6 digits).",
+                cPhoneCc: "Enter the number with the country code, without the leading zero. Example: 201012345678",
                 nTitle: "📝 My notes",
                 nHint: "Saved on this device only. Nobody else reads them.",
                 nPh: "Write a note...", nSave: "Save", nEmpty: "No notes yet.",
@@ -935,6 +937,7 @@
                 cAdd: "Ajouter", cCall: "Appeler", cSms: "SMS", cDel: "Supprimer",
                 cMax: "Trois numéros maximum.",
                 cBadPhone: "Entrez un numéro valide (6 chiffres au moins).",
+                cPhoneCc: "Entrez le numéro avec l'indicatif du pays, sans le zéro initial. Exemple : 201012345678",
                 nTitle: "📝 Mes notes",
                 nHint: "Enregistrées sur cet appareil uniquement. Personne d'autre ne les lit.",
                 nPh: "Écrivez une note...", nSave: "Enregistrer", nEmpty: "Aucune note.",
@@ -1018,6 +1021,7 @@
                 cAdd: "Añadir", cCall: "Llamar", cSms: "SMS", cDel: "Borrar",
                 cMax: "Máximo tres números.",
                 cBadPhone: "Escribe un número válido (al menos 6 dígitos).",
+                cPhoneCc: "Escribe el número con el código de país, sin el cero inicial. Ejemplo: 201012345678",
                 nTitle: "📝 Mis notas",
                 nHint: "Guardadas solo en este dispositivo. Nadie más las lee.",
                 nPh: "Escribe una nota...", nSave: "Guardar", nEmpty: "Aún no hay notas.",
@@ -2175,7 +2179,7 @@
             for (var i = 0; i < state.contacts.length; i++) {
                 (function (c) {
                     var row = el("div", "contact-row");
-                    var name = el("div", "contact-name", c.name || c.phone);
+                    var name = el("div", "contact-name", c.name || phoneFor(c.phone));
                     var smsBtn = el("button", "mini-btn mini-sms", t("cSms"));
                     smsBtn.type = "button";
                     smsBtn.addEventListener("click", function () { openSms(c.phone, currentMessage()); });
@@ -2344,13 +2348,13 @@
         }
 
         function openCall(phone) {
-            var clean = String(phone || "").replace(/[^0-9+]/g, "");
+            var clean = phoneFor(phone);
             if (!clean) return;
             window.location.href = "tel:" + clean;
         }
 
         function openSms(phone, body) {
-            var clean = String(phone || "").replace(/[^0-9+]/g, "");
+            var clean = phoneFor(phone);
             if (!clean) return;
             var url = "sms:" + clean + "?&body=" + encodeURIComponent(body);
             window.location.href = url;
@@ -2436,7 +2440,7 @@
                     var row = el("div", "contact-row");
                     var info = el("div", "contact-name");
                     info.appendChild(el("div", "", c.name || "—"));
-                    var ph = el("div", "contact-phone", c.phone);
+                    var ph = el("div", "contact-phone", phoneFor(c.phone));
                     info.appendChild(ph);
                     var callBtn = el("button", "mini-btn mini-call", t("cCall"));
                     callBtn.type = "button";
@@ -2463,11 +2467,46 @@
             renderLastAlert();
         }
 
+        function cleanPhone(raw) {
+            var s = String(raw || "").replace(/[\s\u00A0\-.()]/g, "");
+            if (s.charAt(0) === "+") s = s.slice(1);
+            s = s.replace(/[^0-9]/g, "");
+            if (!s) return "";
+            if (s.indexOf("00") === 0) s = s.slice(2);
+            if (s.charAt(0) === "0") {
+                var rest = s.slice(1);
+                return rest.length >= 11 ? rest : "";
+            }
+            return s;
+        }
+
+        function phoneFor(raw) {
+            var c = cleanPhone(raw);
+            if (c && c.length >= 6) return c;
+            return String(raw || "").replace(/[^0-9+]/g, "");
+        }
+
+        function migratePhones() {
+            var changed = false;
+            for (var i = 0; i < state.contacts.length; i++) {
+                var fixed = cleanPhone(state.contacts[i].phone);
+                if (fixed && fixed !== state.contacts[i].phone) {
+                    state.contacts[i].phone = fixed;
+                    changed = true;
+                }
+            }
+            if (changed) saveState();
+        }
+
         function addContact() {
             if (state.contacts.length >= 3) { toast(t("cMax")); uiTone("err"); return; }
             var name = $("contactName").value.trim();
-            var phone = String($("contactPhone").value).replace(/[^0-9+]/g, "");
-            if (phone.replace(/[^0-9]/g, "").length < 6) { toast(t("cBadPhone")); uiTone("err"); return; }
+            var raw = String($("contactPhone").value);
+            var digits = raw.replace(/[^0-9]/g, "");
+            var phone = cleanPhone(raw);
+            if (!digits) { toast(t("cBadPhone")); uiTone("err"); return; }
+            if (!phone) { toast(t("cPhoneCc")); uiTone("err"); return; }
+            if (phone.length < 6) { toast(t("cBadPhone")); uiTone("err"); return; }
             state.contacts.push({ id: Date.now(), name: name, phone: phone });
             saveState();
             $("contactName").value = "";
@@ -2545,7 +2584,7 @@
             for (var i = 0; i < state.contacts.length; i++) {
                 (function (c) {
                     var row = el("div", "contact-row");
-                    row.appendChild(el("div", "contact-name", c.name || c.phone));
+                    row.appendChild(el("div", "contact-name", c.name || phoneFor(c.phone)));
                     var wa = el("button", "mini-btn mini-sms", t("btnWhats"));
                     wa.type = "button";
                     wa.addEventListener("click", function () { openWhatsApp(c.phone, Help.message); });
@@ -2588,7 +2627,7 @@
         }
 
         function openWhatsApp(phone, text) {
-            var digits = String(phone || "").replace(/[^0-9]/g, "");
+            var digits = phoneFor(phone).replace(/[^0-9]/g, "");
             if (!digits) return;
             openExternal("https://wa.me/" + digits + "?text=" + encodeURIComponent(text));
         }
@@ -2993,7 +3032,7 @@
             for (var i = 0; i < state.contacts.length; i++) {
                 (function (c) {
                     var row = el("div", "contact-row");
-                    row.appendChild(el("div", "contact-name", c.name || c.phone));
+                    row.appendChild(el("div", "contact-name", c.name || phoneFor(c.phone)));
                     var wa = el("button", "mini-btn mini-sms", t("btnWhats"));
                     wa.type = "button";
                     wa.addEventListener("click", function () { openWhatsApp(c.phone, Road.message); });
@@ -3766,6 +3805,7 @@
         }
 
         function init() {
+            migratePhones();
             applyTheme();
             applyWallpaper();
             wire();
