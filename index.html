@@ -2953,6 +2953,8 @@
         }
 
         /* ---------- countries, hotlines, SMS, Telegram linking, first run ---------- */
+        var TG_BOT_FALLBACK = "sosglobal_family_bot";
+
         var COUNTRIES = {
             eg: { name: { ar: "مصر", en: "Egypt", fr: "Égypte", es: "Egipto" }, police: "122", ambulance: "123", fire: "180" },
             sa: { name: { ar: "السعودية", en: "Saudi Arabia", fr: "Arabie saoudite", es: "Arabia Saudí" }, police: "999", ambulance: "997", fire: "998" },
@@ -3088,15 +3090,14 @@
 
         function tgOpen() {
             var code = tgCode();
-            function go(user) {
-                var url = user ? ("https://t.me/" + user + "?start=" + code) : "https://t.me/";
-                try { window.open(url, "_blank"); } catch (e) { window.location.href = url; }
-            }
-            if (state.botUser) { go(state.botUser); return; }
+            var url = "https://t.me/" + (state.botUser || TG_BOT_FALLBACK) + "?start=" + code;
+            try { window.open(url, "_blank"); } catch (e) { window.location.href = url; }
             fetch("/api/telegram-setup").then(function (r) { return r.json(); }).then(function (d) {
-                if (d && d.username) { state.botUser = d.username; saveState(); }
-                go(state.botUser || "");
-            }).catch(function () { go(""); });
+                if (d && d.username && d.username !== state.botUser) {
+                    state.botUser = d.username;
+                    saveState();
+                }
+            }).catch(function () {});
         }
 
         function tgCheck() {
