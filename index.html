@@ -806,9 +806,8 @@
     <div class="tg-notice" id="tgNotice" hidden role="dialog" aria-modal="true" aria-labelledby="tgNoticeTitle">
         <div class="tg-notice-card">
             <h2 id="tgNoticeTitle">قبل ما تبدأ</h2>
-            <p class="tg-notice-body" id="tgNoticeAr" dir="rtl">في النسخة دي، رسالة الطوارئ بتروح جروب واحد بيديره صاحب التطبيق، مش جروب بيختاره كل مستخدم.</p>
-            <p class="tg-notice-tr" id="tgNoticeTr" hidden></p>
-            <p class="tg-notice-tr" id="tgNoticeLink" dir="rtl"></p>
+            <p class="tg-notice-body" id="tgNoticeBody" dir="auto"></p>
+            <p class="tg-notice-tr" id="tgNoticeLink" dir="auto"></p>
             <button class="tg-notice-ok" id="tgNoticeOk" type="button">فهمت، كمّل</button>
         </div>
     </div>
@@ -2316,19 +2315,11 @@
 
         function renderTgNotice() {
             var title = $("tgNoticeTitle");
-            var tr = $("tgNoticeTr");
+            var body = $("tgNoticeBody");
             var ok = $("tgNoticeOk");
             if (title) title.textContent = t("tgNoticeTitle");
+            if (body) body.textContent = t("tgNoticeBody");
             if (ok) ok.textContent = t("tgNoticeOk");
-            if (tr) {
-                if (state.lang === "ar") {
-                    tr.hidden = true;
-                    tr.textContent = "";
-                } else {
-                    tr.hidden = false;
-                    tr.textContent = t("tgNoticeBody");
-                }
-            }
             if ($("tgNoticeLink")) $("tgNoticeLink").textContent = t("tgNoticeLink");
         }
 
