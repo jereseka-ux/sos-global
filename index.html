@@ -222,6 +222,29 @@
         }
         [data-theme="dark"] .overlay-cancel { color: #fecaca; border-color: #ef4444; }
 
+        .tg-notice {
+            position: fixed; inset: 0; z-index: 600;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+            display: flex; align-items: center; justify-content: center; padding: 20px;
+        }
+        .tg-notice[hidden] { display: none; }
+        .tg-notice-card {
+            width: 100%; max-width: 430px; background: var(--card-bg); color: var(--text-color);
+            border-radius: 18px; padding: 20px; text-align: start;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28);
+        }
+        .tg-notice-card h2 { font-size: 1.05rem; margin: 0 0 10px; }
+        .tg-notice-body { font-size: 0.95rem; line-height: 1.8; margin: 0 0 10px; }
+        .tg-notice-tr { font-size: 0.86rem; color: var(--muted); margin: 0 0 10px; line-height: 1.6; }
+        .tg-notice-ok {
+            width: 100%; margin-top: 6px; padding: 14px; border-radius: 14px; border: none;
+            background: var(--r1); color: #fff; font-size: 1rem; font-weight: 800; cursor: pointer;
+        }
+        .safe-undo { margin-top: 10px; }
+        .safe-undo .action-btn { margin-top: 8px; }
+
         .silent-dot {
             position: fixed; left: 12px; bottom: 74px; width: 22px; height: 22px; border-radius: 50%;
             border: 1px solid rgba(148, 163, 184, 0.45); background: rgba(148, 163, 184, 0.20);
@@ -525,6 +548,10 @@
             <h3><svg class="ico h3-ico" aria-hidden="true"><use href="#i-msg"></use></svg><span id="sendTitle">الرسالة والموقع</span></h3>
             <p class="hint" id="sendStatus"></p>
             <p class="hint" id="sendWho"></p>
+            <div class="safe-undo" id="safeBox" hidden>
+                <p class="hint" id="safeSent"></p>
+                <button class="action-btn small grey" id="btnSafeUndo" type="button"></button>
+            </div>
             <pre class="msg-preview" id="msgPreview" dir="auto"></pre>
             <div class="row" style="margin-top:10px;">
                 <button class="action-btn small green" id="btnCall" type="button">اتصال</button>
@@ -698,6 +725,15 @@
         <button class="overlay-cancel" id="ovCancel" type="button"></button>
     </div>
 
+    <div class="tg-notice" id="tgNotice" hidden role="dialog" aria-modal="true" aria-labelledby="tgNoticeTitle">
+        <div class="tg-notice-card">
+            <h2 id="tgNoticeTitle">قبل ما تبدأ</h2>
+            <p class="tg-notice-body" id="tgNoticeAr" dir="rtl">في النسخة دي، رسالة الطوارئ بتروح جروب واحد بيديره صاحب التطبيق، مش جروب بيختاره كل مستخدم.</p>
+            <p class="tg-notice-tr" id="tgNoticeTr" hidden></p>
+            <button class="tg-notice-ok" id="tgNoticeOk" type="button">فهمت، كمّل</button>
+        </div>
+    </div>
+
     <div class="toast" id="toast" hidden></div>
 
     <script>
@@ -727,7 +763,7 @@
                 descLow: "للتنبيه البسيط، زي حد عايز يستلف حاجة. نغمة واحدة قصيرة بصوت واطي.",
                 descMed: "تنبيه جاد بس مش إنذار. نغمة أوضح متكررة 3 مرات.",
                 descHigh: "إنذار كامل: صفارة عالية مستمرة لحد ما تدوس أنا بخير، بحد أقصى 3 دقايق، مع اهتزاز ونبض الكارت الأحمر.",
-                sosNote: "الاستغاثة وموقعك بيوصلوا على جروب تيليجرام اللي انت اخترته أول ما تدوس، من غير ما تدوس حاجة تانية.",
+                sosNote: "الاستغاثة وموقعك بيوصلوا على جروب تيليجرام بيديره صاحب التطبيق أول ما تدوس، من غير ما تدوس حاجة تانية.",
                 ovTitle: "الاستغاثة هتبدأ",
                 ovHint: "دوس إلغاء لو ضغطت بالغلط.",
                 cancel: "إلغاء",
@@ -736,6 +772,12 @@
                 alarmLeft: "باقي {s} ثانية",
                 alarmEnded: "الإنذار خلص. لسه محتاج تبعت رسالة لحد.",
                 imSafe: "أنا بخير — وقّف الإنذار",
+                tgNoticeTitle: "قبل ما تبدأ",
+                tgNoticeBody: "في النسخة دي، رسالة الطوارئ بتروح جروب واحد بيديره صاحب التطبيق، مش جروب بيختاره كل مستخدم.",
+                tgNoticeOk: "فهمت، كمّل",
+                safeSent: "بعتنالهم رسالة إنك بخير مع آخر مكان معروف.",
+                safeUndo: "دوسة بالغلط؟",
+                safeUndoDone: "بعتنالهم إنها كانت دوسة بالغلط.",
                 safeTitle: "الإنذار وقف",
                 safeHint: "لو حابب تطمن اللي في قايمة الطوارئ، ابعتلهم رسالة إنك بخير.",
                 sendTitle: "الرسالة والموقع",
@@ -811,7 +853,7 @@
                 descLow: "For small things, like asking to borrow something. One short, quiet tone.",
                 descMed: "A serious alert, not a full alarm. A clearer tone, three times.",
                 descHigh: "Full alarm: a loud siren that keeps going until you press I'm safe, 3 minutes at most, with vibration and the red card pulsing.",
-                sosNote: "The alert and your location reach the Telegram group you set the moment you press, with no other tap needed.",
+                sosNote: "The alert and your location reach one Telegram group run by the app owner the moment you press, with no other tap needed.",
                 ovTitle: "The SOS will start",
                 ovHint: "Press cancel if this was a mistake.",
                 cancel: "Cancel",
@@ -820,6 +862,12 @@
                 alarmLeft: "{s} seconds left",
                 alarmEnded: "The alarm has ended. You still need to send a message.",
                 imSafe: "I'm safe - stop the alarm",
+                tgNoticeTitle: "Before you start",
+                tgNoticeBody: "In this version, the emergency message goes to one single group run by the app owner, not a group each user chooses.",
+                tgNoticeOk: "Understood, continue",
+                safeSent: "We told them you are fine, with your last known location.",
+                safeUndo: "Pressed by mistake?",
+                safeUndoDone: "We told them it was pressed by mistake.",
                 safeTitle: "Alarm stopped",
                 safeHint: "To reassure your emergency contacts, send them a message that you are fine.",
                 sendTitle: "Message and location",
@@ -895,7 +943,7 @@
                 descLow: "Pour les petites choses, comme demander à emprunter quelque chose. Une note courte et discrète.",
                 descMed: "Une alerte sérieuse, pas une alarme complète. Une note plus claire, trois fois.",
                 descHigh: "Alarme complète : sirène forte qui continue jusqu'à ce que vous appuyiez sur Je vais bien, 3 minutes au plus, vibration et la carte rouge qui pulse.",
-                sosNote: "L'alerte et votre position arrivent au groupe Telegram que vous avez choisi dès que vous appuyez, sans aucun autre appui.",
+                sosNote: "L'alerte et votre position arrivent à un seul groupe Telegram géré par le propriétaire de l'application dès que vous appuyez, sans aucun autre appui.",
                 ovTitle: "L'alerte va démarrer",
                 ovHint: "Appuyez sur annuler en cas d'erreur.",
                 cancel: "Annuler",
@@ -904,6 +952,12 @@
                 alarmLeft: "{s} secondes restantes",
                 alarmEnded: "L'alarme est finie. Vous devez encore envoyer un message.",
                 imSafe: "Je vais bien - arrêter l'alarme",
+                tgNoticeTitle: "Avant de commencer",
+                tgNoticeBody: "Dans cette version, le message d'urgence arrive à un seul groupe géré par le propriétaire de l'application, et non à un groupe choisi par chaque utilisateur.",
+                tgNoticeOk: "Compris, continuer",
+                safeSent: "Nous leur avons dit que vous allez bien, avec votre dernière position connue.",
+                safeUndo: "Appui par erreur ?",
+                safeUndoDone: "Nous leur avons dit que c'était une erreur.",
                 safeTitle: "Alarme arrêtée",
                 safeHint: "Pour rassurer vos contacts d'urgence, envoyez-leur un message disant que vous allez bien.",
                 sendTitle: "Message et position",
@@ -979,7 +1033,7 @@
                 descLow: "Para avisos pequeños, como pedir algo prestado. Un tono corto y suave.",
                 descMed: "Una alerta seria, no una alarma completa. Un tono más claro, tres veces.",
                 descHigh: "Alarma completa: sirena fuerte que sigue hasta que pulses Estoy bien, 3 minutos como máximo, con vibración y la tarjeta roja pulsando.",
-                sosNote: "La alerta y tu ubicación llegan al grupo de Telegram que elegiste en el momento en que pulsas, sin pulsar nada más.",
+                sosNote: "La alerta y tu ubicación llegan a un solo grupo de Telegram administrado por el dueño de la app en el momento en que pulsas, sin pulsar nada más.",
                 ovTitle: "La alerta va a empezar",
                 ovHint: "Pulsa cancelar si fue un error.",
                 cancel: "Cancelar",
@@ -988,6 +1042,12 @@
                 alarmLeft: "Quedan {s} segundos",
                 alarmEnded: "La alarma terminó. Aún tienes que enviar un mensaje.",
                 imSafe: "Estoy bien - detener la alarma",
+                tgNoticeTitle: "Antes de empezar",
+                tgNoticeBody: "En esta versión, el mensaje de emergencia llega a un solo grupo administrado por el dueño de la app, no a un grupo que elija cada usuario.",
+                tgNoticeOk: "Entendido, continuar",
+                safeSent: "Les dijimos que estás bien, con tu última ubicación conocida.",
+                safeUndo: "¿Pulsaste sin querer?",
+                safeUndoDone: "Les dijimos que fue un error.",
                 safeTitle: "Alarma detenida",
                 safeHint: "Para tranquilizar a tus contactos de emergencia, envíales un mensaje diciendo que estás bien.",
                 sendTitle: "Mensaje y ubicación",
@@ -2029,6 +2089,7 @@
                     lat: hasFix ? Number(f.lat) : null,
                     lng: hasFix ? Number(f.lng) : null,
                     accuracy: hasFix && f.acc ? Math.round(f.acc) : null,
+                    fixTs: hasFix && f.ts ? Number(f.ts) : null,
                     mapsUrl: hasFix ? mapsLink(f) : "",
                     username: piName() || "",
                     ts: Date.now()
@@ -2104,6 +2165,7 @@
                     lat: hasFix ? Number(f.lat) : null,
                     lng: hasFix ? Number(f.lng) : null,
                     accuracy: hasFix && f.acc ? Math.round(f.acc) : null,
+                    fixTs: hasFix && f.ts ? Number(f.ts) : null,
                     mapsUrl: hasFix ? mapsLink(f) : "",
                     username: piName() || "",
                     ts: Date.now()
@@ -2111,6 +2173,80 @@
                 sendOrQueue(body);
                 requestFix(true);
             } catch (e) {}
+        }
+
+        /* "I'm fine" and its cancel: a short status message to the same Telegram group. */
+        function postStatus(kind) {
+            try {
+                var f = state.lastFix;
+                var hasFix = !!(f && f.lat !== null && f.lat !== undefined && f.lng !== null && f.lng !== undefined);
+                var body = {
+                    mode: kind,
+                    via: "app",
+                    safe: kind === "safe",
+                    cancel: kind === "cancel",
+                    lat: hasFix ? Number(f.lat) : null,
+                    lng: hasFix ? Number(f.lng) : null,
+                    accuracy: hasFix && f.acc ? Math.round(f.acc) : null,
+                    fixTs: hasFix && f.ts ? Number(f.ts) : null,
+                    mapsUrl: hasFix ? mapsLink(f) : "",
+                    username: piName() || "",
+                    ts: Date.now()
+                };
+                sendOrQueue(body);
+            } catch (e) {}
+        }
+
+        function showSafeBox() {
+            var box = $("safeBox");
+            if (!box) return;
+            $("safeSent").textContent = t("safeSent");
+            $("btnSafeUndo").textContent = t("safeUndo");
+            box.hidden = false;
+        }
+
+        function undoImSafe() {
+            postStatus("cancel");
+            var box = $("safeBox");
+            if (box) box.hidden = true;
+            toast(t("safeUndoDone"));
+        }
+
+        /* First-use notice: this build sends the emergency message to one fixed group. */
+        var TG_NOTICE_KEY = "sosGlobal.tgNotice.v1";
+
+        function tgNoticeSeen() {
+            try { return localStorage.getItem(TG_NOTICE_KEY) === "1"; } catch (e) { return true; }
+        }
+
+        function renderTgNotice() {
+            var title = $("tgNoticeTitle");
+            var tr = $("tgNoticeTr");
+            var ok = $("tgNoticeOk");
+            if (title) title.textContent = t("tgNoticeTitle");
+            if (ok) ok.textContent = t("tgNoticeOk");
+            if (tr) {
+                if (state.lang === "ar") {
+                    tr.hidden = true;
+                    tr.textContent = "";
+                } else {
+                    tr.hidden = false;
+                    tr.textContent = t("tgNoticeBody");
+                }
+            }
+        }
+
+        function showTgNotice() {
+            var box = $("tgNotice");
+            if (!box || tgNoticeSeen()) return;
+            renderTgNotice();
+            box.hidden = false;
+        }
+
+        function closeTgNotice() {
+            var box = $("tgNotice");
+            if (box) box.hidden = true;
+            try { localStorage.setItem(TG_NOTICE_KEY, "1"); } catch (e) {}
         }
 
         function sendTestAlert() {
@@ -2382,6 +2518,8 @@
             $("alarmPanel").hidden = true;
             uiTone("ok");
             toast(t("safeTitle"));
+            postStatus("safe");
+            showSafeBox();
             renderSend();
             try { $("sec-send").scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
         }
@@ -3139,7 +3277,7 @@
                     silentDotAria: "الاستغاثة الصامتة: افتح الرسالة",
                     setSilentNote: "دوسة عادية على الزرار الأحمر = استغاثة صامتة: مفيش صوت ولا اهتزاز ولا أي تغيير في الشاشة، والرسالة والموقع بيتجهزوا في الهدوء. دوسة طويلة 1.2 ثانية = الإنذار العالي زي الأول. بعد الاستغاثة الصامتة بتظهر نقطة صغيرة تحت على الشمال، دوس عليها تفتح الرسالة الجاهزة.",
                     privacyTitle: "الخصوصية",
-                    priv1: "لما تدوس استغاثة، التطبيق بيبعت موقعك ووقت الاستغاثة على جروب تيليجرام اللي انت اخترته، وده عشان أهلك يعرفوا مكانك.",
+                    priv1: "في النسخة دي، رسالة الطوارئ بتروح جروب واحد بيديره صاحب التطبيق، مش جروب بيختاره كل مستخدم.",
                     priv2: "مفيش أي حاجة تانية بتخرج من الموبايل. الموقع مش بيتسجل عند حد ولا بيتبعت لحد غير الجروب ده.",
                     priv3: "تسجيل الدخول بـ Pi بيستخدم بس عشان التطبيق يعرف اسم المستخدم بتاعك.",
                     priv4: "تقدر توقف الإرسال في أي وقت لو شلت بيانات الجروب من إعدادات المطور.",
@@ -3222,7 +3360,7 @@
                     silentDotAria: "Silent alert - open the message",
                     setSilentNote: "A normal tap on the red button fires a silent alert: no sound, no vibration, no change on the screen; the message and the location are prepared quietly. A long press of 1.2 seconds fires the loud alarm as before. After a silent alert a small dot appears at the bottom left; tap it to open the ready message.",
                     privacyTitle: "Privacy",
-                    priv1: "When you tap the SOS button, the app sends your location and the time of the alert to the Telegram group you chose, so your family knows where you are.",
+                    priv1: "In this version, the emergency message goes to one single group run by the app owner, not a group each user chooses.",
                     priv2: "Nothing else leaves the phone. Your location is not saved by anyone and is not sent to anyone except that group.",
                     priv3: "Signing in with Pi is used only so the app knows your username.",
                     priv4: "You can stop the sending at any time by removing the group details from the developer settings.",
@@ -3297,7 +3435,7 @@
                     ,silentDotAria: "Alerte silencieuse - ouvrir le message"
                     ,setSilentNote: "Un appui normal sur le bouton rouge déclenche une alerte silencieuse : aucun son, aucune vibration, aucun changement à l'écran ; le message et la position se préparent discrètement. Un appui long de 1,2 seconde déclenche l'alarme sonore comme avant. Après une alerte silencieuse, un petit point apparaît en bas à gauche : appuyez dessus pour ouvrir le message prêt."
                     ,privacyTitle: "Confidentialité"
-                    ,priv1: "Quand vous appuyez sur le bouton SOS, l'application envoie votre position et l'heure de l'alerte au groupe Telegram que vous avez choisi, pour que votre famille sache où vous êtes."
+                    ,priv1: "Dans cette version, le message d'urgence arrive à un seul groupe géré par le propriétaire de l'application, et non à un groupe choisi par chaque utilisateur."
                     ,priv2: "Rien d'autre ne quitte le téléphone. Votre position n'est enregistrée par personne et n'est envoyée à personne d'autre qu'à ce groupe."
                     ,priv3: "La connexion avec Pi sert seulement à ce que l'application connaisse votre nom d'utilisateur."
                     ,priv4: "Vous pouvez arrêter l'envoi à tout moment en retirant les données du groupe dans les réglages du développeur."
@@ -3342,7 +3480,7 @@
                     ,silentDotAria: "Alerta silenciosa - abrir el mensaje"
                     ,setSilentNote: "Un toque normal en el botón rojo lanza una alerta silenciosa: sin sonido, sin vibración y sin ningún cambio en la pantalla; el mensaje y la ubicación se preparan en silencio. Un toque largo de 1,2 segundos lanza la alarma con sonido como antes. Después aparece un punto pequeño abajo a la izquierda: tócalo para abrir el mensaje listo."
                     ,privacyTitle: "Privacidad"
-                    ,priv1: "Cuando pulsas el botón de SOS, la app envía tu ubicación y la hora de la alerta al grupo de Telegram que elegiste, para que tu familia sepa dónde estás."
+                    ,priv1: "En esta versión, el mensaje de emergencia llega a un solo grupo administrado por el dueño de la app, no a un grupo que elija cada usuario."
                     ,priv2: "Nada más sale del teléfono. Tu ubicación no la guarda nadie y no se envía a nadie excepto a ese grupo."
                     ,priv3: "Iniciar sesión con Pi solo se usa para que la app conozca tu nombre de usuario."
                     ,priv4: "Puedes detener el envío en cualquier momento si quitas los datos del grupo en los ajustes del desarrollador."
@@ -3579,6 +3717,7 @@
                 var pel = $(privKeys[pk]);
                 if (pel) pel.textContent = t(privKeys[pk]);
             }
+            renderTgNotice();
             if ($("setupTitle")) $("setupTitle").textContent = t("setupTitle");
             if ($("btnSetupHide")) $("btnSetupHide").textContent = t("setupHide");
             if ($("btnTestAlert")) $("btnTestAlert").textContent = t("testBtn");
@@ -3702,6 +3841,8 @@
             $("btn-med").addEventListener("click", function () { selectLevel("med"); });
             $("btn-high").addEventListener("click", function () { selectLevel("high"); });
             $("btnImSafe").addEventListener("click", imSafe);
+            $("btnSafeUndo").addEventListener("click", undoImSafe);
+            $("tgNoticeOk").addEventListener("click", closeTgNotice);
             $("btnOpenNear").addEventListener("click", function () {
                 Near.open = !Near.open;
                 renderChooseRows();
@@ -3855,6 +3996,7 @@
             applyWallpaper();
             wire();
             applyLang();
+            showTgNotice();
             initPi();
             if (state.lastFix) renderGeo();
             else requestFix();

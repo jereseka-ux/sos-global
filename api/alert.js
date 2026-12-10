@@ -39,23 +39,51 @@ return "من التطبيق";
 }
 }
 
+// Age of the position we are about to print, in whole minutes. The app sends
+// fixTs (when the device got that fix); an older app build sends only ts.
+function fixAgeMinutes(body) {
+const fixTs = Number(body.fixTs);
+if (Number.isFinite(fixTs) && fixTs > 0) return Math.max(0, Math.round((Date.now() - fixTs) / 60000));
+const sentTs = Number(body.ts);
+if (Number.isFinite(sentTs) && sentTs > 0) return Math.max(0, Math.round((Date.now() - sentTs) / 60000));
+return null;
+}
+
+function ageLabel(mins) {
+if (mins === null || !Number.isFinite(mins)) return "";
+if (mins < 1) return "من أقل من دقيقة";
+if (mins === 1) return "من دقيقة";
+if (mins < 60) return "من " + mins + " دقايق";
+const hours = Math.round(mins / 60);
+if (hours < 24) return hours === 1 ? "من ساعة" : "من " + hours + " ساعات";
+const days = Math.round(hours / 24);
+return days === 1 ? "من يوم" : "من " + days + " أيام";
+}
+
 function buildText(body) {
 const loud = String(body.mode) === "loud";
 const isTest = body.test === true;
 const isUpdate = body.update === true;
+const isSafe = body.safe === true;
+const isCancel = body.cancel === true;
 const lines = [];
 lines.push("🚨 SOS Global");
-if (isTest) {
+if (isCancel) {
+lines.push("دوسة بالغلط، كل حاجة تمام");
+} else if (isSafe) {
+lines.push("أنا بخير");
+} else if (isTest) {
 lines.push("رسالة تجربة، التطبيق شغال.");
 } else if (isUpdate) {
 lines.push("تحديث موقع أثناء الإنذار");
 } else {
 lines.push(loud ? "إنذار بصوت عال" : "استغاثة صامتة");
 }
-if (!isTest && !isUpdate) lines.push("الطريقة: " + viaLabel(body.via));
+if (!isTest && !isUpdate && !isSafe && !isCancel) lines.push("الطريقة: " + viaLabel(body.via));
 const rawUser = typeof body.username === "string" ? body.username.trim().replace(/^@+/, "") : "";
 lines.push("المستخدم: " + (rawUser ? "@" + rawUser : "مش مسجّل دخول بـ Pi"));
 
+if (!isCancel) {
 const lat = Number(body.lat);
 const lng = Number(body.lng);
 const hasFix =
@@ -64,7 +92,14 @@ body.lng !== null && body.lng !== undefined && body.lng !== "" &&
 Number.isFinite(lat) && Number.isFinite(lng);
 
 if (hasFix) {
+const ageMin = fixAgeMinutes(body);
+// A fix older than two minutes is the last known place, not the current one.
+const asLastKnown = isSafe || (ageMin !== null && ageMin >= 2);
+if (asLastKnown) {
+lines.push("آخر مكان معروف: " + lat.toFixed(6) + ", " + lng.toFixed(6) + (ageMin !== null ? "، " + ageLabel(ageMin) : ""));
+} else {
 lines.push("الإحداثيات: " + lat.toFixed(6) + ", " + lng.toFixed(6));
+}
 const acc = Number(body.accuracy);
 if (Number.isFinite(acc) && acc > 0) lines.push("الدقة: " + Math.round(acc) + " متر");
 const link = typeof body.mapsUrl === "string" && /^https:\/\//i.test(body.mapsUrl)
@@ -73,6 +108,7 @@ const link = typeof body.mapsUrl === "string" && /^https:\/\//i.test(body.mapsUr
 lines.push("الخريطة: " + link);
 } else {
 lines.push("الإحداثيات: لسه مش متحددة");
+}
 }
 
 lines.push("الوقت: " + fmtTime(body.ts));
