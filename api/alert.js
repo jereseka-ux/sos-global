@@ -1,8 +1,38 @@
 // SOS Global alert relay.
-// Reads TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID from the Vercel project environment.
+// Reads TELEGRAM_BOT_TOKEN from the Vercel project environment and sends the alert
+// to the chat that belongs to this user, falling back to TELEGRAM_CHAT_ID.
 // The token is never returned in a response, a log or an error message.
+// The area name comes from a free OpenStreetMap lookup. That lookup is a read only:
+// nothing is stored, here or at the service, and it never blocks or fails the alert.
 
 const TELEGRAM_API = "https://api.telegram.org";
+const NOMINATIM = "https://nominatim.openstreetmap.org/reverse";
+const GEO_USER_AGENT = "SOSGlobal/1.0 (https://sos-global-main.vercel.app)";
+const GEO_TIMEOUT_MS = 1200;
+
+// Area names, kept in this warm instance only. Nothing is written to any store.
+const geoCache = new Map();
+let lastGeoCall = 0;
+
+function kvEnv() {
+const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || "";
+const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "";
+return url && token ? { url: url.replace(/\/$/, ""), token: token } : null;
+}
+
+async function kvGet(key) {
+const env = kvEnv();
+if (!env) return null;
+try {
+const r = await fetch(env.url + "/get/" + encodeURIComponent(key), {
+headers: { Authorization: "Bearer " + env.token }
+});
+const j = await r.json();
+return j && j.result !== undefined && j.result !== null ? String(j.result) : null;
+} catch (e) {
+return null;
+}
+}
 
 function cleanBidi(str) {
 return String(str).replace(/[\u200e\u200f\u061c]/g, "").trim();
@@ -60,7 +90,58 @@ const days = Math.round(hours / 24);
 return days === 1 ? "من يوم" : "من " + days + " أيام";
 }
 
-function buildText(body) {
+function areaFromAddress(a) {
+if (!a || typeof a !== "object") return "";
+function pick(keys) {
+for (let i = 0; i < keys.length; i++) {
+const v = a[keys[i]];
+if (typeof v === "string" && v.trim()) return v.trim();
+}
+return "";
+}
+const near = pick(["neighbourhood", "suburb", "quarter", "city_district", "village", "town", "hamlet", "residential"]);
+const city = pick(["city", "town", "municipality", "county", "state_district", "state", "governorate"]);
+const parts = [];
+if (near) parts.push(near);
+if (city && city !== near) parts.push(city);
+return parts.join("، ");
+}
+
+// One lookup, short timeout, one call per second at most. Any problem returns ""
+// and the alert goes out with the coordinates exactly as before.
+async function geocodeArea(lat, lng) {
+const key = lat.toFixed(3) + "," + lng.toFixed(3);
+if (geoCache.has(key)) return geoCache.get(key);
+const now = Date.now();
+if (now - lastGeoCall < 1000) return "";
+lastGeoCall = now;
+const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+const timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, GEO_TIMEOUT_MS);
+try {
+const url = NOMINATIM +
+"?format=jsonv2&lat=" + encodeURIComponent(lat.toFixed(5)) +
+"&lon=" + encodeURIComponent(lng.toFixed(5)) +
+"&zoom=14&addressdetails=1&accept-language=ar";
+const r = await fetch(url, {
+headers: { "User-Agent": GEO_USER_AGENT, "Accept-Language": "ar" },
+signal: ctrl ? ctrl.signal : undefined
+});
+if (!r.ok) return "";
+const j = await r.json();
+const area = areaFromAddress(j && j.address);
+if (area) {
+if (geoCache.size > 200) geoCache.clear();
+geoCache.set(key, area);
+}
+return area;
+} catch (e) {
+return "";
+} finally {
+clearTimeout(timer);
+}
+}
+
+async function buildText(body) {
 const loud = String(body.mode) === "loud";
 const isTest = body.test === true;
 const isUpdate = body.update === true;
@@ -95,10 +176,16 @@ if (hasFix) {
 const ageMin = fixAgeMinutes(body);
 // A fix older than two minutes is the last known place, not the current one.
 const asLastKnown = isSafe || (ageMin !== null && ageMin >= 2);
-if (asLastKnown) {
-lines.push("آخر مكان معروف: " + lat.toFixed(6) + ", " + lng.toFixed(6) + (ageMin !== null ? "، " + ageLabel(ageMin) : ""));
+const place = await geocodeArea(lat, lng);
+const coords = lat.toFixed(6) + ", " + lng.toFixed(6);
+if (place) {
+lines.push(asLastKnown
+? "آخر مكان معروف: " + place + (ageMin !== null ? "، " + ageLabel(ageMin) : "")
+: "المكان: " + place);
 } else {
-lines.push("الإحداثيات: " + lat.toFixed(6) + ", " + lng.toFixed(6));
+lines.push(asLastKnown
+? "آخر مكان معروف: " + coords + (ageMin !== null ? "، " + ageLabel(ageMin) : "")
+: "الإحداثيات: " + coords);
 }
 const acc = Number(body.accuracy);
 if (Number.isFinite(acc) && acc > 0) lines.push("الدقة: " + Math.round(acc) + " متر");
@@ -115,6 +202,17 @@ lines.push("الوقت: " + fmtTime(body.ts));
 return lines.join("\n");
 }
 
+// The chat that belongs to this device. Once a user is linked their alert goes
+// to their own chat and nowhere else; the shared group is only the fallback.
+async function chatFor(body) {
+const code = typeof body.link === "string" ? body.link.trim().toUpperCase() : "";
+if (code && /^[A-Z0-9]{4,32}$/.test(code)) {
+const chatId = await kvGet("sos:link:" + code);
+if (chatId) return String(chatId);
+}
+return String(process.env.TELEGRAM_CHAT_ID || "");
+}
+
 export default async function handler(req, res) {
 try {
 res.setHeader("Cache-Control", "no-store");
@@ -125,8 +223,7 @@ return res.status(405).json({ ok: false, reason: "method_not_allowed" });
 }
 
 const token = process.env.TELEGRAM_BOT_TOKEN;
-const chatId = process.env.TELEGRAM_CHAT_ID;
-if (!token || !chatId) {
+if (!token) {
 return res.status(200).json({ ok: false, reason: "not_configured" });
 }
 
@@ -137,7 +234,12 @@ try { body = JSON.parse(body); } catch (e) { body = {}; }
 }
 if (!body || typeof body !== "object") body = {};
 
-const text = buildText(body);
+const chatId = await chatFor(body);
+if (!chatId) {
+return res.status(200).json({ ok: false, reason: "not_configured" });
+}
+
+const text = await buildText(body);
 
 const r = await fetch(TELEGRAM_API + "/bot" + token + "/sendMessage", {
 method: "POST",

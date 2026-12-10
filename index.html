@@ -244,6 +244,37 @@
         }
         .safe-undo { margin-top: 10px; }
         .safe-undo .action-btn { margin-top: 8px; }
+        .hotline-box {
+            margin: 10px 0 14px; padding: 12px; border-radius: 14px;
+            background: rgba(148, 163, 184, 0.10); border: 1px solid rgba(148, 163, 184, 0.30);
+        }
+        .hotline-box select {
+            width: 100%; margin-top: 6px; padding: 10px; border-radius: 12px;
+            border: 1px solid rgba(148, 163, 184, 0.5); background: var(--card-bg);
+            color: var(--text-color); font-family: inherit; font-size: 0.95rem;
+        }
+        .hotline-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .hotline-btn {
+            flex: 1 1 30%; min-width: 92px; padding: 12px 8px; border-radius: 14px;
+            border: 2px solid var(--r1); background: var(--card-bg); color: var(--r1);
+            font-family: inherit; font-weight: 800; font-size: 0.92rem; cursor: pointer;
+            display: flex; flex-direction: column; align-items: center; gap: 2px;
+        }
+        .hotline-num { font-size: 1.05rem; font-weight: 800; }
+        .big-sms { width: 100%; margin-top: 12px; padding: 16px; font-size: 1.05rem; font-weight: 800; }
+        .big-sms.sos-off { box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.28); }
+        .setup-badge {
+            margin-inline-start: auto; font-size: 0.72rem; font-weight: 800;
+            color: var(--r1); background: var(--r-soft); border-radius: 999px; padding: 2px 8px;
+        }
+        .setup-badge.on { color: #16a34a; background: rgba(22, 163, 74, 0.12); }
+        .setup-row.miss { align-items: center; }
+        .tg-code-box { margin-top: 8px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .tg-code {
+            display: inline-block; font-weight: 800; letter-spacing: 2px; font-size: 1.1rem;
+            padding: 4px 10px; border-radius: 10px; background: rgba(148, 163, 184, 0.18);
+        }
+        .tg-ok { color: #16a34a; font-weight: 700; }
 
         .silent-dot {
             position: fixed; left: 12px; bottom: 74px; width: 22px; height: 22px; border-radius: 50%;
@@ -477,6 +508,7 @@
             <h3><span id="setupTitle">خطوات سريعة</span></h3>
             <div id="setupList"></div>
             <button class="action-btn grey small" id="btnSetupHide" type="button" style="margin-top:10px;">إخفاء</button>
+            <button class="action-btn grey small" id="btnDataGo" type="button" data-goto="sec-data" style="margin-top:10px;">بياناتك بتروح فين</button>
         </div>
 
         <div class="level-panel" id="panel-low">
@@ -558,6 +590,8 @@
                 <button class="action-btn small" id="btnSms" type="button">رسالة SMS</button>
                 <button class="action-btn small grey" id="btnCopy" type="button">نسخ الرسالة</button>
             </div>
+            <button class="action-btn big-sms" id="btnBigSms" type="button">ابعت SMS</button>
+            <p class="hint" id="smsNote" style="margin-top:8px;"></p>
             <div id="quickContacts" style="margin-top:10px;"></div>
             <p class="hint" id="sendFallback" style="margin-top:10px;"></p>
         </div>
@@ -568,11 +602,19 @@
             <div class="geo-line geo-coords" id="geoCoords" dir="ltr"></div>
             <div class="geo-line geo-meta" id="geoMeta"></div>
             <button class="action-btn" id="btn-gps" type="button">تحديث موقعي</button>
+            <button class="action-btn grey" id="btnGeoTest" type="button" style="margin-top:10px;">اختبر الموقع</button>
+            <p class="hint" id="geoTestOut" style="margin-top:8px;"></p>
         </div>
 
         <div class="section-card" id="sec-contacts">
             <h3><svg class="ico h3-ico" aria-hidden="true"><use href="#i-people"></use></svg><span id="contactsTitle">قايمة الطوارئ</span></h3>
             <p class="hint" id="contactsHint"></p>
+            <div class="hotline-box">
+                <p class="hint" id="hotHint"></p>
+                <label class="hint" id="lblCountry" for="countrySel">الدولة</label>
+                <select id="countrySel"></select>
+                <div class="hotline-row" id="hotlineRow"></div>
+            </div>
             <div id="contactList"></div>
             <div class="row" style="margin-top:10px;">
                 <input type="text" id="contactName" autocomplete="off">
@@ -699,12 +741,48 @@
             <button class="action-btn red" id="btnReset" type="button" style="margin-top:10px;">مسح كل البيانات من الجهاز</button>
         </div>
 
+        <div class="section-card" id="sec-tg">
+            <h3><span id="tgTitle">اربط تيليجرام</span></h3>
+            <p class="hint" id="tgHint"></p>
+            <div class="tg-code-box">
+                <span class="hint" id="tgCodeLabel">كودك</span>
+                <span class="tg-code" id="tgCode" dir="ltr">—</span>
+            </div>
+            <div class="row" style="margin-top:10px;">
+                <button class="action-btn small green" id="btnTgOpen" type="button">افتح تيليجرام</button>
+                <button class="action-btn small grey" id="btnTgCheck" type="button">تحقق</button>
+            </div>
+            <p class="hint" id="tgStatus" style="margin-top:8px;"></p>
+        </div>
+
+        <div class="section-card" id="sec-data">
+            <h3><span id="dataTitle">بياناتك بتروح فين</span></h3>
+            <p class="hint" id="dataBody"></p>
+            <div id="dataList"></div>
+        </div>
+
+        <div class="section-card" id="sec-invite">
+            <h3><span id="inviteTitle">اعزم أهلك على التطبيق</span></h3>
+            <p class="hint" id="inviteHint"></p>
+            <p class="hint" id="inviteStep"></p>
+            <button class="action-btn" id="btnInvitePrep" type="button">جهّز رسالة الدعوة</button>
+            <div id="inviteBox" hidden>
+                <pre class="msg-preview" id="invitePreview" dir="auto"></pre>
+                <div class="row" style="margin-top:10px;">
+                    <button class="action-btn small green" id="btnInviteWa" type="button">واتساب</button>
+                    <button class="action-btn small" id="btnInviteSms" type="button">SMS</button>
+                    <button class="action-btn small grey" id="btnInviteCopy" type="button">نسخ</button>
+                </div>
+            </div>
+        </div>
+
         <div class="section-card" id="sec-privacy">
             <h3><span id="privacyTitle">الخصوصية</span></h3>
             <p class="hint" id="priv1"></p>
             <p class="hint" id="priv2"></p>
             <p class="hint" id="priv3"></p>
             <p class="hint" id="priv4"></p>
+            <p class="hint" id="priv5"></p>
         </div>
     </div>
 
@@ -730,6 +808,7 @@
             <h2 id="tgNoticeTitle">قبل ما تبدأ</h2>
             <p class="tg-notice-body" id="tgNoticeAr" dir="rtl">في النسخة دي، رسالة الطوارئ بتروح جروب واحد بيديره صاحب التطبيق، مش جروب بيختاره كل مستخدم.</p>
             <p class="tg-notice-tr" id="tgNoticeTr" hidden></p>
+            <p class="tg-notice-tr" id="tgNoticeLink" dir="rtl"></p>
             <button class="tg-notice-ok" id="tgNoticeOk" type="button">فهمت، كمّل</button>
         </div>
     </div>
@@ -1298,11 +1377,24 @@
 
         var state = loadState();
 
+        function deviceLang() {
+            var raw = "";
+            try {
+                raw = String(navigator.language || (navigator.languages && navigator.languages[0]) || "").toLowerCase();
+            } catch (e) {}
+            if (raw.indexOf("ar") === 0) return "ar";
+            if (raw.indexOf("fr") === 0) return "fr";
+            if (raw.indexOf("es") === 0) return "es";
+            if (raw.indexOf("en") === 0) return "en";
+            return "ar";
+        }
+
         function loadState() {
             var base = {
-                lang: "ar", uiMuted: false, wallpaper: "default", theme: "light",
+                lang: deviceLang(), uiMuted: false, wallpaper: "default", theme: "light",
                 level: "high", contacts: [], notes: [], lastFix: null, donateAmount: 1,
-                countdown: 5, shake: true, lastAlert: null, phrase: "", voiceOn: false
+                countdown: 5, shake: true, lastAlert: null, phrase: "", voiceOn: false,
+                country: "eg", tgCode: "", botUser: "", tgLinked: false
             };
             try {
                 var raw = localStorage.getItem(STORE_KEY);
@@ -2014,7 +2106,7 @@
             if (Road.pending) { Road.pending = false; }
         }
 
-        var GEO_REFRESH_MS = 120000;
+        var GEO_REFRESH_MS = 60000;
 
         function startGeoRefresh() {
             if (Geo.refreshTimer) clearInterval(Geo.refreshTimer);
@@ -2092,6 +2184,7 @@
                     fixTs: hasFix && f.ts ? Number(f.ts) : null,
                     mapsUrl: hasFix ? mapsLink(f) : "",
                     username: piName() || "",
+                    link: tgCode(),
                     ts: Date.now()
                 };
                 sendOrQueue(body);
@@ -2168,6 +2261,7 @@
                     fixTs: hasFix && f.ts ? Number(f.ts) : null,
                     mapsUrl: hasFix ? mapsLink(f) : "",
                     username: piName() || "",
+                    link: tgCode(),
                     ts: Date.now()
                 };
                 sendOrQueue(body);
@@ -2191,6 +2285,7 @@
                     fixTs: hasFix && f.ts ? Number(f.ts) : null,
                     mapsUrl: hasFix ? mapsLink(f) : "",
                     username: piName() || "",
+                    link: tgCode(),
                     ts: Date.now()
                 };
                 sendOrQueue(body);
@@ -2234,6 +2329,7 @@
                     tr.textContent = t("tgNoticeBody");
                 }
             }
+            if ($("tgNoticeLink")) $("tgNoticeLink").textContent = t("tgNoticeLink");
         }
 
         function showTgNotice() {
@@ -2265,6 +2361,7 @@
                     accuracy: hasFix && f.acc ? Math.round(f.acc) : null,
                     mapsUrl: hasFix ? mapsLink(f) : "",
                     username: piName() || "",
+                    link: tgCode(),
                     ts: Date.now()
                 };
                 sendAlert(body).then(function (r) {
@@ -2341,6 +2438,7 @@
             $("btnSms").disabled = !state.contacts.length;
             $("btnCall").disabled = !state.contacts.length;
             renderQuickContacts();
+            smsFallbackState();
         }
 
         function renderQuickContacts() {
@@ -2848,11 +2946,220 @@
 
         function setupItems() {
             return [
-                { key: "setupGeo", done: !!(state.lastFix && state.lastFix.ts) },
-                { key: "setupContacts", done: !!(state.contacts && state.contacts.length) },
-                { key: "setupPhrase", done: normalizeAr(state.phrase || "").length >= 1 },
-                { key: "setupTest", done: state.tested === true }
+                { key: "setupGeo", done: !!(state.lastFix && state.lastFix.ts), goto: "sec-gps" },
+                { key: "setupContacts", done: !!(state.contacts && state.contacts.length), goto: "sec-contacts" },
+                { key: "setupTest", done: state.tested === true, goto: "sec-settings" }
             ];
+        }
+
+        /* ---------- countries, hotlines, SMS, Telegram linking, first run ---------- */
+        var COUNTRIES = {
+            eg: { name: { ar: "مصر", en: "Egypt", fr: "Égypte", es: "Egipto" }, police: "122", ambulance: "123", fire: "180" },
+            sa: { name: { ar: "السعودية", en: "Saudi Arabia", fr: "Arabie saoudite", es: "Arabia Saudí" }, police: "999", ambulance: "997", fire: "998" },
+            ae: { name: { ar: "الإمارات", en: "UAE", fr: "Émirats arabes unis", es: "Emiratos Árabes" }, police: "999", ambulance: "998", fire: "997" },
+            kw: { name: { ar: "الكويت", en: "Kuwait", fr: "Koweït", es: "Kuwait" }, unified: "112" },
+            qa: { name: { ar: "قطر", en: "Qatar", fr: "Qatar", es: "Catar" }, unified: "999" },
+            jo: { name: { ar: "الأردن", en: "Jordan", fr: "Jordanie", es: "Jordania" }, unified: "911" },
+            tr: { name: { ar: "تركيا", en: "Turkey", fr: "Turquie", es: "Turquía" }, unified: "112" },
+            us: { name: { ar: "أمريكا", en: "USA", fr: "États-Unis", es: "EE. UU." }, unified: "911" }
+        };
+
+        function cname(c) {
+            if (!c || !c.name) return "";
+            return c.name[state.lang] || c.name.ar || "";
+        }
+
+        function openCallRaw(num) {
+            var clean = String(num || "").replace(/[^0-9+*#]/g, "");
+            if (!clean) return;
+            window.location.href = "tel:" + clean;
+        }
+
+        function hotlineBtn(label, num) {
+            var b = el("button", "hotline-btn", label);
+            b.type = "button";
+            var n = el("span", "hotline-num", num);
+            n.setAttribute("dir", "ltr");
+            b.appendChild(n);
+            b.addEventListener("click", function () { openCallRaw(num); });
+            return b;
+        }
+
+        function renderHotlines() {
+            var sel = $("countrySel");
+            if (!sel) return;
+            sel.textContent = "";
+            for (var k in COUNTRIES) {
+                if (Object.prototype.hasOwnProperty.call(COUNTRIES, k)) {
+                    var o = document.createElement("option");
+                    o.value = k;
+                    o.textContent = cname(COUNTRIES[k]);
+                    sel.appendChild(o);
+                }
+            }
+            if (!COUNTRIES[state.country]) state.country = "eg";
+            sel.value = state.country;
+            var row = $("hotlineRow");
+            if (!row) return;
+            row.textContent = "";
+            var c = COUNTRIES[state.country];
+            if (c.unified) {
+                row.appendChild(hotlineBtn(t("hotlineAll"), c.unified));
+            } else {
+                row.appendChild(hotlineBtn(t("hotlinePolice"), c.police));
+                row.appendChild(hotlineBtn(t("hotlineAmbulance"), c.ambulance));
+                row.appendChild(hotlineBtn(t("hotlineFire"), c.fire));
+            }
+        }
+
+        function testGeo() {
+            var out = $("geoTestOut");
+            if (out) out.textContent = t("geoTesting");
+            try {
+                navigator.geolocation.getCurrentPosition(function (pos) {
+                    var c = pos.coords;
+                    state.lastFix = { lat: c.latitude, lng: c.longitude, acc: c.accuracy || 999, ts: Date.now() };
+                    saveState();
+                    renderGeo();
+                    renderHomeStatus();
+                    if (out) out.textContent = fill(t("geoTestOk"), { m: Math.round(c.accuracy || 0) });
+                }, function () {
+                    if (out) out.textContent = t("geoTestFail");
+                }, geoOptions(20000));
+            } catch (e) {
+                if (out) out.textContent = t("geoTestFail");
+            }
+        }
+
+        function openSmsAny(phone, body) {
+            var clean = phone ? phoneFor(phone) : "";
+            window.location.href = "sms:" + clean + "?&body=" + encodeURIComponent(body);
+            setTimeout(function () { toast(t("sendFallback")); }, 1200);
+        }
+
+        function bigSms() {
+            var to = state.contacts.length ? state.contacts[0].phone : "";
+            openSmsAny(to, currentMessage());
+        }
+
+        function smsFallbackState() {
+            var note = $("smsNote"), btn = $("btnBigSms");
+            if (!note) return;
+            var off = (typeof navigator !== "undefined" && navigator.onLine === false);
+            note.textContent = off ? t("smsNoteOff") : t("smsNote");
+            if (btn) btn.classList.toggle("sos-off", off);
+        }
+
+        function makeTgCode() {
+            var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            var out = "";
+            try {
+                var arr = new Uint32Array(6);
+                window.crypto.getRandomValues(arr);
+                for (var i = 0; i < 6; i++) out += chars.charAt(arr[i] % chars.length);
+            } catch (e) {
+                for (var j = 0; j < 6; j++) out += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return out;
+        }
+
+        function tgCode() {
+            if (!state.tgCode) {
+                state.tgCode = makeTgCode();
+                saveState();
+            }
+            return state.tgCode;
+        }
+
+        function renderTg() {
+            if (!$("tgCode")) return;
+            $("tgCode").textContent = tgCode();
+            $("tgTitle").textContent = t("tgTitle");
+            $("tgHint").textContent = t("tgHint");
+            $("tgCodeLabel").textContent = t("tgCodeLabel");
+            $("btnTgOpen").textContent = t("tgOpen");
+            $("btnTgCheck").textContent = t("tgCheck");
+            var st = $("tgStatus");
+            if (st) {
+                st.textContent = state.tgLinked ? t("tgLinked") : t("tgNotLinked");
+                st.className = state.tgLinked ? "hint tg-ok" : "hint";
+            }
+        }
+
+        function tgOpen() {
+            var code = tgCode();
+            function go(user) {
+                var url = user ? ("https://t.me/" + user + "?start=" + code) : "https://t.me/";
+                try { window.open(url, "_blank"); } catch (e) { window.location.href = url; }
+            }
+            if (state.botUser) { go(state.botUser); return; }
+            fetch("/api/telegram-setup").then(function (r) { return r.json(); }).then(function (d) {
+                if (d && d.username) { state.botUser = d.username; saveState(); }
+                go(state.botUser || "");
+            }).catch(function () { go(""); });
+        }
+
+        function tgCheck() {
+            var st = $("tgStatus");
+            if (st) { st.textContent = t("tgChecking"); st.className = "hint"; }
+            fetch("/api/link-status?code=" + encodeURIComponent(tgCode())).then(function (r) { return r.json(); }).then(function (d) {
+                state.tgLinked = !!(d && d.linked);
+                saveState();
+                renderTg();
+                if (!state.tgLinked && st && d && d.store === false) {
+                    st.textContent = t("tgNoStore");
+                    st.className = "hint";
+                }
+            }).catch(function () {
+                if (st) { st.textContent = t("tgCheckFail"); st.className = "hint"; }
+            });
+        }
+
+        function dataPage() {
+            var box = $("dataList");
+            if (!box) return;
+            box.textContent = "";
+            for (var i = 1; i <= 7; i++) {
+                var p = el("p", "hint", t("data" + i));
+                p.style.marginTop = "6px";
+                box.appendChild(p);
+            }
+            $("dataTitle").textContent = t("dataTitle");
+            $("dataBody").textContent = t("dataIntro");
+        }
+
+        function appLink() {
+            try {
+                if (location.origin && location.origin.indexOf("http") === 0) return location.origin;
+            } catch (e) {}
+            return "https://sos-global.vercel.app";
+        }
+
+        function inviteText() {
+            return t("inviteMsg1") + "\n" + appLink() + "\n" + t("inviteMsg2");
+        }
+
+        function invitePrep() {
+            var box = $("inviteBox"), pre = $("invitePreview");
+            if (!box || !pre) return;
+            pre.textContent = inviteText();
+            box.hidden = false;
+            if ($("inviteStep")) $("inviteStep").textContent = t("inviteStep2");
+        }
+
+        function inviteShare(where) {
+            var txt = inviteText();
+            if (where === "wa") {
+                window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
+                return;
+            }
+            if (where === "sms") { openSmsAny("", txt); return; }
+            function done(ok) { toast(ok ? t("inviteCopied") : t("inviteCopyFail")); }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(txt).then(function () { done(true); }, function () { done(legacyCopy(txt)); });
+            } else {
+                done(legacyCopy(txt));
+            }
         }
 
         function renderSetup() {
@@ -2868,10 +3175,17 @@
             if (!list) return;
             list.textContent = "";
             for (var j = 0; j < items.length; j++) {
-                var row = el("div", "setup-row");
-                row.appendChild(el("span", "setup-mark" + (items[j].done ? " on" : ""), items[j].done ? "✓" : "○"));
-                row.appendChild(el("span", "setup-text", t(items[j].key)));
-                list.appendChild(row);
+                (function (item) {
+                    var row = el("div", "setup-row" + (item.done ? "" : " miss"));
+                    row.appendChild(el("span", "setup-mark" + (item.done ? " on" : ""), item.done ? "✓" : "○"));
+                    row.appendChild(el("span", "setup-text", t(item.key)));
+                    row.appendChild(el("span", "setup-badge" + (item.done ? " on" : ""), item.done ? t("setupDone") : t("setupMiss")));
+                    if (!item.done) {
+                        row.style.cursor = "pointer";
+                        row.addEventListener("click", function () { scrollToSec(item.goto); });
+                    }
+                    list.appendChild(row);
+                })(items[j]);
             }
         }
 
@@ -3530,6 +3844,222 @@
             }
         })();
 
+        /* ---------- strings for linking, hotlines, SMS, first run ---------- */
+        (function () {
+            var MORE2 = {
+                ar: {
+                    geoTest: "اختبر الموقع",
+                    geoTesting: "بندور على موقعك...",
+                    geoTestOk: "الموقع اتحدد. الدقة: {m} متر",
+                    geoTestFail: "مش عارف يحدد الموقع. اتأكد إنك سامح للتطبيق بالموقع.",
+                    smsBig: "ابعت SMS",
+                    smsNote: "التطبيق مش بيقدر يبعت الرسالة لوحده. هيفتح تطبيق الرسايل بالرسالة واللينك جاهزين، وانت تدوس إرسال.",
+                    smsNoteOff: "مفيش نت دلوقتي. دوس ابعت SMS، وهيفتح تطبيق الرسايل بالرسالة واللينك جاهزين، وانت تدوس إرسال.",
+                    hotHint: "أرقام الدولة اللي انت فيها، بدوسة واحدة.",
+                    lblCountry: "الدولة",
+                    hotlinePolice: "شرطة",
+                    hotlineAmbulance: "إسعاف",
+                    hotlineFire: "مطافي",
+                    hotlineAll: "طوارئ",
+                    tgTitle: "اربط تيليجرام",
+                    tgHint: "اربط حسابك عشان رسايل الطوارئ توصلك انت لوحدك، ومتوصلكش على جروب حد تاني.",
+                    tgCodeLabel: "كودك",
+                    tgOpen: "افتح تيليجرام",
+                    tgCheck: "تحقق",
+                    tgChecking: "بنتأكد...",
+                    tgLinked: "متوصل ✅ رسايلك هتوصل على حسابك انت بس.",
+                    tgNotLinked: "لسه مش متوصل. افتح تيليجرام، دوس Start، وابعت الكود.",
+                    tgNoStore: "الربط لسه مش متاح. رسايلك بتروح على جروب التطبيق الأساسي.",
+                    tgCheckFail: "معرفتش أتأكد. جرّب تاني.",
+                    dataTitle: "بياناتك بتروح فين",
+                    dataIntro: "بكلام بسيط، من غير لف:",
+                    data1: "موقعك بيتحدد على موبايلك، وبيتبعت مع رسالة الطوارئ بس.",
+                    data2: "لو ربطت تيليجرام، الرسالة بتروح على حسابك انت بس، ومش بتروح لجروب صاحب التطبيق.",
+                    data3: "لو لسه مربطتش، الرسالة بتروح على جروب التطبيق الأساسي عشان متضيعش.",
+                    data4: "عشان الرسالة تقول اسم المنطقة بدل الأرقام، بنبعت الإحداثيات لخدمة خرائط مجانية اسمها OpenStreetMap وقت الإرسال بس. الخدمة بترجع الاسم وخلاص، ومفيش أي حاجة بتتخزن عندنا.",
+                    data5: "اسم Pi بتاعك بيظهر في الرسالة لو انت مسجل دخول.",
+                    data6: "مفيش إعلانات، ومفيش بيع بيانات، ومفيش تسجيل لموقعك عندنا.",
+                    data7: "تقدر تمسح كل حاجة من موبايلك من زرار «مسح كل البيانات من الجهاز» في الإعدادات.",
+                    inviteTitle: "اعزم أهلك على التطبيق",
+                    inviteHint: "خطوتين: نجهّز رسالة فيها لينك التطبيق، وبعدها تبعتيها للي انت عايزة.",
+                    inviteStep1: "خطوة ١ من ٢: جهّز الرسالة",
+                    inviteStep2: "خطوة ٢ من ٢: ابعتيها",
+                    invitePrep: "جهّز رسالة الدعوة",
+                    inviteMsg1: "دي حاجة مهمة عايزاك تكون معايا عليها: تطبيق SOS Global. لو حصلي حاجة، بدوسة واحدة بوصلك مكاني على تيليجرام.",
+                    inviteMsg2: "نزّله من اللينك ده، واربط تيليجرام جوه التطبيق عشان رسايلي توصلك انت لوحدك.",
+                    inviteWa: "واتساب",
+                    inviteSms: "SMS",
+                    inviteCopy: "نسخ",
+                    inviteCopied: "الرسالة اتنسخت",
+                    inviteCopyFail: "معرفتش أنسخ. جرّب تاني.",
+                    setupMiss: "ناقص",
+                    setupDone: "تم",
+                    setupTest: "ابعت تجربة عشان تتأكد إن الرسالة بتوصل",
+                    tgNoticeLink: "ولو ربطت تيليجرام من جوه التطبيق، رسايلك تروح على حسابك انت لوحدك.",
+                    priv5: "ولو ربطت تيليجرام من جوه التطبيق، رسايلك تروح على حسابك انت لوحدك، مش على جروب صاحب التطبيق."
+                },
+                en: {
+                    geoTest: "Test location",
+                    geoTesting: "Getting your location...",
+                    geoTestOk: "Location found. Accuracy: {m} m",
+                    geoTestFail: "Could not get your location. Check that the app is allowed to use it.",
+                    smsBig: "Send an SMS",
+                    smsNote: "The app cannot send the message by itself. It opens your messaging app with the message and the map link ready, and you press send.",
+                    smsNoteOff: "No connection right now. Press the SMS button: your messaging app opens with the message and the map link ready, and you press send.",
+                    hotHint: "The emergency numbers for your country, one tap to call.",
+                    lblCountry: "Country",
+                    hotlinePolice: "Police",
+                    hotlineAmbulance: "Ambulance",
+                    hotlineFire: "Fire",
+                    hotlineAll: "Emergency",
+                    tgTitle: "Link Telegram",
+                    tgHint: "Link your account so your emergency messages reach you alone, not someone else's group.",
+                    tgCodeLabel: "Your code",
+                    tgOpen: "Open Telegram",
+                    tgCheck: "Check",
+                    tgChecking: "Checking...",
+                    tgLinked: "Linked. Your messages go to your own account only.",
+                    tgNotLinked: "Not linked yet. Open Telegram, press Start, and send the code.",
+                    tgNoStore: "Linking is not available yet. Your messages go to the app's main group.",
+                    tgCheckFail: "Could not check. Try again.",
+                    dataTitle: "Where your data goes",
+                    dataIntro: "In plain words:",
+                    data1: "Your location is read on your phone and is sent only with the emergency message.",
+                    data2: "If you linked Telegram, the message goes to your own account only, never to the app owner's group.",
+                    data3: "If you have not linked yet, the message goes to the app's main group so it is not lost.",
+                    data4: "So the message can name the area instead of numbers, the coordinates are sent to a free map service (OpenStreetMap) at send time only. It returns a name, and nothing is stored, here or there.",
+                    data5: "Your Pi username appears in the message if you are signed in.",
+                    data6: "No ads, no selling data, and no location history kept by us.",
+                    data7: "You can erase everything on the phone with the erase button in Settings.",
+                    inviteTitle: "Invite your family",
+                    inviteHint: "Two steps: prepare a message with the app link, then send it.",
+                    inviteStep1: "Step 1 of 2: prepare the message",
+                    inviteStep2: "Step 2 of 2: send it",
+                    invitePrep: "Prepare the invite",
+                    inviteMsg1: "I want you on this with me: the SOS Global app. If something happens to me, one tap sends you my place on Telegram.",
+                    inviteMsg2: "Install it from this link, and link Telegram inside the app so my messages reach you alone.",
+                    inviteWa: "WhatsApp",
+                    inviteSms: "SMS",
+                    inviteCopy: "Copy",
+                    inviteCopied: "Message copied",
+                    inviteCopyFail: "Could not copy. Try again.",
+                    setupMiss: "Missing",
+                    setupDone: "Done",
+                    setupTest: "Send a test so you know the message arrives",
+                    tgNoticeLink: "If you link Telegram from inside the app, your messages go to your own account only.",
+                    priv5: "If you link Telegram from inside the app, your messages go to your own account only, not the app owner's group."
+                },
+                fr: {
+                    geoTest: "Tester la position",
+                    geoTesting: "Recherche de votre position...",
+                    geoTestOk: "Position trouvée. Précision : {m} m",
+                    geoTestFail: "Impossible de trouver votre position. Vérifiez que l'app a le droit de l'utiliser.",
+                    smsBig: "Envoyer un SMS",
+                    smsNote: "L'app ne peut pas envoyer le message seule. Elle ouvre votre app de messages avec le message et le lien de la carte prêts, et vous appuyez sur envoyer.",
+                    smsNoteOff: "Pas de connexion maintenant. Appuyez sur SMS : votre app de messages s'ouvre avec le message et le lien prêts, et vous appuyez sur envoyer.",
+                    hotHint: "Les numéros d'urgence de votre pays, un appui pour appeler.",
+                    lblCountry: "Pays",
+                    hotlinePolice: "Police",
+                    hotlineAmbulance: "Ambulance",
+                    hotlineFire: "Pompiers",
+                    hotlineAll: "Urgences",
+                    tgTitle: "Lier Telegram",
+                    tgHint: "Liez votre compte pour que vos messages d'urgence arrivent à vous seul, et non au groupe de quelqu'un d'autre.",
+                    tgCodeLabel: "Votre code",
+                    tgOpen: "Ouvrir Telegram",
+                    tgCheck: "Vérifier",
+                    tgChecking: "Vérification...",
+                    tgLinked: "Lié. Vos messages arrivent à votre compte uniquement.",
+                    tgNotLinked: "Pas encore lié. Ouvrez Telegram, appuyez sur Start et envoyez le code.",
+                    tgNoStore: "La liaison n'est pas encore disponible. Vos messages vont au groupe principal de l'app.",
+                    tgCheckFail: "Vérification impossible. Réessayez.",
+                    dataTitle: "Où vont vos données",
+                    dataIntro: "En mots simples :",
+                    data1: "Votre position est lue sur votre téléphone et n'est envoyée qu'avec le message d'urgence.",
+                    data2: "Si vous avez lié Telegram, le message arrive à votre compte uniquement, jamais au groupe du propriétaire de l'app.",
+                    data3: "Si vous n'avez pas encore lié, le message va au groupe principal de l'app pour ne pas être perdu.",
+                    data4: "Pour que le message donne le nom du quartier au lieu de chiffres, les coordonnées sont envoyées à un service de cartes gratuit (OpenStreetMap) au moment de l'envoi seulement. Il renvoie un nom, et rien n'est stocké, ni ici ni là-bas.",
+                    data5: "Votre nom d'utilisateur Pi apparaît dans le message si vous êtes connecté.",
+                    data6: "Pas de publicité, pas de vente de données, et aucun historique de position gardé par nous.",
+                    data7: "Vous pouvez tout effacer du téléphone avec le bouton d'effacement dans les réglages.",
+                    inviteTitle: "Invitez votre famille",
+                    inviteHint: "Deux étapes : préparer un message avec le lien de l'app, puis l'envoyer.",
+                    inviteStep1: "Étape 1 sur 2 : préparer le message",
+                    inviteStep2: "Étape 2 sur 2 : l'envoyer",
+                    invitePrep: "Préparer l'invitation",
+                    inviteMsg1: "Je veux que tu sois avec moi là-dessus : l'app SOS Global. S'il m'arrive quelque chose, un appui t'envoie ma position sur Telegram.",
+                    inviteMsg2: "Installe-la depuis ce lien, et lie Telegram dans l'app pour que mes messages t'arrivent à toi seul.",
+                    inviteWa: "WhatsApp",
+                    inviteSms: "SMS",
+                    inviteCopy: "Copier",
+                    inviteCopied: "Message copié",
+                    inviteCopyFail: "Copie impossible. Réessayez.",
+                    setupMiss: "Manque",
+                    setupDone: "Fait",
+                    setupTest: "Envoyez un test pour vérifier que le message arrive",
+                    tgNoticeLink: "Si vous liez Telegram depuis l'app, vos messages arrivent à votre compte uniquement.",
+                    priv5: "Si vous liez Telegram depuis l'app, vos messages arrivent à votre compte uniquement, pas au groupe du propriétaire."
+                },
+                es: {
+                    geoTest: "Probar la ubicación",
+                    geoTesting: "Buscando tu ubicación...",
+                    geoTestOk: "Ubicación encontrada. Precisión: {m} m",
+                    geoTestFail: "No se pudo obtener tu ubicación. Revisa que la app tenga permiso.",
+                    smsBig: "Enviar un SMS",
+                    smsNote: "La app no puede enviar el mensaje sola. Abre tu app de mensajes con el mensaje y el enlace del mapa listos, y tú pulsas enviar.",
+                    smsNoteOff: "Ahora no hay conexión. Pulsa SMS: tu app de mensajes se abre con el mensaje y el enlace listos, y tú pulsas enviar.",
+                    hotHint: "Los números de emergencia de tu país, un toque para llamar.",
+                    lblCountry: "País",
+                    hotlinePolice: "Policía",
+                    hotlineAmbulance: "Ambulancia",
+                    hotlineFire: "Bomberos",
+                    hotlineAll: "Emergencias",
+                    tgTitle: "Vincular Telegram",
+                    tgHint: "Vincula tu cuenta para que tus mensajes de emergencia lleguen solo a ti, no al grupo de otra persona.",
+                    tgCodeLabel: "Tu código",
+                    tgOpen: "Abrir Telegram",
+                    tgCheck: "Comprobar",
+                    tgChecking: "Comprobando...",
+                    tgLinked: "Vinculado. Tus mensajes llegan solo a tu cuenta.",
+                    tgNotLinked: "Aún no está vinculado. Abre Telegram, pulsa Start y envía el código.",
+                    tgNoStore: "La vinculación aún no está disponible. Tus mensajes van al grupo principal de la app.",
+                    tgCheckFail: "No se pudo comprobar. Inténtalo otra vez.",
+                    dataTitle: "A dónde van tus datos",
+                    dataIntro: "En palabras simples:",
+                    data1: "Tu ubicación se lee en tu teléfono y solo se envía con el mensaje de emergencia.",
+                    data2: "Si vinculaste Telegram, el mensaje llega solo a tu cuenta, nunca al grupo del dueño de la app.",
+                    data3: "Si aún no vinculaste, el mensaje va al grupo principal de la app para que no se pierda.",
+                    data4: "Para que el mensaje diga el nombre de la zona en vez de números, las coordenadas se envían a un servicio de mapas gratuito (OpenStreetMap) solo al momento de enviar. Devuelve un nombre, y no se guarda nada, ni aquí ni allá.",
+                    data5: "Tu nombre de usuario de Pi aparece en el mensaje si has iniciado sesión.",
+                    data6: "Sin anuncios, sin vender datos y sin historial de ubicación guardado por nosotros.",
+                    data7: "Puedes borrar todo del teléfono con el botón de borrar en los ajustes.",
+                    inviteTitle: "Invita a tu familia",
+                    inviteHint: "Dos pasos: preparar un mensaje con el enlace de la app y luego enviarlo.",
+                    inviteStep1: "Paso 1 de 2: prepara el mensaje",
+                    inviteStep2: "Paso 2 de 2: envíalo",
+                    invitePrep: "Preparar la invitación",
+                    inviteMsg1: "Quiero que estés conmigo en esto: la app SOS Global. Si me pasa algo, un toque te envía mi ubicación por Telegram.",
+                    inviteMsg2: "Instálala desde este enlace, y vincula Telegram dentro de la app para que mis mensajes lleguen solo a ti.",
+                    inviteWa: "WhatsApp",
+                    inviteSms: "SMS",
+                    inviteCopy: "Copiar",
+                    inviteCopied: "Mensaje copiado",
+                    inviteCopyFail: "No se pudo copiar. Inténtalo otra vez.",
+                    setupMiss: "Falta",
+                    setupDone: "Hecho",
+                    setupTest: "Envía una prueba para saber que el mensaje llega",
+                    tgNoticeLink: "Si vinculas Telegram desde la app, tus mensajes llegan solo a tu cuenta.",
+                    priv5: "Si vinculas Telegram desde la app, tus mensajes llegan solo a tu cuenta, no al grupo del dueño de la app."
+                }
+            };
+            for (var lg in MORE2) {
+                if (!I18N[lg]) continue;
+                for (var k in MORE2[lg]) {
+                    if (Object.prototype.hasOwnProperty.call(MORE2[lg], k)) I18N[lg][k] = MORE2[lg][k];
+                }
+            }
+        })();
+
         /* ---------------- Pi ---------------- */
         var PiApp = { inited: false, auth: null, busy: false };
 
@@ -3712,12 +4242,28 @@
                 var hel = $(helpKeys[hk]);
                 if (hel) hel.textContent = t(helpKeys[hk]);
             }
-            var privKeys = ["privacyTitle", "priv1", "priv2", "priv3", "priv4"];
+            var privKeys = ["privacyTitle", "priv1", "priv2", "priv3", "priv4", "priv5"];
             for (var pk = 0; pk < privKeys.length; pk++) {
                 var pel = $(privKeys[pk]);
                 if (pel) pel.textContent = t(privKeys[pk]);
             }
             renderTgNotice();
+            if ($("btnGeoTest")) $("btnGeoTest").textContent = t("geoTest");
+            if ($("btnBigSms")) $("btnBigSms").textContent = t("smsBig");
+            if ($("hotHint")) $("hotHint").textContent = t("hotHint");
+            if ($("lblCountry")) $("lblCountry").textContent = t("lblCountry");
+            if ($("inviteTitle")) $("inviteTitle").textContent = t("inviteTitle");
+            if ($("inviteHint")) $("inviteHint").textContent = t("inviteHint");
+            if ($("btnInvitePrep")) $("btnInvitePrep").textContent = t("invitePrep");
+            if ($("btnInviteWa")) $("btnInviteWa").textContent = t("inviteWa");
+            if ($("btnInviteSms")) $("btnInviteSms").textContent = t("inviteSms");
+            if ($("btnInviteCopy")) $("btnInviteCopy").textContent = t("inviteCopy");
+            if ($("btnDataGo")) $("btnDataGo").textContent = t("dataTitle");
+            if ($("inviteStep") && $("inviteBox") && $("inviteBox").hidden) $("inviteStep").textContent = t("inviteStep1");
+            renderHotlines();
+            renderTg();
+            dataPage();
+            smsFallbackState();
             if ($("setupTitle")) $("setupTitle").textContent = t("setupTitle");
             if ($("btnSetupHide")) $("btnSetupHide").textContent = t("setupHide");
             if ($("btnTestAlert")) $("btnTestAlert").textContent = t("testBtn");
@@ -3843,6 +4389,21 @@
             $("btnImSafe").addEventListener("click", imSafe);
             $("btnSafeUndo").addEventListener("click", undoImSafe);
             $("tgNoticeOk").addEventListener("click", closeTgNotice);
+            if ($("btnGeoTest")) $("btnGeoTest").addEventListener("click", testGeo);
+            if ($("countrySel")) $("countrySel").addEventListener("change", function () {
+                state.country = this.value;
+                saveState();
+                renderHotlines();
+            });
+            if ($("btnBigSms")) $("btnBigSms").addEventListener("click", bigSms);
+            if ($("btnTgOpen")) $("btnTgOpen").addEventListener("click", tgOpen);
+            if ($("btnTgCheck")) $("btnTgCheck").addEventListener("click", tgCheck);
+            if ($("btnInvitePrep")) $("btnInvitePrep").addEventListener("click", invitePrep);
+            if ($("btnInviteWa")) $("btnInviteWa").addEventListener("click", function () { inviteShare("wa"); });
+            if ($("btnInviteSms")) $("btnInviteSms").addEventListener("click", function () { inviteShare("sms"); });
+            if ($("btnInviteCopy")) $("btnInviteCopy").addEventListener("click", function () { inviteShare("copy"); });
+            window.addEventListener("online", smsFallbackState);
+            window.addEventListener("offline", smsFallbackState);
             $("btnOpenNear").addEventListener("click", function () {
                 Near.open = !Near.open;
                 renderChooseRows();
