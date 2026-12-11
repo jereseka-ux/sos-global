@@ -1485,7 +1485,12 @@
            browser itself: Pi Browser puts itself in the user agent and adds the native bridge. */
         function inPiBrowser() {
             try { if (/PiBrowser|Pi Browser/i.test(String(navigator.userAgent || ""))) return true; } catch (e) {}
-            try { if (window.Pi && typeof window.Pi.nativeFeaturesList === "function") return true; } catch (e) {}
+            try {
+                if (window.Pi && typeof window.Pi.nativeFeaturesList === "function") {
+                    var f = window.Pi.nativeFeaturesList();
+                    if (f && typeof f === "object" && Object.keys(f).length > 0) return true;
+                }
+            } catch (e) {}
             return false;
         }
 
@@ -4386,7 +4391,7 @@
 
         function initPi() {
             PiApp.outside = !inPiBrowser();
-            if (!window.Pi || PiApp.outside) {
+            if (!window.Pi) {
                 PiApp.missing = true;
                 refreshPiBadge();
                 setPiStatus("piBrowserOnly");
@@ -4407,7 +4412,7 @@
         }
 
         function piSignIn() {
-            if (!PiApp.inited || PiApp.outside || !window.Pi) {
+            if (!window.Pi) {
                 PiApp.missing = true;
                 refreshPiBadge();
                 setPiStatus("piBrowserOnly");
@@ -4415,17 +4420,24 @@
                 toast(t("piBrowserOnly"));
                 return Promise.resolve(null);
             }
+            if (!PiApp.inited) {
+                setPiStatus("piSignInFail");
+                renderIdentity();
+                toast(t("piSignInFail"));
+                return Promise.resolve(null);
+            }
+            var waitMs = PiApp.outside ? 8000 : 45000;
             return new Promise(function (resolve) {
                 var settled = false;
                 var timer = setTimeout(function () {
                     if (settled) return;
                     settled = true;
                     refreshPiBadge();
-                    setPiStatus("piSignInTimeout");
+                    setPiStatus(PiApp.outside ? "piBrowserOnly" : "piSignInTimeout");
                     renderIdentity();
-                    toast(t("piSignInTimeout"));
+                    toast(t(PiApp.outside ? "piBrowserOnly" : "piSignInTimeout"));
                     resolve(null);
-                }, 45000);
+                }, waitMs);
                 function finish(auth) {
                     if (settled) return;
                     settled = true;
@@ -4435,9 +4447,9 @@
                 function failed() {
                     PiApp.auth = null;
                     refreshPiBadge();
-                    setPiStatus("piSignInFail");
+                    setPiStatus(PiApp.outside ? "piBrowserOnly" : "piSignInFail");
                     renderIdentity();
-                    toast(t("piSignInFail"));
+                    toast(t(PiApp.outside ? "piBrowserOnly" : "piSignInFail"));
                     finish(null);
                 }
                 try {
@@ -4458,7 +4470,7 @@
 
         function donate() {
             if (PiApp.busy) return;
-            if (!PiApp.inited || PiApp.outside || !window.Pi) { setPiStatus("piBrowserOnly"); toast(t("piBrowserOnly")); return; }
+            if (!PiApp.inited || !window.Pi) { setPiStatus("piBrowserOnly"); toast(t("piBrowserOnly")); return; }
             var go = function () {
                 PiApp.busy = true;
                 var amount = state.donateAmount;
