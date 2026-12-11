@@ -146,6 +146,7 @@ if (envp) {
 try { probe.host = new URL(envp.url).host; } catch (e) { probe.host = "unparseable"; }
 const nonce = String(Date.now());
 const ops = [
+{ name: "ping", path: "/ping", method: "GET" },
 { name: "raw_set_nx_first", path: "/", method: "POST", json: ["SET", "sos:probe:" + nonce, "1", "EX", "20", "NX"] },
 { name: "raw_set_nx_second", path: "/", method: "POST", json: ["SET", "sos:probe:" + nonce, "1", "EX", "20", "NX"] },
 { name: "raw_set_nx_pipe_key", path: "/", method: "POST", json: ["SET", "sos:dedup:" + nonce + ":silent|t|||nofix", "1", "EX", "20", "NX"] },
