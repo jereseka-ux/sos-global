@@ -139,5 +139,32 @@ out.link_count = list.length;
 out.link_count = null;
 }
 
+// Live store probe: the exact commands the alert path issues, with the raw answers.
+const probe = { host: null, ops: [] };
+const envp = kvEnv();
+if (envp) {
+try { probe.host = new URL(envp.url).host; } catch (e) { probe.host = "unparseable"; }
+const ops = [
+{ name: "ping", path: "/ping", method: "GET" },
+{ name: "get", path: "/get/sos%3Aprobe%3Akey", method: "GET" },
+{ name: "incr", path: "/incr/sos%3Aprobe%3Aincr", method: "POST" },
+{ name: "set_ex", path: "/set/sos%3Aprobe%3Aex/1?EX=20", method: "POST" },
+{ name: "set_nx_ex", path: "/set/sos%3Aprobe%3Anx/1?NX=true&EX=20", method: "POST" },
+{ name: "set_nx_ex_pipe_key", path: "/set/sos%3Aprobe%3A%7C%7C%7Cnofix/1?NX=true&EX=20", method: "POST" }
+];
+for (const o of ops) {
+try {
+const r = await fetch(envp.url + o.path, { method: o.method, headers: { Authorization: "Bearer " + envp.token } });
+const text = await r.text();
+probe.ops.push({ op: o.name, status: r.status, body: String(text).slice(0, 300) });
+} catch (e) {
+probe.ops.push({ op: o.name, status: null, body: "fetch_failed: " + String((e && e.message) || e).slice(0, 160) });
+}
+}
+} else {
+probe.host = "no_store_env";
+}
+out.store_probe = probe;
+
 return res.status(200).json(out);
 }
