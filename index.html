@@ -2447,6 +2447,7 @@
                     lat: hasFix ? Number(f.lat) : null,
                     lng: hasFix ? Number(f.lng) : null,
                     accuracy: hasFix && f.acc ? Math.round(f.acc) : null,
+                    fixTs: hasFix && f.ts ? Number(f.ts) : null,
                     ts: Date.now()
                 };
                 sendAlert(body).then(function (d) {
