@@ -226,14 +226,11 @@
         [data-theme="dark"] .overlay-cancel { color: #fecaca; border-color: #ef4444; }
 
         .tg-notice {
-            position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 600;
-            display: flex; align-items: flex-end; justify-content: center; padding: 10px;
-            pointer-events: none;
+            display: block; padding: 0; margin: 14px 0 0;
         }
         .tg-notice[hidden] { display: none; }
         .tg-notice-card {
-            pointer-events: auto;
-            width: 100%; max-width: 430px; max-height: 46vh; overflow-y: auto;
+            width: 100%; max-width: none;
             background: var(--card-bg); color: var(--text-color);
             border-radius: 18px; padding: 16px; text-align: start;
             border: 1px solid rgba(148, 163, 184, 0.35);
@@ -598,6 +595,15 @@
             </div>
         </div>
 
+    <div class="tg-notice" id="tgNotice" hidden role="region" aria-labelledby="tgNoticeTitle">
+        <div class="tg-notice-card">
+            <h2 id="tgNoticeTitle">قبل ما تبدأ</h2>
+            <p class="tg-notice-body" id="tgNoticeBody" dir="auto"></p>
+            <p class="tg-notice-tr" id="tgNoticeLink" dir="auto"></p>
+            <button class="tg-notice-ok" id="tgNoticeOk" type="button">فهمت، كمّل</button>
+        </div>
+    </div>
+
         <div class="section-card alarm-panel" id="alarmPanel" hidden>
             <h3><svg class="ico h3-ico" aria-hidden="true"><use href="#i-siren"></use></svg><span id="alarmTitle">الإنذار شغال</span></h3>
             <div class="alarm-timer" id="alarmTimer"></div>
@@ -835,14 +841,6 @@
         <button class="overlay-cancel" id="ovCancel" type="button"></button>
     </div>
 
-    <div class="tg-notice" id="tgNotice" hidden role="region" aria-labelledby="tgNoticeTitle">
-        <div class="tg-notice-card">
-            <h2 id="tgNoticeTitle">قبل ما تبدأ</h2>
-            <p class="tg-notice-body" id="tgNoticeBody" dir="auto"></p>
-            <p class="tg-notice-tr" id="tgNoticeLink" dir="auto"></p>
-            <button class="tg-notice-ok" id="tgNoticeOk" type="button">فهمت، كمّل</button>
-        </div>
-    </div>
 
     <div class="toast" id="toast" hidden></div>
 
