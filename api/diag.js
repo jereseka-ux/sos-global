@@ -144,10 +144,11 @@ const probe = { host: null, ops: [] };
 const envp = kvEnv();
 if (envp) {
 try { probe.host = new URL(envp.url).host; } catch (e) { probe.host = "unparseable"; }
+const nonce = String(Date.now());
 const ops = [
-{ name: "raw_set_nx_first", path: "/", method: "POST", json: ["SET", "sos:probe:raw", "1", "EX", "20", "NX"] },
-{ name: "raw_set_nx_second", path: "/", method: "POST", json: ["SET", "sos:probe:raw", "1", "EX", "20", "NX"] },
-{ name: "raw_set_nx_other_key", path: "/", method: "POST", json: ["SET", "sos:probe:raw2", "1", "EX", "20", "NX"] },
+{ name: "raw_set_nx_first", path: "/", method: "POST", json: ["SET", "sos:probe:" + nonce, "1", "EX", "20", "NX"] },
+{ name: "raw_set_nx_second", path: "/", method: "POST", json: ["SET", "sos:probe:" + nonce, "1", "EX", "20", "NX"] },
+{ name: "raw_set_nx_pipe_key", path: "/", method: "POST", json: ["SET", "sos:dedup:" + nonce + ":silent|t|||nofix", "1", "EX", "20", "NX"] },
 { name: "q_nx_bare", path: "/set/sos%3Aprobe%3Aq1/1?NX", method: "POST" },
 { name: "q_nx_empty_ex", path: "/set/sos%3Aprobe%3Aq2/1?NX=&EX=20", method: "POST" },
 { name: "q_nx_true_only", path: "/set/sos%3Aprobe%3Aq3/1?NX=true", method: "POST" }
