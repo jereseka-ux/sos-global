@@ -23,6 +23,7 @@ const requests = [];
 const relayHits = [];
 let relayMode = "ok";
 let storeFailOp = "";
+let storeFailRawSet = false;
 let msgId = 100;
 
 function kvGetRaw(k) {
@@ -58,6 +59,23 @@ function mockFetch(url, opts = {}) {
   // Upstash-style store
   if (u.startsWith("http://store.test")) {
     const p = new URL(u).pathname;
+    if (p === "/" && opts.body) {
+      let cmd = null;
+      try { cmd = JSON.parse(opts.body); } catch (e) { cmd = null; }
+      if (!Array.isArray(cmd)) return reply(400, { error: "ERR bad request" });
+      const opc = String(cmd[0] || "").toUpperCase();
+      if (opc !== "SET") return reply(404, { error: "unknown_command" });
+      if (storeFailRawSet) return reply(400, { error: "ERR syntax error" });
+      const rkey = String(cmd[1]);
+      const rval = String(cmd[2]);
+      const rest = cmd.slice(3).map((x) => String(x).toUpperCase());
+      const rnx = rest.indexOf("NX") !== -1;
+      const exIdx = rest.indexOf("EX");
+      const rex = exIdx === -1 ? 0 : Number(cmd[3 + exIdx + 1]);
+      if (rnx && kvGetRaw(rkey) !== null) return reply(200, { result: null });
+      kv.set(rkey, { v: rval, exp: rex ? Date.now() + rex * 1000 : 0 });
+      return reply(200, { result: "OK" });
+    }
     const parts = p.split("/").filter(Boolean);
     const op = parts[0];
     const key = decodeURIComponent(parts[1] || "");
@@ -388,14 +406,17 @@ r = await call(alert, { headers: ALICE, body: { mode: "silent", via: "tap", lat:
 check("the sending deployment never forwards", relayHits.length === hitsBeforeSender, relayHits.length);
 check("the sending deployment sends directly", r.body.sent === true, r);
 
-// a store that fails at the duplicate check must not be reported as a duplicate
+// a store that cannot do the duplicate check must not silence the alert
+for (const k of [...kv.keys()]) if (k.indexOf("sos:rl:uid-alice") === 0 || k.indexOf("sos:dedup:uid-alice") === 0) kv.delete(k);
 const bodyOnce = { mode: "silent", via: "tap", lat: 30.81, lng: 31.81, accuracy: 8, fixTs: Date.now() };
-storeFailOp = "set";
+storeFailRawSet = true;
 const sendsBeforeStore = sends.length;
 r = await call(alert, { headers: ALICE, body: bodyOnce });
-check("a store error at the duplicate check says store_unavailable", r.body.sent === false && r.body.reason === "store_unavailable", r);
-check("a store error at the duplicate check sends nothing", sends.length === sendsBeforeStore, sends.length);
-storeFailOp = "";
+check("a store error at the duplicate check still sends the alert", r.body.sent === true, r);
+check("the degraded send still reaches telegram", sends.length === sendsBeforeStore + 1, sends.length);
+check("the degraded send is recorded as degraded", String(kvGetRaw("sos:last:alert") || "").indexOf("dedup") !== -1, kvGetRaw("sos:last:alert"));
+storeFailRawSet = false;
+for (const k of [...kv.keys()]) if (k.indexOf("sos:rl:uid-alice") === 0 || k.indexOf("sos:dedup:uid-alice") === 0) kv.delete(k);
 
 // a real duplicate is named as one
 r = await call(alert, { headers: ALICE, body: bodyOnce });

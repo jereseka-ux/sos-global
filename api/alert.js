@@ -55,11 +55,17 @@ return null;
 
 // Three answers, because "the key already exists" and "the store did not answer"
 // are different facts and must not be reported to the user as the same thing.
+// The command is sent as a command list: the query form `?NX=true&EX=20` is rejected by
+// this store with "ERR syntax error", and a dedup check that always fails blocks every alert.
 async function kvSetNXResult(key, value, ttlSeconds) {
 const env = kvEnv();
 if (!env) return "error";
 try {
-const r = await fetch(env.url + "/set/" + encodeURIComponent(key) + "/" + encodeURIComponent(value) + "?NX=true&EX=" + Math.round(ttlSeconds), { method: "POST", headers: { Authorization: "Bearer " + env.token } });
+const r = await fetch(env.url + "/", {
+method: "POST",
+headers: { Authorization: "Bearer " + env.token, "Content-Type": "application/json" },
+body: JSON.stringify(["SET", key, value, "EX", String(Math.round(ttlSeconds)), "NX"])
+});
 if (!r.ok) return "error";
 const j = await r.json();
 if (!j || typeof j !== "object" || j.error) return "error";
@@ -285,19 +291,23 @@ await recordOutcome("delivery_off", "switch", who.uid);
 return res.status(200).json({ ok: false, sent: false, reason: "delivery_off" });
 }
 
-// Rate limit per verified identity. A store that does not answer is not a pass.
+// Rate limit per verified identity. This is spam protection, not a safety gate: if the
+// store cannot count, the alert still goes out and the degradation is recorded. Losing an
+// emergency alert to a cache error is worse than one extra message.
+let degraded = "";
 const bucket = Math.floor(Date.now() / (RATE_WINDOW_S * 1000));
 const rlKey = "sos:rl:" + who.uid + ":" + bucket;
 const rlRaw = await kvPost("/incr/" + encodeURIComponent(rlKey));
 if (rlRaw === null || rlRaw === undefined || !Number.isFinite(Number(rlRaw))) {
-await recordOutcome("store_unavailable", "rate_limit", who.uid);
-return res.status(200).json({ ok: false, sent: false, reason: "store_unavailable" });
-}
+degraded = "rate_limit";
+await recordOutcome("store_degraded", "rate_limit", who.uid);
+} else {
 const hits = Number(rlRaw);
 if (hits === 1) await kvPost("/expire/" + encodeURIComponent(rlKey) + "/" + (RATE_WINDOW_S * 2));
 if (hits > RATE_LIMIT) {
 await recordOutcome("rate_limited", "rate_limit", who.uid);
 return res.status(200).json({ ok: false, sent: false, reason: "rate_limited" });
+}
 }
 
 // Dedup: the same alert from the same identity inside a short window goes out once.
@@ -309,10 +319,12 @@ body.safe === true ? "s" : "",
 body.cancel === true ? "c" : "",
 coords ? coords.lat.toFixed(3) + "," + coords.lng.toFixed(3) : "nofix"
 ].join("|");
+// Dedup is best effort too: "this key already exists" is a real duplicate, but a store
+// that cannot answer is not proof of one, and must not silence an alert.
 const dedup = await kvSetNXResult(dedupKey, "1", DEDUP_WINDOW_S);
 if (dedup === "error") {
-await recordOutcome("store_unavailable", "dedup", who.uid);
-return res.status(200).json({ ok: false, sent: false, reason: "store_unavailable" });
+degraded = degraded ? degraded + "+dedup" : "dedup";
+await recordOutcome("store_degraded", "dedup", who.uid);
 }
 if (dedup === "exists") {
 await recordOutcome("duplicate", "dedup", who.uid);
@@ -334,7 +346,7 @@ await recordOutcome("delivery_failed", "telegram", who.uid);
 return res.status(200).json({ ok: false, sent: false, reason: "delivery_failed" });
 }
 const messageId = data.result && data.result.message_id ? data.result.message_id : null;
-await recordOutcome("sent", "telegram", who.uid);
+await recordOutcome("sent", degraded ? "telegram_after_" + degraded : "telegram", who.uid);
 return res.status(200).json({
 ok: true,
 sent: true,
