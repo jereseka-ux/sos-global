@@ -22,6 +22,7 @@ const sends = [];
 const requests = [];
 const relayHits = [];
 let relayMode = "ok";
+let storeFailOp = "";
 let msgId = 100;
 
 function kvGetRaw(k) {
@@ -60,6 +61,7 @@ function mockFetch(url, opts = {}) {
     const parts = p.split("/").filter(Boolean);
     const op = parts[0];
     const key = decodeURIComponent(parts[1] || "");
+    if (storeFailOp && op === storeFailOp) return reply(500, { error: "store_down" });
     if (op === "get") return reply(200, { result: kvGetRaw(key) });
     if (op === "set") {
       const val = decodeURIComponent(parts[2] || "");
@@ -385,6 +387,30 @@ const hitsBeforeSender = relayHits.length;
 r = await call(alert, { headers: ALICE, body: { mode: "silent", via: "tap", lat: 30.7, lng: 31.7, accuracy: 9, fixTs: Date.now() } });
 check("the sending deployment never forwards", relayHits.length === hitsBeforeSender, relayHits.length);
 check("the sending deployment sends directly", r.body.sent === true, r);
+
+// a store that fails at the duplicate check must not be reported as a duplicate
+const bodyOnce = { mode: "silent", via: "tap", lat: 30.81, lng: 31.81, accuracy: 8, fixTs: Date.now() };
+storeFailOp = "set";
+const sendsBeforeStore = sends.length;
+r = await call(alert, { headers: ALICE, body: bodyOnce });
+check("a store error at the duplicate check says store_unavailable", r.body.sent === false && r.body.reason === "store_unavailable", r);
+check("a store error at the duplicate check sends nothing", sends.length === sendsBeforeStore, sends.length);
+storeFailOp = "";
+
+// a real duplicate is named as one
+r = await call(alert, { headers: ALICE, body: bodyOnce });
+check("the first clean send goes out", r.body.sent === true, r);
+const sendsAfterFirst = sends.length;
+r = await call(alert, { headers: ALICE, body: bodyOnce });
+check("a real duplicate says duplicate", r.body.sent === false && r.body.reason === "duplicate", r);
+check("the duplicate refusal sends nothing", sends.length === sendsAfterFirst, sends.length);
+
+// the rate limit still refuses loudly
+let lastRl = null;
+for (let i = 0; i < 8; i++) {
+  lastRl = await call(alert, { headers: ALICE, body: { mode: "loud", via: "shake", lat: 30.9 + i / 1000, lng: 31.9 + i / 1000, accuracy: 8, fixTs: Date.now() } });
+}
+check("the rate limit refuses after six in a minute", lastRl.body.sent === false && lastRl.body.reason === "rate_limited", lastRl);
 
 console.log("\n" + pass + " passed, " + fail + " failed");
 console.log("telegram sends during the whole run: " + sends.length);

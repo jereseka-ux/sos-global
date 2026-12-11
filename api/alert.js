@@ -53,16 +53,36 @@ return null;
 }
 }
 
-async function kvSetNX(key, value, ttlSeconds) {
+// Three answers, because "the key already exists" and "the store did not answer"
+// are different facts and must not be reported to the user as the same thing.
+async function kvSetNXResult(key, value, ttlSeconds) {
 const env = kvEnv();
-if (!env) return false;
+if (!env) return "error";
 try {
 const r = await fetch(env.url + "/set/" + encodeURIComponent(key) + "/" + encodeURIComponent(value) + "?NX=true&EX=" + Math.round(ttlSeconds), { method: "POST", headers: { Authorization: "Bearer " + env.token } });
+if (!r.ok) return "error";
 const j = await r.json();
-return !!(j && j.result === "OK");
+if (!j || typeof j !== "object" || j.error) return "error";
+return j.result === "OK" ? "ok" : "exists";
 } catch (e) {
-return false;
+return "error";
 }
+}
+
+// Remembers the last outcome so an operator can read why a send was refused.
+// No token, no chat id, and only a short prefix of the identity.
+async function recordOutcome(reason, stage, uid) {
+try {
+const env = kvEnv();
+if (!env) return;
+const val = JSON.stringify({
+ ts: Date.now(),
+ reason: String(reason || ""),
+ stage: String(stage || ""),
+ uid: uid ? String(uid).slice(0, 6) : ""
+});
+await fetch(env.url + "/set/sos%3Alast%3Aalert/" + encodeURIComponent(val) + "?EX=86400", { method: "POST", headers: { Authorization: "Bearer " + env.token } });
+} catch (e) {}
 }
 
 function cleanBidi(str) {
@@ -244,32 +264,39 @@ return forwardAlert(req, res, body);
 
 const who = await verifyIdentity(req);
 if (!who) {
+await recordOutcome("no_identity", "identity", "");
 return res.status(401).json({ ok: false, sent: false, reason: "no_identity" });
 }
 
 if (!kvEnv()) {
+await recordOutcome("store_unavailable", "store_env", who.uid);
 return res.status(200).json({ ok: false, sent: false, reason: "store_unavailable" });
 }
 
 const chatId = await kvGet("sos:uid:" + who.uid + ":chat");
 if (!chatId) {
+await recordOutcome("not_linked", "link_lookup", who.uid);
 return res.status(200).json({ ok: false, sent: false, reason: "not_linked" });
 }
 
 const token = process.env.TELEGRAM_BOT_TOKEN || "";
 if (String(process.env.TELEGRAM_DELIVERY || "").toLowerCase() !== "on" || !token) {
+await recordOutcome("delivery_off", "switch", who.uid);
 return res.status(200).json({ ok: false, sent: false, reason: "delivery_off" });
 }
 
-// Rate limit per verified identity.
+// Rate limit per verified identity. A store that does not answer is not a pass.
 const bucket = Math.floor(Date.now() / (RATE_WINDOW_S * 1000));
 const rlKey = "sos:rl:" + who.uid + ":" + bucket;
-const hits = Number(await kvPost("/incr/" + encodeURIComponent(rlKey)));
-if (!Number.isFinite(hits)) {
+const rlRaw = await kvPost("/incr/" + encodeURIComponent(rlKey));
+if (rlRaw === null || rlRaw === undefined || !Number.isFinite(Number(rlRaw))) {
+await recordOutcome("store_unavailable", "rate_limit", who.uid);
 return res.status(200).json({ ok: false, sent: false, reason: "store_unavailable" });
 }
+const hits = Number(rlRaw);
 if (hits === 1) await kvPost("/expire/" + encodeURIComponent(rlKey) + "/" + (RATE_WINDOW_S * 2));
 if (hits > RATE_LIMIT) {
+await recordOutcome("rate_limited", "rate_limit", who.uid);
 return res.status(200).json({ ok: false, sent: false, reason: "rate_limited" });
 }
 
@@ -282,8 +309,13 @@ body.safe === true ? "s" : "",
 body.cancel === true ? "c" : "",
 coords ? coords.lat.toFixed(3) + "," + coords.lng.toFixed(3) : "nofix"
 ].join("|");
-const fresh = await kvSetNX(dedupKey, "1", DEDUP_WINDOW_S);
-if (!fresh) {
+const dedup = await kvSetNXResult(dedupKey, "1", DEDUP_WINDOW_S);
+if (dedup === "error") {
+await recordOutcome("store_unavailable", "dedup", who.uid);
+return res.status(200).json({ ok: false, sent: false, reason: "store_unavailable" });
+}
+if (dedup === "exists") {
+await recordOutcome("duplicate", "dedup", who.uid);
 return res.status(200).json({ ok: false, sent: false, reason: "duplicate" });
 }
 
@@ -298,14 +330,18 @@ body: JSON.stringify({ chat_id: String(chatId), text: text })
 let data = null;
 try { data = await r.json(); } catch (e) { data = null; }
 if (!r.ok || !data || data.ok !== true) {
+await recordOutcome("delivery_failed", "telegram", who.uid);
 return res.status(200).json({ ok: false, sent: false, reason: "delivery_failed" });
 }
+const messageId = data.result && data.result.message_id ? data.result.message_id : null;
+await recordOutcome("sent", "telegram", who.uid);
 return res.status(200).json({
 ok: true,
 sent: true,
-message_id: data.result && data.result.message_id ? data.result.message_id : null
+message_id: messageId
 });
 } catch (e) {
+await recordOutcome("delivery_failed", "telegram_fetch", who.uid);
 return res.status(200).json({ ok: false, sent: false, reason: "delivery_failed" });
 }
 }

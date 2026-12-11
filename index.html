@@ -2202,6 +2202,8 @@
             store_unavailable: "failStoreDown",
             delivery_failed: "failDeliveryFailed",
             relay_unavailable: "failRelay",
+            duplicate: "failDuplicate",
+            rate_limited: "failRateLimited",
             no_net: "failNoNet"
         };
         /* An earlier identical alert already reached the chat. */
@@ -3739,6 +3741,8 @@
                     testSending: "بجرب...",
                     testOk: "وصلت على حسابك. بص على تيليجرام.",
                     testFail: "مابعتتش. جرّب تاني.",
+                    failDuplicate: "نفس الرسالة دي اتبعتت قبل كده بشوية، فمش هنبعتها تاني.",
+                    failRateLimited: "بعتها كتير في وقت قصير. استنى دقيقة وجرب تاني.",
                     addHomeNote: "لو عايزة التطبيق على الشاشة الرئيسية: من قايمة المتصفح اختاري إضافة إلى الشاشة الرئيسية. لو مش لاقيها، يبقى Pi Browser مش بيسمح بيها.",
                     capHigh: "دوسة طويلة 1.2 ثانية = الإنذار العالي: صوت مستمر لحد ما تدوس أنا بخير (بحد أقصى 3 دقايق) + اهتزاز + نبض الكارت.",
                     shakeNote: "لو هزّيت الموبايل هزّة قوية، استغاثة صامتة تبدأ لوحدها من غير صوت ولا اهتزاز. بيشتغل والتطبيق مفتوح قدامك بس.",
@@ -3822,6 +3826,8 @@
                     testSending: "Sending...",
                     testOk: "It arrived on your account. Check Telegram.",
                     testFail: "Not sent. Try again.",
+                    failDuplicate: "This same alert went out moments ago, so it was not sent twice.",
+                    failRateLimited: "Too many alerts in a short time. Wait a minute and try again.",
                     addHomeNote: "To put the app on your home screen: open the browser menu and choose Add to Home screen. If you do not see it, Pi Browser does not allow it.",
                     capHigh: "A long press of 1.2 seconds = the loud alarm: sound that keeps going until you press I'm safe (3 minutes max), with vibration and the card pulsing.",
                     shakeNote: "A strong shake starts a silent alert on its own, with no sound and no vibration. Works only while the app is open in front of you.",
@@ -3897,6 +3903,8 @@
                     ,testSending: "Envoi..."
                     ,testOk: "C'est arrivé sur votre compte. Regardez Telegram."
                     ,testFail: "Non envoyé. Réessayez."
+                    ,failDuplicate: "Cette même alerte vient de partir, donc elle n'a pas été renvoyée."
+                    ,failRateLimited: "Trop d'alertes en peu de temps. Attendez une minute et réessayez."
                     ,addHomeNote: "Pour mettre l'application sur l'écran d'accueil : menu du navigateur, puis Ajouter à l'écran d'accueil. Si vous ne le voyez pas, Pi Browser ne le permet pas."
                     ,capHigh: "Un appui long de 1,2 seconde = l'alarme sonore : un son continu jusqu'à ce que vous appuyiez sur Je vais bien (3 minutes max), avec vibration et la carte qui pulse."
                     ,shakeNote: "Une secousse forte lance une alerte silencieuse, sans son ni vibration. Fonctionne uniquement avec l'application ouverte devant vous."
@@ -3942,6 +3950,8 @@
                     ,testSending: "Enviando..."
                     ,testOk: "Llegó a tu cuenta. Mira Telegram."
                     ,testFail: "No enviado. Vuelve a intentar."
+                    ,failDuplicate: "Esta misma alerta acaba de salir, así que no se envió dos veces."
+                    ,failRateLimited: "Demasiadas alertas en poco tiempo. Espera un minuto y vuelve a intentar."
                     ,addHomeNote: "Para poner la app en la pantalla de inicio: menú del navegador y Añadir a pantalla de inicio. Si no aparece, Pi Browser no lo permite."
                     ,capHigh: "Un toque largo de 1,2 segundos = la alarma con sonido: sonido continuo hasta que pulses Estoy bien (3 minutos máximo), con vibración y la tarjeta que pulsa."
                     ,shakeNote: "Una sacudida fuerte lanza una alerta silenciosa, sin sonido ni vibración. Solo funciona con la app abierta delante de ti."
