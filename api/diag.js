@@ -145,16 +145,18 @@ const envp = kvEnv();
 if (envp) {
 try { probe.host = new URL(envp.url).host; } catch (e) { probe.host = "unparseable"; }
 const ops = [
-{ name: "ping", path: "/ping", method: "GET" },
-{ name: "get", path: "/get/sos%3Aprobe%3Akey", method: "GET" },
-{ name: "incr", path: "/incr/sos%3Aprobe%3Aincr", method: "POST" },
-{ name: "set_ex", path: "/set/sos%3Aprobe%3Aex/1?EX=20", method: "POST" },
-{ name: "set_nx_ex", path: "/set/sos%3Aprobe%3Anx/1?NX=true&EX=20", method: "POST" },
-{ name: "set_nx_ex_pipe_key", path: "/set/sos%3Aprobe%3A%7C%7C%7Cnofix/1?NX=true&EX=20", method: "POST" }
+{ name: "raw_set_nx_first", path: "/", method: "POST", json: ["SET", "sos:probe:raw", "1", "EX", "20", "NX"] },
+{ name: "raw_set_nx_second", path: "/", method: "POST", json: ["SET", "sos:probe:raw", "1", "EX", "20", "NX"] },
+{ name: "raw_set_nx_other_key", path: "/", method: "POST", json: ["SET", "sos:probe:raw2", "1", "EX", "20", "NX"] },
+{ name: "q_nx_bare", path: "/set/sos%3Aprobe%3Aq1/1?NX", method: "POST" },
+{ name: "q_nx_empty_ex", path: "/set/sos%3Aprobe%3Aq2/1?NX=&EX=20", method: "POST" },
+{ name: "q_nx_true_only", path: "/set/sos%3Aprobe%3Aq3/1?NX=true", method: "POST" }
 ];
 for (const o of ops) {
 try {
-const r = await fetch(envp.url + o.path, { method: o.method, headers: { Authorization: "Bearer " + envp.token } });
+const h = { Authorization: "Bearer " + envp.token };
+if (o.json) h["Content-Type"] = "application/json";
+const r = await fetch(envp.url + o.path, { method: o.method, headers: h, body: o.json ? JSON.stringify(o.json) : undefined });
 const text = await r.text();
 probe.ops.push({ op: o.name, status: r.status, body: String(text).slice(0, 300) });
 } catch (e) {
