@@ -3467,19 +3467,8 @@
         function loadNearby(force) {
             var cat = catByKey(Near.cat);
             if (!cat) return;
-            var f = state.lastFix;
-            if (!f) {
-                Near.pending = true;
-                setNearStatus(t("nearLocating"));
-                requestFix();
-                return;
-            }
-            if (!force && Date.now() - f.ts > 120000) {
-                Near.pending = true;
-                setNearStatus(t("nearLocating"));
-                requestFix();
-                return;
-            }
+            // The maps search needs no coordinates from us, so a missing or old fix no longer
+            // blocks the screen. It opens the same link whether or not the phone has a fix.
             Near.busy = true;
             $("nearList").textContent = "";
             setNearStatus(t("nearMapsHint"));
