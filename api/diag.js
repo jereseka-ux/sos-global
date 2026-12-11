@@ -170,5 +170,28 @@ probe.host = "no_store_env";
 }
 out.store_probe = probe;
 
+// Pi API key: a fingerprint, never the value, plus one harmless read-only call.
+const piKey = String(process.env.PI_API_KEY || "");
+const PI_BASE = String(process.env.PI_API_BASE || "https://api.minepi.com");
+out.pi = {
+key_present: !!piKey,
+key_len: piKey.length,
+key_sha12: piKey ? crypto.createHash("sha256").update(piKey).digest("hex").slice(0, 12) : null,
+api_base: PI_BASE
+};
+if (piKey && String((req.query && req.query.pi) || "") === "1") {
+const probeId = "sosglobal-probe-" + Date.now();
+try {
+const r = await fetch(PI_BASE + "/v2/payments/" + encodeURIComponent(probeId), {
+headers: { Authorization: "Key " + piKey }
+});
+let body = null;
+try { body = await r.text(); } catch (e) { body = null; }
+out.pi.probe = { payment_id: probeId, status: r.status, body: body ? String(body).slice(0, 300) : null };
+} catch (e) {
+out.pi.probe = { payment_id: probeId, error: String((e && e.message) || e).slice(0, 200) };
+}
+}
+
 return res.status(200).json(out);
 }
