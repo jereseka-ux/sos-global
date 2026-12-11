@@ -4367,6 +4367,13 @@
             if (e) e.textContent = key ? t(key) : "";
         }
 
+        function piSay(key) {
+            var st = $("piStatus");
+            var already = PiApp.statusKey === key && st && (st.textContent || "").trim() === t(key);
+            setPiStatus(key);
+            if (!already) toast(t(key));
+        }
+
         function refreshPiBadge() {
             var u = (PiApp.auth && PiApp.auth.user && PiApp.auth.user.username) ? PiApp.auth.user.username : "";
             if (u) { setPiBadge(u); return; }
@@ -4417,7 +4424,7 @@
                 refreshPiBadge();
                 setPiStatus("piBrowserOnly");
                 renderIdentity();
-                toast(t("piBrowserOnly"));
+                piSay("piBrowserOnly");
                 return Promise.resolve(null);
             }
             if (!PiApp.inited) {
@@ -4433,9 +4440,8 @@
                     if (settled) return;
                     settled = true;
                     refreshPiBadge();
-                    setPiStatus(PiApp.outside ? "piBrowserOnly" : "piSignInTimeout");
+                    piSay(PiApp.outside ? "piBrowserOnly" : "piSignInTimeout");
                     renderIdentity();
-                    toast(t(PiApp.outside ? "piBrowserOnly" : "piSignInTimeout"));
                     resolve(null);
                 }, waitMs);
                 function finish(auth) {
@@ -4447,9 +4453,8 @@
                 function failed() {
                     PiApp.auth = null;
                     refreshPiBadge();
-                    setPiStatus(PiApp.outside ? "piBrowserOnly" : "piSignInFail");
+                    piSay(PiApp.outside ? "piBrowserOnly" : "piSignInFail");
                     renderIdentity();
-                    toast(t(PiApp.outside ? "piBrowserOnly" : "piSignInFail"));
                     finish(null);
                 }
                 try {
