@@ -1,52 +1,68 @@
-// One call that prepares the bot for per-user linking:
-// reads the bot username (for the t.me link) and points the webhook at this deployment.
-// The webhook host comes from Vercel's own environment, never from the request.
+// Operator-only webhook registration. Requires OPERATOR_SECRET in the environment and a
+// matching x-operator-secret header, plus a fixed canonical webhook URL and the webhook
+// secret. Nothing here reports or accepts a public caller.
 
-const TELEGRAM_API = "https://api.telegram.org";
+const TELEGRAM_API = process.env.TELEGRAM_API_BASE || "https://api.telegram.org";
 
-function kvReady() {
-const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || "";
-const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "";
-return !!(url && token);
+import crypto from "node:crypto";
+
+function sameSecret(got, want) {
+const a = Buffer.from(String(got || ""), "utf8");
+const b = Buffer.from(String(want || ""), "utf8");
+if (a.length !== b.length || a.length === 0) return false;
+try { return crypto.timingSafeEqual(a, b); } catch (e) { return false; }
 }
 
 export default async function handler(req, res) {
-try {
-res.setHeader("Cache-Control", "no-store");
-} catch (e) {}
+try { res.setHeader("Cache-Control", "no-store"); } catch (e) {}
 
-const token = process.env.TELEGRAM_BOT_TOKEN || "";
+if (req.method !== "POST") {
+return res.status(405).json({ ok: false, reason: "method_not_allowed" });
+}
+
+const operator = String(process.env.OPERATOR_SECRET || "");
+if (!operator) {
+return res.status(403).json({ ok: false, reason: "operator_not_configured" });
+}
+const got = req.headers && (req.headers["x-operator-secret"] || req.headers["X-Operator-Secret"]);
+if (!sameSecret(got, operator)) {
+return res.status(401).json({ ok: false, reason: "not_operator" });
+}
+
+const token = String(process.env.TELEGRAM_BOT_TOKEN || "");
+const webhookSecret = String(process.env.TELEGRAM_WEBHOOK_SECRET || "");
+const webhookUrl = String(process.env.TELEGRAM_WEBHOOK_URL || "");
+
 if (!token) return res.status(200).json({ ok: false, reason: "no_token" });
+if (!webhookSecret) return res.status(200).json({ ok: false, reason: "no_webhook_secret" });
+if (!/^https:\/\/[^\s]+$/.test(webhookUrl)) return res.status(200).json({ ok: false, reason: "no_webhook_url" });
 
-let username = "";
-let webhook = "";
 try {
-const me = await fetch(TELEGRAM_API + "/bot" + token + "/getMe").then(function (r) { return r.json(); });
-if (me && me.ok && me.result) username = me.result.username || "";
-} catch (e) {}
-
-const host = String(
-process.env.VERCEL_PROJECT_PRODUCTION_URL ||
-process.env.VERCEL_URL ||
-"sos-global-main.vercel.app"
-).trim();
-
-if (host) {
-webhook = "https://" + host + "/api/telegram-webhook";
-const body = { url: webhook, allowed_updates: ["message"] };
-const secret = process.env.TELEGRAM_WEBHOOK_SECRET || "";
-if (secret) body.secret_token = secret;
-try {
-const j = await fetch(TELEGRAM_API + "/bot" + token + "/setWebhook", {
+const set = await fetch(TELEGRAM_API + "/bot" + token + "/setWebhook", {
 method: "POST",
 headers: { "Content-Type": "application/json" },
-body: JSON.stringify(body)
-}).then(function (r) { return r.json(); });
-if (!j || j.ok !== true) webhook = "";
-} catch (e) {
-webhook = "";
-}
+body: JSON.stringify({
+url: webhookUrl,
+secret_token: webhookSecret,
+allowed_updates: ["message"],
+drop_pending_updates: true
+})
+});
+const setData = await set.json().catch(function () { return null; });
+if (!set.ok || !setData || setData.ok !== true) {
+return res.status(200).json({ ok: false, reason: "set_webhook_failed" });
 }
 
-return res.status(200).json({ ok: !!username, username: username, webhook: webhook, store: kvReady() });
+const info = await fetch(TELEGRAM_API + "/bot" + token + "/getWebhookInfo");
+const infoData = await info.json().catch(function () { return null; });
+const result = infoData && infoData.result ? infoData.result : {};
+return res.status(200).json({
+ok: true,
+webhook: String(result.url || ""),
+pending_update_count: Number(result.pending_update_count || 0),
+last_error_date: result.last_error_date || null
+});
+} catch (e) {
+return res.status(200).json({ ok: false, reason: "telegram_unreachable" });
+}
 }

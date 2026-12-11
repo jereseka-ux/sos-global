@@ -1,18 +1,21 @@
-// SOS Global alert relay.
-// Reads TELEGRAM_BOT_TOKEN from the Vercel project environment and sends the alert
-// to the chat that belongs to this user, falling back to TELEGRAM_CHAT_ID.
-// The token is never returned in a response, a log or an error message.
-// The area name comes from a free OpenStreetMap lookup. That lookup is a read only:
-// nothing is stored, here or at the service, and it never blocks or fails the alert.
+// SOS Global alert relay, fail-closed build.
+//
+// Rules this file follows:
+// - The caller must prove a Pi identity server side (GET /v2/me with their access token).
+// - The message goes to the Telegram chat that this identity paired with itself, and nowhere else.
+//   There is no shared group, no fallback recipient and no "send to the owner" path.
+// - If anything is missing (identity, store, pairing, config, delivery switch, Telegram), the
+//   response says sent:false with a reason, and nothing is delivered.
+// - Coordinates are validated here. The map link is built from those validated numbers.
+//   No external place lookup is made, ever.
+// - Per-user rate limit and a short dedup window.
 
-const TELEGRAM_API = "https://api.telegram.org";
-const NOMINATIM = "https://nominatim.openstreetmap.org/reverse";
-const GEO_USER_AGENT = "SOSGlobal/1.0 (https://sos-global-main.vercel.app)";
-const GEO_TIMEOUT_MS = 1200;
+const PI_API = process.env.PI_API_BASE || "https://api.minepi.com";
+const TELEGRAM_API = process.env.TELEGRAM_API_BASE || "https://api.telegram.org";
 
-// Area names, kept in this warm instance only. Nothing is written to any store.
-const geoCache = new Map();
-let lastGeoCall = 0;
+const RATE_LIMIT = 6;          // alerts per user per minute
+const RATE_WINDOW_S = 60;
+const DEDUP_WINDOW_S = 20;     // identical alert inside this window is not sent twice
 
 function kvEnv() {
 const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || "";
@@ -24,13 +27,35 @@ async function kvGet(key) {
 const env = kvEnv();
 if (!env) return null;
 try {
-const r = await fetch(env.url + "/get/" + encodeURIComponent(key), {
-headers: { Authorization: "Bearer " + env.token }
-});
+const r = await fetch(env.url + "/get/" + encodeURIComponent(key), { headers: { Authorization: "Bearer " + env.token } });
 const j = await r.json();
 return j && j.result !== undefined && j.result !== null ? String(j.result) : null;
 } catch (e) {
 return null;
+}
+}
+
+async function kvPost(path) {
+const env = kvEnv();
+if (!env) return null;
+try {
+const r = await fetch(env.url + path, { method: "POST", headers: { Authorization: "Bearer " + env.token } });
+const j = await r.json();
+return j ? j.result : null;
+} catch (e) {
+return null;
+}
+}
+
+async function kvSetNX(key, value, ttlSeconds) {
+const env = kvEnv();
+if (!env) return false;
+try {
+const r = await fetch(env.url + "/set/" + encodeURIComponent(key) + "/" + encodeURIComponent(value) + "?NX=true&EX=" + Math.round(ttlSeconds), { method: "POST", headers: { Authorization: "Bearer " + env.token } });
+const j = await r.json();
+return !!(j && j.result === "OK");
+} catch (e) {
+return false;
 }
 }
 
@@ -39,14 +64,11 @@ return String(str).replace(/[\u200e\u200f\u061c]/g, "").trim();
 }
 
 function fmtTime(ts) {
-const d = new Date(Number.isFinite(Number(ts)) ? Number(ts) : Date.now());
+const n = Number(ts);
+const d = new Date(Number.isFinite(n) && n > 0 ? n : Date.now());
 try {
-const date = new Intl.DateTimeFormat("ar-EG", {
-timeZone: "Africa/Cairo", day: "numeric", month: "long", year: "numeric"
-}).format(d);
-const time = new Intl.DateTimeFormat("ar-EG", {
-timeZone: "Africa/Cairo", hour: "numeric", minute: "2-digit"
-}).format(d);
+const date = new Intl.DateTimeFormat("ar-EG", { timeZone: "Africa/Cairo", day: "numeric", month: "long", year: "numeric" }).format(d);
+const time = new Intl.DateTimeFormat("ar-EG", { timeZone: "Africa/Cairo", hour: "numeric", minute: "2-digit" }).format(d);
 return cleanBidi(date + "، " + time);
 } catch (e) {
 return d.toISOString();
@@ -69,14 +91,26 @@ return "من التطبيق";
 }
 }
 
-// Age of the position we are about to print, in whole minutes. The app sends
-// fixTs (when the device got that fix); an older app build sends only ts.
+// -90..90 / -180..180, numbers only, no strings that look like numbers.
+function validCoords(lat, lng) {
+if (typeof lat !== "number" || typeof lng !== "number") return null;
+if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+if (lat === 0 && lng === 0) return null;
+return { lat: lat, lng: lng };
+}
+
+function mapLink(lat, lng) {
+return "https://www.google.com/maps/search/?api=1&query=" + lat.toFixed(6) + "," + lng.toFixed(6);
+}
+
+// Age of the fix in whole minutes, or null when the timestamp is missing or not believable.
 function fixAgeMinutes(body) {
 const fixTs = Number(body.fixTs);
-if (Number.isFinite(fixTs) && fixTs > 0) return Math.max(0, Math.round((Date.now() - fixTs) / 60000));
-const sentTs = Number(body.ts);
-if (Number.isFinite(sentTs) && sentTs > 0) return Math.max(0, Math.round((Date.now() - sentTs) / 60000));
-return null;
+if (!Number.isFinite(fixTs) || fixTs <= 0) return null;
+const ageMs = Date.now() - fixTs;
+if (ageMs < -120000) return null;
+return Math.max(0, Math.round(ageMs / 60000));
 }
 
 function ageLabel(mins) {
@@ -90,58 +124,7 @@ const days = Math.round(hours / 24);
 return days === 1 ? "من يوم" : "من " + days + " أيام";
 }
 
-function areaFromAddress(a) {
-if (!a || typeof a !== "object") return "";
-function pick(keys) {
-for (let i = 0; i < keys.length; i++) {
-const v = a[keys[i]];
-if (typeof v === "string" && v.trim()) return v.trim();
-}
-return "";
-}
-const near = pick(["neighbourhood", "suburb", "quarter", "city_district", "village", "town", "hamlet", "residential"]);
-const city = pick(["city", "town", "municipality", "county", "state_district", "state", "governorate"]);
-const parts = [];
-if (near) parts.push(near);
-if (city && city !== near) parts.push(city);
-return parts.join("، ");
-}
-
-// One lookup, short timeout, one call per second at most. Any problem returns ""
-// and the alert goes out with the coordinates exactly as before.
-async function geocodeArea(lat, lng) {
-const key = lat.toFixed(3) + "," + lng.toFixed(3);
-if (geoCache.has(key)) return geoCache.get(key);
-const now = Date.now();
-if (now - lastGeoCall < 1000) return "";
-lastGeoCall = now;
-const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-const timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, GEO_TIMEOUT_MS);
-try {
-const url = NOMINATIM +
-"?format=jsonv2&lat=" + encodeURIComponent(lat.toFixed(5)) +
-"&lon=" + encodeURIComponent(lng.toFixed(5)) +
-"&zoom=14&addressdetails=1&accept-language=ar";
-const r = await fetch(url, {
-headers: { "User-Agent": GEO_USER_AGENT, "Accept-Language": "ar" },
-signal: ctrl ? ctrl.signal : undefined
-});
-if (!r.ok) return "";
-const j = await r.json();
-const area = areaFromAddress(j && j.address);
-if (area) {
-if (geoCache.size > 200) geoCache.clear();
-geoCache.set(key, area);
-}
-return area;
-} catch (e) {
-return "";
-} finally {
-clearTimeout(timer);
-}
-}
-
-async function buildText(body) {
+function buildText(body, who) {
 const loud = String(body.mode) === "loud";
 const isTest = body.test === true;
 const isUpdate = body.update === true;
@@ -161,38 +144,22 @@ lines.push("تحديث موقع أثناء الإنذار");
 lines.push(loud ? "إنذار بصوت عال" : "استغاثة صامتة");
 }
 if (!isTest && !isUpdate && !isSafe && !isCancel) lines.push("الطريقة: " + viaLabel(body.via));
-const rawUser = typeof body.username === "string" ? body.username.trim().replace(/^@+/, "") : "";
-lines.push("المستخدم: " + (rawUser ? "@" + rawUser : "مش مسجّل دخول بـ Pi"));
+lines.push("المستخدم: " + (who ? "@" + who : "حساب Pi موثّق"));
 
 if (!isCancel) {
-const lat = Number(body.lat);
-const lng = Number(body.lng);
-const hasFix =
-body.lat !== null && body.lat !== undefined && body.lat !== "" &&
-body.lng !== null && body.lng !== undefined && body.lng !== "" &&
-Number.isFinite(lat) && Number.isFinite(lng);
-
-if (hasFix) {
+const coords = validCoords(body.lat, body.lng);
+if (coords) {
 const ageMin = fixAgeMinutes(body);
-// A fix older than two minutes is the last known place, not the current one.
 const asLastKnown = isSafe || (ageMin !== null && ageMin >= 2);
-const place = await geocodeArea(lat, lng);
-const coords = lat.toFixed(6) + ", " + lng.toFixed(6);
-if (place) {
-lines.push(asLastKnown
-? "آخر مكان معروف: " + place + (ageMin !== null ? "، " + ageLabel(ageMin) : "")
-: "المكان: " + place);
+const point = coords.lat.toFixed(6) + ", " + coords.lng.toFixed(6);
+if (asLastKnown) {
+lines.push("آخر مكان معروف: " + point + (ageMin !== null ? "، " + ageLabel(ageMin) : "، عمر القراءة مش معروف"));
 } else {
-lines.push(asLastKnown
-? "آخر مكان معروف: " + coords + (ageMin !== null ? "، " + ageLabel(ageMin) : "")
-: "الإحداثيات: " + coords);
+lines.push("الإحداثيات: " + point + (ageMin === null ? "، عمر القراءة مش معروف" : ""));
 }
 const acc = Number(body.accuracy);
 if (Number.isFinite(acc) && acc > 0) lines.push("الدقة: " + Math.round(acc) + " متر");
-const link = typeof body.mapsUrl === "string" && /^https:\/\//i.test(body.mapsUrl)
-? body.mapsUrl
-: "https://maps.google.com/?q=" + lat.toFixed(6) + "," + lng.toFixed(6);
-lines.push("الخريطة: " + link);
+lines.push("الخريطة: " + mapLink(coords.lat, coords.lng));
 } else {
 lines.push("الإحداثيات: لسه مش متحددة");
 }
@@ -202,15 +169,22 @@ lines.push("الوقت: " + fmtTime(body.ts));
 return lines.join("\n");
 }
 
-// The chat that belongs to this device. Once a user is linked their alert goes
-// to their own chat and nowhere else; the shared group is only the fallback.
-async function chatFor(body) {
-const code = typeof body.link === "string" ? body.link.trim().toUpperCase() : "";
-if (code && /^[A-Z0-9]{4,32}$/.test(code)) {
-const chatId = await kvGet("sos:link:" + code);
-if (chatId) return String(chatId);
+async function verifyIdentity(req) {
+const header = String(req.headers && (req.headers.authorization || req.headers.Authorization) || "");
+const m = header.match(/^Bearer\s+([A-Za-z0-9._\-]{10,4096})$/);
+if (!m) return null;
+try {
+const r = await fetch(PI_API + "/v2/me", { headers: { Authorization: "Bearer " + m[1] } });
+if (!r.ok) return null;
+const me = await r.json();
+if (!me || typeof me !== "object") return null;
+const uid = typeof me.uid === "string" ? me.uid : (typeof me.user && typeof me.user.uid === "string" ? me.user.uid : "");
+if (!uid) return null;
+const username = typeof me.username === "string" ? me.username : (me.user && typeof me.user.username === "string" ? me.user.username : "");
+return { uid: uid, username: username };
+} catch (e) {
+return null;
 }
-return String(process.env.TELEGRAM_CHAT_ID || "");
 }
 
 export default async function handler(req, res) {
@@ -219,47 +193,79 @@ res.setHeader("Cache-Control", "no-store");
 } catch (e) {}
 
 if (req.method !== "POST") {
-return res.status(405).json({ ok: false, reason: "method_not_allowed" });
+return res.status(405).json({ ok: false, sent: false, reason: "method_not_allowed" });
 }
 
-const token = process.env.TELEGRAM_BOT_TOKEN;
-if (!token) {
-return res.status(200).json({ ok: false, reason: "not_configured" });
-}
-
-try {
 let body = req.body;
 if (typeof body === "string") {
 try { body = JSON.parse(body); } catch (e) { body = {}; }
 }
 if (!body || typeof body !== "object") body = {};
 
-const chatId = await chatFor(body);
-if (!chatId) {
-return res.status(200).json({ ok: false, reason: "not_configured" });
+const who = await verifyIdentity(req);
+if (!who) {
+return res.status(401).json({ ok: false, sent: false, reason: "no_identity" });
 }
 
-const text = await buildText(body);
+if (!kvEnv()) {
+return res.status(200).json({ ok: false, sent: false, reason: "store_unavailable" });
+}
 
+const chatId = await kvGet("sos:uid:" + who.uid + ":chat");
+if (!chatId) {
+return res.status(200).json({ ok: false, sent: false, reason: "not_linked" });
+}
+
+const token = process.env.TELEGRAM_BOT_TOKEN || "";
+if (String(process.env.TELEGRAM_DELIVERY || "").toLowerCase() !== "on" || !token) {
+return res.status(200).json({ ok: false, sent: false, reason: "delivery_off" });
+}
+
+// Rate limit per verified identity.
+const bucket = Math.floor(Date.now() / (RATE_WINDOW_S * 1000));
+const rlKey = "sos:rl:" + who.uid + ":" + bucket;
+const hits = Number(await kvPost("/incr/" + encodeURIComponent(rlKey)));
+if (!Number.isFinite(hits)) {
+return res.status(200).json({ ok: false, sent: false, reason: "store_unavailable" });
+}
+if (hits === 1) await kvPost("/expire/" + encodeURIComponent(rlKey) + "/" + (RATE_WINDOW_S * 2));
+if (hits > RATE_LIMIT) {
+return res.status(200).json({ ok: false, sent: false, reason: "rate_limited" });
+}
+
+// Dedup: the same alert from the same identity inside a short window goes out once.
+const coords = validCoords(body.lat, body.lng);
+const dedupKey = "sos:dedup:" + who.uid + ":" + [
+String(body.mode || ""),
+body.test === true ? "t" : "",
+body.safe === true ? "s" : "",
+body.cancel === true ? "c" : "",
+coords ? coords.lat.toFixed(3) + "," + coords.lng.toFixed(3) : "nofix"
+].join("|");
+const fresh = await kvSetNX(dedupKey, "1", DEDUP_WINDOW_S);
+if (!fresh) {
+return res.status(200).json({ ok: false, sent: false, reason: "duplicate" });
+}
+
+const text = buildText(body, who.username);
+
+try {
 const r = await fetch(TELEGRAM_API + "/bot" + token + "/sendMessage", {
 method: "POST",
 headers: { "Content-Type": "application/json" },
-body: JSON.stringify({ chat_id: chatId, text: text })
+body: JSON.stringify({ chat_id: String(chatId), text: text })
 });
-
 let data = null;
 try { data = await r.json(); } catch (e) { data = null; }
-
 if (!r.ok || !data || data.ok !== true) {
-const desc = data && typeof data.description === "string" ? data.description.slice(0, 200) : "";
-return res.status(200).json({ ok: false, reason: "telegram_error", status: r.status, description: desc });
+return res.status(200).json({ ok: false, sent: false, reason: "delivery_failed" });
 }
-
 return res.status(200).json({
 ok: true,
+sent: true,
 message_id: data.result && data.result.message_id ? data.result.message_id : null
 });
 } catch (e) {
-return res.status(200).json({ ok: false, reason: "request_failed" });
+return res.status(200).json({ ok: false, sent: false, reason: "delivery_failed" });
 }
 }

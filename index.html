@@ -429,6 +429,23 @@
             padding: 4px 6px; -webkit-tap-highlight-color: transparent;
         }
         .nav-item span:first-child { font-size: 1.1rem; }
+        .alert-fail {
+            position: sticky;
+            top: 0;
+            z-index: 60;
+            background: #fff1f0;
+            border: 2px solid #d92d20;
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin: 0 0 12px;
+            box-shadow: 0 6px 18px rgba(217, 45, 32, 0.18);
+        }
+        .alert-fail-title { margin: 0 0 6px; font-weight: 800; color: #b42318; font-size: 1.02rem; }
+        .alert-fail-body { margin: 0; color: #7a271a; line-height: 1.7; }
+        [data-theme="dark"] .alert-fail { background: #3b0d0c; border-color: #f97066; }
+        [data-theme="dark"] .alert-fail-title { color: #ffb4ab; }
+        [data-theme="dark"] .alert-fail-body { color: #ffd9d5; }
+
     </style>
 </head>
 <body data-theme="light">
@@ -466,6 +483,16 @@
         <symbol id="i-bus" viewBox="0 0 24 24"><rect x="4" y="3.6" width="16" height="13" rx="3"/><path d="M4 10.4h16"/><path d="M8 16.6v1.8M16 16.6v1.8"/><path d="M7.4 13.4h1.4M15.2 13.4h1.4"/></symbol>
     </svg>
     <div class="container">
+
+        <div class="alert-fail" id="alertFail" hidden role="alert" aria-live="assertive">
+            <p class="alert-fail-title" id="alertFailTitle">الرسالة مابعتتش</p>
+            <p class="alert-fail-body" id="alertFailBody"></p>
+            <div class="row" style="margin-top:8px;">
+                <button class="action-btn small red" id="alertFailCall" type="button">اتصل بالطوارئ</button>
+                <button class="action-btn small" id="alertFailSms" type="button">ابعت SMS</button>
+                <button class="action-btn small grey" id="alertFailHide" type="button">تمام</button>
+            </div>
+        </div>
 
         <header id="sec-home">
             <div class="app-title">
@@ -744,12 +771,14 @@
         <div class="section-card" id="sec-tg">
             <h3><span id="tgTitle">اربط تيليجرام</span></h3>
             <p class="hint" id="tgHint"></p>
-            <div class="tg-code-box">
+            <button class="action-btn green" id="btnTgStart" type="button">اعمل كود ربط</button>
+            <div class="tg-code-box" id="tgCodeBox" hidden style="margin-top:10px;">
                 <span class="hint" id="tgCodeLabel">كودك</span>
                 <span class="tg-code" id="tgCode" dir="ltr">—</span>
+                <span class="hint" id="tgCodeNote"></span>
             </div>
             <div class="row" style="margin-top:10px;">
-                <button class="action-btn small green" id="btnTgOpen" type="button">افتح تيليجرام</button>
+                <button class="action-btn small green" id="btnTgOpen" type="button" hidden>افتح تيليجرام</button>
                 <button class="action-btn small grey" id="btnTgCheck" type="button">تحقق</button>
             </div>
             <p class="hint" id="tgStatus" style="margin-top:8px;"></p>
@@ -851,7 +880,7 @@
                 alarmEnded: "الإنذار خلص. لسه محتاج تبعت رسالة لحد.",
                 imSafe: "أنا بخير — وقّف الإنذار",
                 tgNoticeTitle: "قبل ما تبدأ",
-                tgNoticeBody: "في النسخة دي، رسالة الطوارئ بتروح جروب واحد بيديره صاحب التطبيق، مش جروب بيختاره كل مستخدم.",
+                tgNoticeBody: "في النسخة دي، رسالة الطوارئ مش بتروح لأي حد غير الحساب اللي انت ربطته بنفسك على تيليجرام. لو لسه مربطتش، مش هتتبعت لأي حد، والتطبيق هيقولك إنها مابعتتش.",
                 tgNoticeOk: "فهمت، كمّل",
                 safeSent: "بعتنالهم رسالة إنك بخير مع آخر مكان معروف.",
                 safeUndo: "دوسة بالغلط؟",
@@ -941,7 +970,7 @@
                 alarmEnded: "The alarm has ended. You still need to send a message.",
                 imSafe: "I'm safe - stop the alarm",
                 tgNoticeTitle: "Before you start",
-                tgNoticeBody: "In this version, the emergency message goes to one single group run by the app owner, not a group each user chooses.",
+                tgNoticeBody: "In this version the emergency message goes to no one except the Telegram account you link yourself. If you have not linked yet, nothing is sent and the app tells you so.",
                 tgNoticeOk: "Understood, continue",
                 safeSent: "We told them you are fine, with your last known location.",
                 safeUndo: "Pressed by mistake?",
@@ -1031,7 +1060,7 @@
                 alarmEnded: "L'alarme est finie. Vous devez encore envoyer un message.",
                 imSafe: "Je vais bien - arrêter l'alarme",
                 tgNoticeTitle: "Avant de commencer",
-                tgNoticeBody: "Dans cette version, le message d'urgence arrive à un seul groupe géré par le propriétaire de l'application, et non à un groupe choisi par chaque utilisateur.",
+                tgNoticeBody: "Dans cette version, le message d'urgence ne va à personne sauf au compte Telegram que vous liez vous-même. Si vous n'avez rien lié, rien n'est envoyé et l'app vous le dit.",
                 tgNoticeOk: "Compris, continuer",
                 safeSent: "Nous leur avons dit que vous allez bien, avec votre dernière position connue.",
                 safeUndo: "Appui par erreur ?",
@@ -1121,7 +1150,7 @@
                 alarmEnded: "La alarma terminó. Aún tienes que enviar un mensaje.",
                 imSafe: "Estoy bien - detener la alarma",
                 tgNoticeTitle: "Antes de empezar",
-                tgNoticeBody: "En esta versión, el mensaje de emergencia llega a un solo grupo administrado por el dueño de la app, no a un grupo que elija cada usuario.",
+                tgNoticeBody: "En esta versión el mensaje de emergencia no va a nadie salvo a la cuenta de Telegram que vincules tú mismo. Si aún no vinculaste, no se envía nada y la app te lo dice.",
                 tgNoticeOk: "Entendido, continuar",
                 safeSent: "Les dijimos que estás bien, con tu última ubicación conocida.",
                 safeUndo: "¿Pulsaste sin querer?",
@@ -2159,10 +2188,66 @@
             return "https://maps.google.com/?q=" + Number(fix.lat).toFixed(6) + "," + Number(fix.lng).toFixed(6);
         }
 
-        /* Sends the alert to /api/alert, which relays it to Telegram.
-           Fire and forget: no sound, no vibration, no UI, and any failure is silent. */
+        /* Sends the alert to /api/alert, which relays it to the caller's own linked Telegram chat.
+           Fail closed: when the server cannot confirm who is calling, or there is no linked chat,
+           nothing is delivered and the screen says so in plain words.
+           Still no sound, no vibration and no change to the alarm. */
         var AlertNet = { pending: false, mode: "", via: "", ts: 0 };
         var Queue = { items: [] };
+
+        var FAIL_KEYS = {
+            no_identity: "failNoIdentity",
+            not_linked: "failNotLinked",
+            delivery_off: "failDeliveryOff",
+            store_unavailable: "failStoreDown",
+            delivery_failed: "failDeliveryFailed",
+            no_net: "failNoNet"
+        };
+        /* An earlier identical alert already reached the chat. */
+        var SOFT_REASONS = { duplicate: true, rate_limited: true };
+        var LastFailReason = "";
+
+        function authToken() {
+            return (PiApp.auth && typeof PiApp.auth.accessToken === "string") ? PiApp.auth.accessToken : "";
+        }
+
+        function authHeaders(extra) {
+            var h = extra || {};
+            var tok = authToken();
+            if (tok) h.Authorization = "Bearer " + tok;
+            return h;
+        }
+
+        function alertFailure(reason) {
+            LastFailReason = String(reason || "");
+            try {
+                var box = $("alertFail");
+                if (!box) return;
+                if ($("alertFailTitle")) $("alertFailTitle").textContent = t("failTitle");
+                if ($("alertFailBody")) $("alertFailBody").textContent = t(FAIL_KEYS[LastFailReason] || "failDeliveryFailed");
+                if ($("alertFailCall")) $("alertFailCall").textContent = t("failCall");
+                if ($("alertFailSms")) $("alertFailSms").textContent = t("failSms");
+                if ($("alertFailHide")) $("alertFailHide").textContent = t("failHide");
+                box.hidden = false;
+            } catch (e) {}
+        }
+
+        function hideAlertFailure() {
+            LastFailReason = "";
+            var box = $("alertFail");
+            if (box) box.hidden = true;
+        }
+
+        /* Keeps the last alert honest: never shows "sent" when the server said otherwise. */
+        function noteMainAlert(reason, sent) {
+            try {
+                if (!state.lastAlert) return;
+                state.lastAlert.sent = !!sent;
+                state.lastAlert.reason = sent ? "" : String(reason || "");
+                saveState();
+                renderLastAlert();
+            } catch (e) {}
+        }
 
         function postAlert(mode, via, fix) {
             try {
@@ -2181,21 +2266,24 @@
                     lng: hasFix ? Number(f.lng) : null,
                     accuracy: hasFix && f.acc ? Math.round(f.acc) : null,
                     fixTs: hasFix && f.ts ? Number(f.ts) : null,
-                    mapsUrl: hasFix ? mapsLink(f) : "",
-                    username: piName() || "",
-                    link: tgCode(),
                     ts: Date.now()
                 };
-                sendOrQueue(body);
+                sendOrQueue(body, true);
             } catch (e) {}
         }
 
         function sendAlert(body) {
             return fetch("/api/alert", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: authHeaders({ "Content-Type": "application/json" }),
                 body: JSON.stringify(body),
                 keepalive: true
+            }).then(function (r) {
+                return r.json().then(function (d) {
+                    return (d && typeof d === "object") ? d : { ok: false, sent: false, reason: "delivery_failed" };
+                }, function () {
+                    return { ok: false, sent: false, reason: "delivery_failed" };
+                });
             });
         }
 
@@ -2219,10 +2307,19 @@
             } catch (e) { Queue.items = []; }
         }
 
-        function sendOrQueue(body) {
-            sendAlert(body).then(function (r) {
-                if (r && !r.ok) queueAlert(body);
-            }).catch(function () { queueAlert(body); });
+        function sendOrQueue(body, isMainAlert) {
+            sendAlert(body).then(function (d) {
+                var sent = !!(d && d.sent === true);
+                var reason = (d && d.reason) ? String(d.reason) : "";
+                if (isMainAlert) noteMainAlert(reason, sent);
+                if (sent) { hideAlertFailure(); return; }
+                if (SOFT_REASONS[reason]) return;
+                alertFailure(reason || "delivery_failed");
+            }).catch(function () {
+                if (isMainAlert) noteMainAlert("no_net", false);
+                queueAlert(body);
+                alertFailure("no_net");
+            });
         }
 
         function flushQueue() {
@@ -2236,8 +2333,11 @@
                 if (Queue.items.length) flushQueue();
                 return;
             }
-            sendAlert(body).then(function (r) {
-                if (r && r.ok) {
+            sendAlert(body).then(function (d) {
+                var reason = (d && d.reason) ? String(d.reason) : "";
+                var done = !!(d && (d.sent === true || SOFT_REASONS[reason] ||
+                    reason === "no_identity" || reason === "not_linked" || reason === "delivery_off"));
+                if (done) {
                     Queue.items.shift();
                     saveQueue();
                     if (Queue.items.length) flushQueue();
@@ -2258,12 +2358,9 @@
                     lng: hasFix ? Number(f.lng) : null,
                     accuracy: hasFix && f.acc ? Math.round(f.acc) : null,
                     fixTs: hasFix && f.ts ? Number(f.ts) : null,
-                    mapsUrl: hasFix ? mapsLink(f) : "",
-                    username: piName() || "",
-                    link: tgCode(),
                     ts: Date.now()
                 };
-                sendOrQueue(body);
+                sendOrQueue(body, false);
                 requestFix(true);
             } catch (e) {}
         }
@@ -2282,12 +2379,9 @@
                     lng: hasFix ? Number(f.lng) : null,
                     accuracy: hasFix && f.acc ? Math.round(f.acc) : null,
                     fixTs: hasFix && f.ts ? Number(f.ts) : null,
-                    mapsUrl: hasFix ? mapsLink(f) : "",
-                    username: piName() || "",
-                    link: tgCode(),
                     ts: Date.now()
                 };
-                sendOrQueue(body);
+                sendOrQueue(body, false);
             } catch (e) {}
         }
 
@@ -2350,23 +2444,21 @@
                     lat: hasFix ? Number(f.lat) : null,
                     lng: hasFix ? Number(f.lng) : null,
                     accuracy: hasFix && f.acc ? Math.round(f.acc) : null,
-                    mapsUrl: hasFix ? mapsLink(f) : "",
-                    username: piName() || "",
-                    link: tgCode(),
                     ts: Date.now()
                 };
-                sendAlert(body).then(function (r) {
-                    return r.json().then(function (d) {
-                        if (d && d.ok === true) {
-                            if (st) st.textContent = t("testOk");
-                            state.tested = true;
-                            saveState();
-                            renderSetup();
-                        } else if (st) {
-                            st.textContent = t("testFail");
-                        }
-                    });
-                }).catch(function () { if (st) st.textContent = t("testFail"); });
+                sendAlert(body).then(function (d) {
+                    if (d && d.sent === true) {
+                        if (st) st.textContent = t("testOk");
+                        state.tested = true;
+                        saveState();
+                        renderSetup();
+                        hideAlertFailure();
+                    } else {
+                        var reason = (d && d.reason) ? String(d.reason) : "delivery_failed";
+                        if (st) st.textContent = t(FAIL_KEYS[reason] || "testFail");
+                        if (!SOFT_REASONS[reason]) alertFailure(reason);
+                    }
+                }).catch(function () { if (st) st.textContent = t("failNoNet"); });
             } catch (e) {
                 if (st) st.textContent = t("testFail");
             }
@@ -2477,7 +2569,8 @@
             var tag = "";
             if (a.mode === "silent") tag = t("silentSuffix");
             else if (a.via === "voice") tag = t("voiceSuffix");
-            box.appendChild(el("div", "", t("lastAlertTitle") + tag + ": " + fmtTime(new Date(a.ts))));
+            var sentTag = (a.sent === true) ? (" " + t("lastSent")) : (a.sent === false ? (" " + t("lastNotSent")) : "");
+            box.appendChild(el("div", "", t("lastAlertTitle") + tag + ": " + fmtTime(new Date(a.ts)) + sentTag));
             if (a.lat !== null && a.lat !== undefined) {
                 box.appendChild(el("div", "geo-coords", "Lat " + fmtNum(a.lat) + " | Lng " + fmtNum(a.lng) + " (" + Math.round(a.acc) + " " + t("unitMeter") + ")"));
                 var link = "https://maps.google.com/?q=" + Number(a.lat).toFixed(6) + "," + Number(a.lng).toFixed(6);
@@ -2938,6 +3031,7 @@
 
         function setupItems() {
             return [
+                { key: "setupLink", done: state.tgLinked === true, goto: "sec-tg" },
                 { key: "setupGeo", done: !!(state.lastFix && state.lastFix.ts), goto: "sec-gps" },
                 { key: "setupContacts", done: !!(state.contacts && state.contacts.length), goto: "sec-contacts" },
                 { key: "setupTest", done: state.tested === true, goto: "sec-settings" }
@@ -3057,49 +3151,92 @@
             return out;
         }
 
-        function tgCode() {
-            if (!state.tgCode) {
-                state.tgCode = makeTgCode();
-                saveState();
-            }
-            return state.tgCode;
-        }
+        var Pair = { code: "", until: 0, busy: false };
 
         function renderTg() {
             if (!$("tgCode")) return;
-            $("tgCode").textContent = tgCode();
             $("tgTitle").textContent = t("tgTitle");
             $("tgHint").textContent = t("tgHint");
             $("tgCodeLabel").textContent = t("tgCodeLabel");
-            $("btnTgOpen").textContent = t("tgOpen");
-            $("btnTgCheck").textContent = t("tgCheck");
+            if ($("tgCodeNote")) $("tgCodeNote").textContent = Pair.code ? t("tgCodeNote") : "";
+            if ($("btnTgStart")) {
+                $("btnTgStart").textContent = Pair.busy ? t("tgStartBusy") : t("tgStart");
+                $("btnTgStart").disabled = Pair.busy || !!Pair.code;
+            }
+            var box = $("tgCodeBox");
+            if (box) box.hidden = !Pair.code;
+            $("tgCode").textContent = Pair.code || "\u2014";
+            if ($("btnTgOpen")) $("btnTgOpen").hidden = !Pair.code;
+            if ($("btnTgCheck")) $("btnTgCheck").textContent = t("tgCheck");
             var st = $("tgStatus");
-            if (st) {
-                st.textContent = state.tgLinked ? t("tgLinked") : t("tgNotLinked");
-                st.className = state.tgLinked ? "hint tg-ok" : "hint";
+            if (!st) return;
+            if (!authToken()) {
+                st.textContent = t("tgNeedPi");
+                st.className = "hint";
+            } else if (state.tgLinked) {
+                st.textContent = t("tgLinked");
+                st.className = "hint tg-ok";
+            } else {
+                st.textContent = t("tgNotLinked");
+                st.className = "hint";
             }
         }
 
-        function tgOpen() {
-            var code = tgCode();
-            var url = "https://t.me/" + (state.botUser || TG_BOT_FALLBACK) + "?start=" + code;
-            try { window.open(url, "_blank"); } catch (e) { window.location.href = url; }
-            fetch("/api/telegram-setup").then(function (r) { return r.json(); }).then(function (d) {
-                if (d && d.username && d.username !== state.botUser) {
-                    state.botUser = d.username;
-                    saveState();
+        function tgStart() {
+            if (Pair.busy || Pair.code) return;
+            if (!authToken()) { toast(t("tgNeedPi")); renderTg(); return; }
+            Pair.busy = true;
+            renderTg();
+            fetch("/api/link-start", {
+                method: "POST",
+                headers: authHeaders({ "Content-Type": "application/json" }),
+                body: "{}"
+            }).then(function (r) { return r.json(); }).then(function (d) {
+                Pair.busy = false;
+                if (d && d.ok === true && d.code) {
+                    Pair.code = String(d.code);
+                    Pair.until = Date.now() + (Number(d.expires_in || 600) * 1000);
+                    if (d.bot) { state.botUser = String(d.bot); saveState(); }
+                    renderTg();
+                    tgOpen();
+                    return;
                 }
-            }).catch(function () {});
+                var reason = (d && d.reason) ? String(d.reason) : "";
+                var st = $("tgStatus");
+                renderTg();
+                if (st) {
+                    st.textContent = reason === "store_unavailable" ? t("tgNoStore") :
+                        (reason === "rate_limited" ? t("tgRateLimited") : t("tgCheckFail"));
+                }
+            }).catch(function () {
+                Pair.busy = false;
+                renderTg();
+                var st = $("tgStatus");
+                if (st) st.textContent = t("tgCheckFail");
+            });
+        }
+
+        function tgOpen() {
+            if (!Pair.code) { tgStart(); return; }
+            var url = "https://t.me/" + (state.botUser || TG_BOT_FALLBACK) + "?start=" + encodeURIComponent(Pair.code);
+            try { window.open(url, "_blank"); } catch (e) { window.location.href = url; }
         }
 
         function tgCheck() {
             var st = $("tgStatus");
+            if (!authToken()) { renderTg(); return; }
             if (st) { st.textContent = t("tgChecking"); st.className = "hint"; }
-            fetch("/api/link-status?code=" + encodeURIComponent(tgCode())).then(function (r) { return r.json(); }).then(function (d) {
+            fetch("/api/link-status", {
+                method: "POST",
+                headers: authHeaders({ "Content-Type": "application/json" }),
+                body: "{}"
+            }).then(function (r) { return r.json(); }).then(function (d) {
                 state.tgLinked = !!(d && d.linked);
+                if (state.tgLinked) { Pair.code = ""; Pair.until = 0; }
                 saveState();
                 renderTg();
-                if (!state.tgLinked && st && d && d.store === false) {
+                renderSetup();
+                if (!state.tgLinked && st && d && d.reason === "store_unavailable") {
                     st.textContent = t("tgNoStore");
                     st.className = "hint";
                 }
@@ -3584,10 +3721,10 @@
                     silentDotAria: "الاستغاثة الصامتة: افتح الرسالة",
                     setSilentNote: "دوسة عادية على الزرار الأحمر = استغاثة صامتة: مفيش صوت ولا اهتزاز ولا أي تغيير في الشاشة، والرسالة والموقع بيتجهزوا في الهدوء. دوسة طويلة 1.2 ثانية = الإنذار العالي زي الأول. بعد الاستغاثة الصامتة بتظهر نقطة صغيرة تحت على الشمال، دوس عليها تفتح الرسالة الجاهزة.",
                     privacyTitle: "الخصوصية",
-                    priv1: "في النسخة دي، رسالة الطوارئ بتروح جروب واحد بيديره صاحب التطبيق، مش جروب بيختاره كل مستخدم.",
-                    priv2: "مفيش أي حاجة تانية بتخرج من الموبايل. الموقع مش بيتسجل عند حد ولا بيتبعت لحد غير الجروب ده.",
-                    priv3: "تسجيل الدخول بـ Pi بيستخدم بس عشان التطبيق يعرف اسم المستخدم بتاعك.",
-                    priv4: "تقدر توقف الإرسال في أي وقت لو شلت بيانات الجروب من إعدادات المطور.",
+                    priv1: "في النسخة دي، رسالة الطوارئ مش بتروح لأي حد غير الحساب اللي انت ربطته بنفسك على تيليجرام. لو لسه مربطتش، مش هتتبعت لأي حد، والتطبيق هيقولك إنها مابعتتش.",
+                    priv2: "مفيش أي حاجة تانية بتخرج من الموبايل. الموقع مش بيتسجل عند حد، وبيتبعت بس في رسالة الطوارئ.",
+                    priv3: "تسجيل الدخول بـ Pi بيتستخدم عشان نتأكد مين انت، وكل حساب بيوصل رسايله هو بس.",
+                    priv4: "تقدر توقف الإرسال في أي وقت: ابعت /stop للبوت على تيليجرام.",
                     helpSilentTitle: "الاستغاثة الصامتة",
                     helpSilent1: "دوسة عادية على الزرار الأحمر = استغاثة صامتة: مفيش صوت ولا اهتزاز ولا أي تغيير في الشاشة.",
                     helpSilent2: "بعد الاستغاثة الصامتة بتظهر نقطة صغيرة تحت على الشمال، دوس عليها تفتح الرسالة الجاهزة.",
@@ -3596,11 +3733,11 @@
                     setupGeo: "اسمحي للتطبيق بالموقع",
                     setupContacts: "ضيفي رقم طوارئ واحد على الأقل",
                     setupPhrase: "كلمة السر الصوتية (أي كلمة تختارها)",
-                    setupTest: "اعملي تجربة إرسال للجروب",
+                    setupTest: "ابعت تجربة للرسالة عشان تتأكد إنها بتوصلك",
                     testBtn: "جرّب الإرسال",
                     testSending: "بجرب...",
-                    testOk: "وصلت. بصي على الجروب.",
-                    testFail: "مش عارف يبعت. راجع إعدادات تيليجرام في Vercel.",
+                    testOk: "وصلت على حسابك. بص على تيليجرام.",
+                    testFail: "مابعتتش. جرّب تاني.",
                     addHomeNote: "لو عايزة التطبيق على الشاشة الرئيسية: من قايمة المتصفح اختاري إضافة إلى الشاشة الرئيسية. لو مش لاقيها، يبقى Pi Browser مش بيسمح بيها.",
                     capHigh: "دوسة طويلة 1.2 ثانية = الإنذار العالي: صوت مستمر لحد ما تدوس أنا بخير (بحد أقصى 3 دقايق) + اهتزاز + نبض الكارت.",
                     shakeNote: "لو هزّيت الموبايل هزّة قوية، استغاثة صامتة تبدأ لوحدها من غير صوت ولا اهتزاز. بيشتغل والتطبيق مفتوح قدامك بس.",
@@ -3667,10 +3804,10 @@
                     silentDotAria: "Silent alert - open the message",
                     setSilentNote: "A normal tap on the red button fires a silent alert: no sound, no vibration, no change on the screen; the message and the location are prepared quietly. A long press of 1.2 seconds fires the loud alarm as before. After a silent alert a small dot appears at the bottom left; tap it to open the ready message.",
                     privacyTitle: "Privacy",
-                    priv1: "In this version, the emergency message goes to one single group run by the app owner, not a group each user chooses.",
-                    priv2: "Nothing else leaves the phone. Your location is not saved by anyone and is not sent to anyone except that group.",
-                    priv3: "Signing in with Pi is used only so the app knows your username.",
-                    priv4: "You can stop the sending at any time by removing the group details from the developer settings.",
+                    priv1: "In this version the emergency message goes to no one except the Telegram account you link yourself. If you have not linked yet, nothing is sent and the app tells you so.",
+                    priv2: "Nothing else leaves the phone. Your location is not saved by anyone and is sent only in the emergency message.",
+                    priv3: "Signing in with Pi is used to confirm who you are, and each account receives only its own messages.",
+                    priv4: "You can stop the sending at any time: send /stop to the bot on Telegram.",
                     helpSilentTitle: "Silent alert",
                     helpSilent1: "A normal tap on the red button = a silent alert: no sound, no vibration, no change on the screen.",
                     helpSilent2: "After a silent alert a small dot appears at the bottom left; tap it to open the ready message.",
@@ -3679,11 +3816,11 @@
                     setupGeo: "Allow the app to use your location",
                     setupContacts: "Add at least one emergency number",
                     setupPhrase: "The voice passphrase (any word you choose)",
-                    setupTest: "Send one test to the group",
+                    setupTest: "Send one test so you know it reaches you",
                     testBtn: "Send a test",
                     testSending: "Sending...",
-                    testOk: "It arrived. Check the group.",
-                    testFail: "Could not send. Check the Telegram settings in Vercel.",
+                    testOk: "It arrived on your account. Check Telegram.",
+                    testFail: "Not sent. Try again.",
                     addHomeNote: "To put the app on your home screen: open the browser menu and choose Add to Home screen. If you do not see it, Pi Browser does not allow it.",
                     capHigh: "A long press of 1.2 seconds = the loud alarm: sound that keeps going until you press I'm safe (3 minutes max), with vibration and the card pulsing.",
                     shakeNote: "A strong shake starts a silent alert on its own, with no sound and no vibration. Works only while the app is open in front of you.",
@@ -3742,10 +3879,10 @@
                     ,silentDotAria: "Alerte silencieuse - ouvrir le message"
                     ,setSilentNote: "Un appui normal sur le bouton rouge déclenche une alerte silencieuse : aucun son, aucune vibration, aucun changement à l'écran ; le message et la position se préparent discrètement. Un appui long de 1,2 seconde déclenche l'alarme sonore comme avant. Après une alerte silencieuse, un petit point apparaît en bas à gauche : appuyez dessus pour ouvrir le message prêt."
                     ,privacyTitle: "Confidentialité"
-                    ,priv1: "Dans cette version, le message d'urgence arrive à un seul groupe géré par le propriétaire de l'application, et non à un groupe choisi par chaque utilisateur."
-                    ,priv2: "Rien d'autre ne quitte le téléphone. Votre position n'est enregistrée par personne et n'est envoyée à personne d'autre qu'à ce groupe."
-                    ,priv3: "La connexion avec Pi sert seulement à ce que l'application connaisse votre nom d'utilisateur."
-                    ,priv4: "Vous pouvez arrêter l'envoi à tout moment en retirant les données du groupe dans les réglages du développeur."
+                    ,priv1: "Dans cette version, le message d'urgence ne va à personne sauf au compte Telegram que vous liez vous-même. Si vous n'avez rien lié, rien n'est envoyé et l'app vous le dit."
+                    ,priv2: "Rien d'autre ne sort du téléphone. Votre position n'est enregistrée par personne et n'est envoyée que dans le message d'urgence."
+                    ,priv3: "La connexion avec Pi sert à confirmer qui vous êtes, et chaque compte ne reçoit que ses propres messages."
+                    ,priv4: "Vous pouvez arrêter l'envoi à tout moment : envoyez /stop au bot sur Telegram."
                     ,helpSilentTitle: "Alerte silencieuse"
                     ,helpSilent1: "Un appui normal sur le bouton rouge = une alerte silencieuse : aucun son, aucune vibration, aucun changement à l'écran."
                     ,helpSilent2: "Après une alerte silencieuse, un petit point apparaît en bas à gauche : appuyez dessus pour ouvrir le message prêt."
@@ -3754,11 +3891,11 @@
                     ,setupGeo: "Autorisez l'application à utiliser votre position"
                     ,setupContacts: "Ajoutez au moins un numéro d'urgence"
                     ,setupPhrase: "La phrase secrète vocale (le mot que vous choisissez)"
-                    ,setupTest: "Envoyez un test au groupe"
+                    ,setupTest: "Envoyez un test pour vérifier qu'il vous arrive"
                     ,testBtn: "Envoyer un test"
                     ,testSending: "Envoi..."
-                    ,testOk: "C'est arrivé. Regardez le groupe."
-                    ,testFail: "Envoi impossible. Vérifiez les réglages Telegram dans Vercel."
+                    ,testOk: "C'est arrivé sur votre compte. Regardez Telegram."
+                    ,testFail: "Non envoyé. Réessayez."
                     ,addHomeNote: "Pour mettre l'application sur l'écran d'accueil : menu du navigateur, puis Ajouter à l'écran d'accueil. Si vous ne le voyez pas, Pi Browser ne le permet pas."
                     ,capHigh: "Un appui long de 1,2 seconde = l'alarme sonore : un son continu jusqu'à ce que vous appuyiez sur Je vais bien (3 minutes max), avec vibration et la carte qui pulse."
                     ,shakeNote: "Une secousse forte lance une alerte silencieuse, sans son ni vibration. Fonctionne uniquement avec l'application ouverte devant vous."
@@ -3787,10 +3924,10 @@
                     ,silentDotAria: "Alerta silenciosa - abrir el mensaje"
                     ,setSilentNote: "Un toque normal en el botón rojo lanza una alerta silenciosa: sin sonido, sin vibración y sin ningún cambio en la pantalla; el mensaje y la ubicación se preparan en silencio. Un toque largo de 1,2 segundos lanza la alarma con sonido como antes. Después aparece un punto pequeño abajo a la izquierda: tócalo para abrir el mensaje listo."
                     ,privacyTitle: "Privacidad"
-                    ,priv1: "En esta versión, el mensaje de emergencia llega a un solo grupo administrado por el dueño de la app, no a un grupo que elija cada usuario."
-                    ,priv2: "Nada más sale del teléfono. Tu ubicación no la guarda nadie y no se envía a nadie excepto a ese grupo."
-                    ,priv3: "Iniciar sesión con Pi solo se usa para que la app conozca tu nombre de usuario."
-                    ,priv4: "Puedes detener el envío en cualquier momento si quitas los datos del grupo en los ajustes del desarrollador."
+                    ,priv1: "En esta versión el mensaje de emergencia no va a nadie salvo a la cuenta de Telegram que vincules tú mismo. Si aún no vinculaste, no se envía nada y la app te lo dice."
+                    ,priv2: "Nada más sale del teléfono. Tu ubicación no la guarda nadie y solo se envía en el mensaje de emergencia."
+                    ,priv3: "Iniciar sesión con Pi sirve para confirmar quién eres, y cada cuenta recibe solo sus propios mensajes."
+                    ,priv4: "Puedes parar el envío en cualquier momento: envía /stop al bot en Telegram."
                     ,helpSilentTitle: "Alerta silenciosa"
                     ,helpSilent1: "Un toque normal en el botón rojo = una alerta silenciosa: sin sonido, sin vibración y sin ningún cambio en la pantalla."
                     ,helpSilent2: "Después de una alerta silenciosa aparece un punto pequeño abajo a la izquierda: tócalo para abrir el mensaje listo."
@@ -3799,11 +3936,11 @@
                     ,setupGeo: "Permite que la app use tu ubicación"
                     ,setupContacts: "Añade al menos un número de emergencia"
                     ,setupPhrase: "La frase secreta de voz (la palabra que elijas)"
-                    ,setupTest: "Envía una prueba al grupo"
+                    ,setupTest: "Envía una prueba para saber que te llega"
                     ,testBtn: "Enviar una prueba"
                     ,testSending: "Enviando..."
-                    ,testOk: "Llegó. Mira el grupo."
-                    ,testFail: "No se pudo enviar. Revisa los ajustes de Telegram en Vercel."
+                    ,testOk: "Llegó a tu cuenta. Mira Telegram."
+                    ,testFail: "No enviado. Vuelve a intentar."
                     ,addHomeNote: "Para poner la app en la pantalla de inicio: menú del navegador y Añadir a pantalla de inicio. Si no aparece, Pi Browser no lo permite."
                     ,capHigh: "Un toque largo de 1,2 segundos = la alarma con sonido: sonido continuo hasta que pulses Estoy bien (3 minutos máximo), con vibración y la tarjeta que pulsa."
                     ,shakeNote: "Una sacudida fuerte lanza una alerta silenciosa, sin sonido ni vibración. Solo funciona con la app abierta delante de ti."
@@ -3855,22 +3992,22 @@
                     hotlineFire: "مطافي",
                     hotlineAll: "طوارئ",
                     tgTitle: "اربط تيليجرام",
-                    tgHint: "اربط حسابك عشان رسايل الطوارئ توصلك انت لوحدك، ومتوصلكش على جروب حد تاني.",
-                    tgCodeLabel: "كودك",
+                    tgHint: "اربط حسابك عشان رسايل الطوارئ توصلك انت لوحدك. من غير ربط، مفيش رسالة بتتبعت.",
+                    tgCodeLabel: "الكود بتاعك",
                     tgOpen: "افتح تيليجرام",
                     tgCheck: "تحقق",
                     tgChecking: "بنتأكد...",
                     tgLinked: "متوصل ✅ رسايلك هتوصل على حسابك انت بس.",
-                    tgNotLinked: "لسه مش متوصل. افتح تيليجرام، دوس Start، وابعت الكود.",
-                    tgNoStore: "الربط لسه مش متاح. رسايلك بتروح على جروب التطبيق الأساسي.",
+                    tgNotLinked: "لسه مش متوصل. اعمل كود وابعته للبوت على تيليجرام. من غير ربط، مفيش رسالة بتتبعت.",
+                    tgNoStore: "الربط مش متاح دلوقتي (التخزين مش متوصل). مفيش رسايل هتتبعت.",
                     tgCheckFail: "معرفتش أتأكد. جرّب تاني.",
                     dataTitle: "بياناتك بتروح فين",
                     dataIntro: "بكلام بسيط، من غير لف:",
                     data1: "موقعك بيتحدد على موبايلك، وبيتبعت مع رسالة الطوارئ بس.",
-                    data2: "لو ربطت تيليجرام، الرسالة بتروح على حسابك انت بس، ومش بتروح لجروب صاحب التطبيق.",
-                    data3: "لو لسه مربطتش، الرسالة بتروح على جروب التطبيق الأساسي عشان متضيعش.",
-                    data4: "عشان الرسالة تقول اسم المنطقة بدل الأرقام، بنبعت الإحداثيات لخدمة خرائط مجانية اسمها OpenStreetMap وقت الإرسال بس. الخدمة بترجع الاسم وخلاص، ومفيش أي حاجة بتتخزن عندنا.",
-                    data5: "اسم Pi بتاعك بيظهر في الرسالة لو انت مسجل دخول.",
+                    data2: "الرسالة بتروح على حسابك انت بس على تيليجرام، بعد ما تربطه بنفسك.",
+                    data3: "لو لسه مربطتش حسابك، الرسالة مابعتتش خالص، والتطبيق بيقولك إنها مابعتتش.",
+                    data4: "مفيش أي خدمة خارجية بتاخد إحداثياتك. لينك الخريطة التطبيق بيبنيه بنفسه من الأرقام اللي جاله، ومفيش أي بحث عن اسم مكان.",
+                    data5: "اسم Pi بتاعك بيظهر في الرسالة، والسيرفر بيتأكد منه قبل الإرسال.",
                     data6: "مفيش إعلانات، ومفيش بيع بيانات، ومفيش تسجيل لموقعك عندنا.",
                     data7: "تقدر تمسح كل حاجة من موبايلك من زرار «مسح كل البيانات من الجهاز» في الإعدادات.",
                     inviteTitle: "اعزم أهلك على التطبيق",
@@ -3887,9 +4024,27 @@
                     inviteCopyFail: "معرفتش أنسخ. جرّب تاني.",
                     setupMiss: "ناقص",
                     setupDone: "تم",
-                    setupTest: "ابعت تجربة عشان تتأكد إن الرسالة بتوصل",
-                    tgNoticeLink: "ولو ربطت تيليجرام من جوه التطبيق، رسايلك تروح على حسابك انت لوحدك.",
-                    priv5: "ولو ربطت تيليجرام من جوه التطبيق، رسايلك تروح على حسابك انت لوحدك، مش على جروب صاحب التطبيق."
+                    setupTest: "ابعت تجربة للرسالة عشان تتأكد إنها بتوصلك",
+                    tgNoticeLink: "تقدر تربط حسابك من جوه التطبيق في خطوتين.",
+                    priv5: "مفيش أي رسالة بتروح لجروب صاحب التطبيق ولا لأي حد تاني.",
+                    setupLink: "اربط تيليجرام بحسابك",
+                    lastSent: "اتبعتت ✅",
+                    lastNotSent: "مابعتتش ❌",
+                    tgStart: "اعمل كود ربط",
+                    tgStartBusy: "بجهّز الكود...",
+                    tgNeedPi: "سجّل دخول Pi الأول عشان تقدر تربط حسابك.",
+                    tgCodeNote: "الكود صالح 10 دقايق، ومش هينفع غير مرة واحدة.",
+                    tgRateLimited: "جربت كتير. استنى شوية وجرب تاني.",
+                    failTitle: "الرسالة مابعتتش",
+                    failNoIdentity: "مش قادرين نتأكد من حسابك، فمفيش رسالة اتبعتت. سجّل دخول Pi وجرب تاني.",
+                    failNotLinked: "حسابك مش مربوط بتليجرام، فمفيش رسالة اتبعتت. اربطه من «اربط تيليجرام» وجرب تاني.",
+                    failDeliveryOff: "الإرسال متوقف مؤقتًا في النسخة دي، فمفيش رسالة اتبعتت.",
+                    failStoreDown: "خدمة الربط مش متاحة دلوقتي، فمفيش رسالة اتبعتت. جرب تاني بعد شوية.",
+                    failDeliveryFailed: "تيليجرام مردّش، فمفيش رسالة اتبعتت. جرب تاني.",
+                    failNoNet: "مفيش نت على الموبايل، فمفيش رسالة اتبعتت. جرب تاني.",
+                    failCall: "اتصل بالطوارئ",
+                    failSms: "ابعت SMS",
+                    failHide: "تمام",
                 },
                 en: {
                     geoTest: "Test location",
@@ -3906,22 +4061,22 @@
                     hotlineFire: "Fire",
                     hotlineAll: "Emergency",
                     tgTitle: "Link Telegram",
-                    tgHint: "Link your account so your emergency messages reach you alone, not someone else's group.",
+                    tgHint: "Link your account so your emergency messages reach you alone. Without a link, nothing is sent.",
                     tgCodeLabel: "Your code",
                     tgOpen: "Open Telegram",
                     tgCheck: "Check",
                     tgChecking: "Checking...",
                     tgLinked: "Linked. Your messages go to your own account only.",
-                    tgNotLinked: "Not linked yet. Open Telegram, press Start, and send the code.",
-                    tgNoStore: "Linking is not available yet. Your messages go to the app's main group.",
+                    tgNotLinked: "Not linked yet. Get a code and send it to the bot on Telegram. Without a link, nothing is sent.",
+                    tgNoStore: "Linking is not available right now (the store is not connected). No messages will be sent.",
                     tgCheckFail: "Could not check. Try again.",
                     dataTitle: "Where your data goes",
                     dataIntro: "In plain words:",
                     data1: "Your location is read on your phone and is sent only with the emergency message.",
-                    data2: "If you linked Telegram, the message goes to your own account only, never to the app owner's group.",
-                    data3: "If you have not linked yet, the message goes to the app's main group so it is not lost.",
-                    data4: "So the message can name the area instead of numbers, the coordinates are sent to a free map service (OpenStreetMap) at send time only. It returns a name, and nothing is stored, here or there.",
-                    data5: "Your Pi username appears in the message if you are signed in.",
+                    data2: "The message goes to your own Telegram account only, after you link it yourself.",
+                    data3: "If your account is not linked yet, the message is not sent at all, and the app tells you it was not sent.",
+                    data4: "No outside service receives your coordinates. The app builds the map link itself from the numbers it has, and no place name lookup happens.",
+                    data5: "Your Pi username appears in the message, and the server confirms it before sending.",
                     data6: "No ads, no selling data, and no location history kept by us.",
                     data7: "You can erase everything on the phone with the erase button in Settings.",
                     inviteTitle: "Invite your family",
@@ -3938,9 +4093,27 @@
                     inviteCopyFail: "Could not copy. Try again.",
                     setupMiss: "Missing",
                     setupDone: "Done",
-                    setupTest: "Send a test so you know the message arrives",
-                    tgNoticeLink: "If you link Telegram from inside the app, your messages go to your own account only.",
-                    priv5: "If you link Telegram from inside the app, your messages go to your own account only, not the app owner's group."
+                    setupTest: "Send one test so you know it reaches you",
+                    tgNoticeLink: "You can link your account from inside the app in two steps.",
+                    priv5: "No message goes to the app owner's group or to anyone else.",
+                    setupLink: "Link Telegram to your account",
+                    lastSent: "Sent ✅",
+                    lastNotSent: "Not sent ❌",
+                    tgStart: "Get a link code",
+                    tgStartBusy: "Preparing the code...",
+                    tgNeedPi: "Sign in with Pi first so you can link your account.",
+                    tgCodeNote: "The code works for 10 minutes and only once.",
+                    tgRateLimited: "Too many tries. Wait a little and try again.",
+                    failTitle: "Message not sent",
+                    failNoIdentity: "We could not confirm your account, so nothing was sent. Sign in with Pi and try again.",
+                    failNotLinked: "Your account is not linked to Telegram, so nothing was sent. Link it in \"Link Telegram\" and try again.",
+                    failDeliveryOff: "Sending is switched off in this build, so nothing was sent.",
+                    failStoreDown: "The linking service is not available right now, so nothing was sent. Try again shortly.",
+                    failDeliveryFailed: "Telegram did not answer, so nothing was sent. Try again.",
+                    failNoNet: "No internet on the phone, so nothing was sent. Try again.",
+                    failCall: "Call emergency",
+                    failSms: "Send SMS",
+                    failHide: "OK",
                 },
                 fr: {
                     geoTest: "Tester la position",
@@ -3957,22 +4130,22 @@
                     hotlineFire: "Pompiers",
                     hotlineAll: "Urgences",
                     tgTitle: "Lier Telegram",
-                    tgHint: "Liez votre compte pour que vos messages d'urgence arrivent à vous seul, et non au groupe de quelqu'un d'autre.",
+                    tgHint: "Liez votre compte pour que vos messages d'urgence arrivent à vous seul. Sans lien, rien n'est envoyé.",
                     tgCodeLabel: "Votre code",
                     tgOpen: "Ouvrir Telegram",
                     tgCheck: "Vérifier",
                     tgChecking: "Vérification...",
                     tgLinked: "Lié. Vos messages arrivent à votre compte uniquement.",
-                    tgNotLinked: "Pas encore lié. Ouvrez Telegram, appuyez sur Start et envoyez le code.",
-                    tgNoStore: "La liaison n'est pas encore disponible. Vos messages vont au groupe principal de l'app.",
+                    tgNotLinked: "Pas encore lié. Prenez un code et envoyez-le au bot sur Telegram. Sans lien, rien n'est envoyé.",
+                    tgNoStore: "La liaison n'est pas disponible pour le moment (stockage non connecté). Aucun message ne sera envoyé.",
                     tgCheckFail: "Vérification impossible. Réessayez.",
                     dataTitle: "Où vont vos données",
                     dataIntro: "En mots simples :",
                     data1: "Votre position est lue sur votre téléphone et n'est envoyée qu'avec le message d'urgence.",
-                    data2: "Si vous avez lié Telegram, le message arrive à votre compte uniquement, jamais au groupe du propriétaire de l'app.",
-                    data3: "Si vous n'avez pas encore lié, le message va au groupe principal de l'app pour ne pas être perdu.",
-                    data4: "Pour que le message donne le nom du quartier au lieu de chiffres, les coordonnées sont envoyées à un service de cartes gratuit (OpenStreetMap) au moment de l'envoi seulement. Il renvoie un nom, et rien n'est stocké, ni ici ni là-bas.",
-                    data5: "Votre nom d'utilisateur Pi apparaît dans le message si vous êtes connecté.",
+                    data2: "Le message arrive uniquement à votre propre compte Telegram, après que vous l'avez lié.",
+                    data3: "Si votre compte n'est pas encore lié, le message n'est pas envoyé du tout, et l'app vous le dit.",
+                    data4: "Aucun service extérieur ne reçoit vos coordonnées. L'app construit elle-même le lien de carte à partir des chiffres reçus, sans chercher de nom de lieu.",
+                    data5: "Votre nom d'utilisateur Pi apparaît dans le message, et le serveur le confirme avant l'envoi.",
                     data6: "Pas de publicité, pas de vente de données, et aucun historique de position gardé par nous.",
                     data7: "Vous pouvez tout effacer du téléphone avec le bouton d'effacement dans les réglages.",
                     inviteTitle: "Invitez votre famille",
@@ -3989,9 +4162,27 @@
                     inviteCopyFail: "Copie impossible. Réessayez.",
                     setupMiss: "Manque",
                     setupDone: "Fait",
-                    setupTest: "Envoyez un test pour vérifier que le message arrive",
-                    tgNoticeLink: "Si vous liez Telegram depuis l'app, vos messages arrivent à votre compte uniquement.",
-                    priv5: "Si vous liez Telegram depuis l'app, vos messages arrivent à votre compte uniquement, pas au groupe du propriétaire."
+                    setupTest: "Envoyez un test pour vérifier qu'il vous arrive",
+                    tgNoticeLink: "Vous pouvez lier votre compte depuis l'app en deux étapes.",
+                    priv5: "Aucun message ne va au groupe du propriétaire de l'app ni à personne d'autre.",
+                    setupLink: "Lier Telegram à votre compte",
+                    lastSent: "Envoyé ✅",
+                    lastNotSent: "Non envoyé ❌",
+                    tgStart: "Obtenir un code",
+                    tgStartBusy: "Préparation du code...",
+                    tgNeedPi: "Connectez-vous d'abord avec Pi pour pouvoir lier votre compte.",
+                    tgCodeNote: "Le code marche 10 minutes et une seule fois.",
+                    tgRateLimited: "Trop d'essais. Attendez un peu et réessayez.",
+                    failTitle: "Message non envoyé",
+                    failNoIdentity: "Impossible de confirmer votre compte, donc rien n'a été envoyé. Connectez-vous avec Pi et réessayez.",
+                    failNotLinked: "Votre compte n'est pas lié à Telegram, donc rien n'a été envoyé. Liez-le dans « Lier Telegram » et réessayez.",
+                    failDeliveryOff: "L'envoi est désactivé dans cette version, donc rien n'a été envoyé.",
+                    failStoreDown: "Le service de liaison n'est pas disponible, donc rien n'a été envoyé. Réessayez bientôt.",
+                    failDeliveryFailed: "Telegram n'a pas répondu, donc rien n'a été envoyé. Réessayez.",
+                    failNoNet: "Pas d'internet sur le téléphone, donc rien n'a été envoyé. Réessayez.",
+                    failCall: "Appeler les secours",
+                    failSms: "Envoyer un SMS",
+                    failHide: "D'accord",
                 },
                 es: {
                     geoTest: "Probar la ubicación",
@@ -4008,22 +4199,22 @@
                     hotlineFire: "Bomberos",
                     hotlineAll: "Emergencias",
                     tgTitle: "Vincular Telegram",
-                    tgHint: "Vincula tu cuenta para que tus mensajes de emergencia lleguen solo a ti, no al grupo de otra persona.",
+                    tgHint: "Vincula tu cuenta para que tus mensajes de emergencia lleguen solo a ti. Sin vínculo, no se envía nada.",
                     tgCodeLabel: "Tu código",
                     tgOpen: "Abrir Telegram",
                     tgCheck: "Comprobar",
                     tgChecking: "Comprobando...",
                     tgLinked: "Vinculado. Tus mensajes llegan solo a tu cuenta.",
-                    tgNotLinked: "Aún no está vinculado. Abre Telegram, pulsa Start y envía el código.",
-                    tgNoStore: "La vinculación aún no está disponible. Tus mensajes van al grupo principal de la app.",
+                    tgNotLinked: "Aún no vinculado. Saca un código y envíaselo al bot en Telegram. Sin vínculo, no se envía nada.",
+                    tgNoStore: "La vinculación no está disponible ahora (el almacén no está conectado). No se enviará ningún mensaje.",
                     tgCheckFail: "No se pudo comprobar. Inténtalo otra vez.",
                     dataTitle: "A dónde van tus datos",
                     dataIntro: "En palabras simples:",
                     data1: "Tu ubicación se lee en tu teléfono y solo se envía con el mensaje de emergencia.",
-                    data2: "Si vinculaste Telegram, el mensaje llega solo a tu cuenta, nunca al grupo del dueño de la app.",
-                    data3: "Si aún no vinculaste, el mensaje va al grupo principal de la app para que no se pierda.",
-                    data4: "Para que el mensaje diga el nombre de la zona en vez de números, las coordenadas se envían a un servicio de mapas gratuito (OpenStreetMap) solo al momento de enviar. Devuelve un nombre, y no se guarda nada, ni aquí ni allá.",
-                    data5: "Tu nombre de usuario de Pi aparece en el mensaje si has iniciado sesión.",
+                    data2: "El mensaje llega solo a tu propia cuenta de Telegram, después de que la vincules tú.",
+                    data3: "Si tu cuenta aún no está vinculada, el mensaje no se envía y la app te lo dice.",
+                    data4: "Ningún servicio externo recibe tus coordenadas. La app arma el enlace del mapa con los números que tiene, sin buscar nombres de lugares.",
+                    data5: "Tu nombre de usuario de Pi aparece en el mensaje, y el servidor lo confirma antes de enviar.",
                     data6: "Sin anuncios, sin vender datos y sin historial de ubicación guardado por nosotros.",
                     data7: "Puedes borrar todo del teléfono con el botón de borrar en los ajustes.",
                     inviteTitle: "Invita a tu familia",
@@ -4040,9 +4231,27 @@
                     inviteCopyFail: "No se pudo copiar. Inténtalo otra vez.",
                     setupMiss: "Falta",
                     setupDone: "Hecho",
-                    setupTest: "Envía una prueba para saber que el mensaje llega",
-                    tgNoticeLink: "Si vinculas Telegram desde la app, tus mensajes llegan solo a tu cuenta.",
-                    priv5: "Si vinculas Telegram desde la app, tus mensajes llegan solo a tu cuenta, no al grupo del dueño de la app."
+                    setupTest: "Envía una prueba para saber que te llega",
+                    tgNoticeLink: "Puedes vincular tu cuenta desde la app en dos pasos.",
+                    priv5: "Ningún mensaje va al grupo del dueño de la app ni a nadie más.",
+                    setupLink: "Vincular Telegram a tu cuenta",
+                    lastSent: "Enviado ✅",
+                    lastNotSent: "No enviado ❌",
+                    tgStart: "Sacar un código",
+                    tgStartBusy: "Preparando el código...",
+                    tgNeedPi: "Inicia sesión con Pi primero para poder vincular tu cuenta.",
+                    tgCodeNote: "El código vale 10 minutos y solo una vez.",
+                    tgRateLimited: "Demasiados intentos. Espera un poco y vuelve a intentar.",
+                    failTitle: "Mensaje no enviado",
+                    failNoIdentity: "No pudimos confirmar tu cuenta, así que no se envió nada. Inicia sesión con Pi y vuelve a intentar.",
+                    failNotLinked: "Tu cuenta no está vinculada a Telegram, así que no se envió nada. Vínculala en «Vincular Telegram» y vuelve a intentar.",
+                    failDeliveryOff: "El envío está apagado en esta versión, así que no se envió nada.",
+                    failStoreDown: "El servicio de vinculación no está disponible, así que no se envió nada. Inténtalo en un rato.",
+                    failDeliveryFailed: "Telegram no respondió, así que no se envió nada. Vuelve a intentar.",
+                    failNoNet: "Sin internet en el teléfono, así que no se envió nada. Vuelve a intentar.",
+                    failCall: "Llamar a emergencias",
+                    failSms: "Enviar SMS",
+                    failHide: "Listo",
                 }
             };
             for (var lg in MORE2) {
@@ -4099,6 +4308,9 @@
                     if (auth && auth.user && auth.user.username) setPiBadge(auth.user.username);
                     else setPiBadge(t("piSignIn"));
                     renderIdentity();
+                    if (LastFailReason === "no_identity") hideAlertFailure();
+                    renderTg();
+                    if (authToken() && !state.tgLinked) tgCheck();
                     return auth;
                 }, function () { setPiBadge(t("piSignIn")); renderIdentity(); return null; });
             } catch (e) { setPiBadge(t("piSignIn")); return Promise.resolve(null); }
@@ -4391,6 +4603,13 @@
             if ($("btnBigSms")) $("btnBigSms").addEventListener("click", bigSms);
             if ($("btnTgOpen")) $("btnTgOpen").addEventListener("click", tgOpen);
             if ($("btnTgCheck")) $("btnTgCheck").addEventListener("click", tgCheck);
+            if ($("btnTgStart")) $("btnTgStart").addEventListener("click", tgStart);
+            if ($("alertFailHide")) $("alertFailHide").addEventListener("click", hideAlertFailure);
+            if ($("alertFailCall")) $("alertFailCall").addEventListener("click", function () {
+                var c = COUNTRIES[state.country] || COUNTRIES.eg;
+                openCallRaw(c.unified || c.police || "122");
+            });
+            if ($("alertFailSms")) $("alertFailSms").addEventListener("click", function () { bigSms(); });
             if ($("btnInvitePrep")) $("btnInvitePrep").addEventListener("click", invitePrep);
             if ($("btnInviteWa")) $("btnInviteWa").addEventListener("click", function () { inviteShare("wa"); });
             if ($("btnInviteSms")) $("btnInviteSms").addEventListener("click", function () { inviteShare("sms"); });
