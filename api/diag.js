@@ -109,10 +109,12 @@ out.webhook = { error: wh.error || wh.description || "failed", code: wh.error_co
 
 // Which identities does THIS deployment's store know about, and can the bot reach the chat?
 if (kvEnv()) {
-const keys = await kv("/scan/0?match=sos%3Auid%3A*%3Achat&count=20", "POST");
+const scan = await kv("/scan/0?match=sos%3Auid%3A*%3Achat&count=20", "POST");
 let list = [];
-if (keys && Array.isArray(keys)) list = keys;
-else if (keys && Array.isArray(keys.result)) list = keys.result;
+if (Array.isArray(scan)) {
+const inner = Array.isArray(scan[1]) ? scan[1] : scan;
+list = inner.filter((x) => typeof x === "string" && x.indexOf("sos:uid:") === 0);
+}
 for (const k of list.slice(0, 10)) {
 if (typeof k !== "string") continue;
 const uid = k.replace(/^sos:uid:/, "").replace(/:chat$/, "");
@@ -124,7 +126,7 @@ row.chat_ok = chat.ok;
 if (chat.ok) row.chat_type = chat.result && chat.result.type ? String(chat.result.type) : null;
 else row.chat_error = (chat.description || chat.error || "failed") + (chat.error_code ? " (" + chat.error_code + ")" : "");
 if (chat.ok && String(req.query && req.query.send || "") === "1") {
-const sent = await tg("sendMessage", { chat_id: String(chatId), text: "رسالة تجربة من الفحص، التطبيق شغال." });
+const sent = await tg("sendMessage", { chat_id: String(chatId), text: "🚨 SOS Global\nرسالة تجربة، التطبيق شغال." });
 row.sent = sent.ok;
 if (sent.ok) row.message_id = sent.result && sent.result.message_id ? sent.result.message_id : null;
 else row.send_error = (sent.description || sent.error || "failed") + (sent.error_code ? " (" + sent.error_code + ")" : "");
