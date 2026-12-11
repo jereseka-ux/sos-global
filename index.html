@@ -860,7 +860,7 @@
 
         var I18N = {
             ar: {
-                docTitle: "SOS Global",
+                docTitle: "SOS Global | استغاثة سريعة ومشاركة موقعك",
                 subtitle: "استغاثة سريعة ومشاركة موقعك",
                 sosTitle: "مركز الاستغاثة الفوري",
                 levelHint: "اختر درجة الخطر:",
@@ -950,7 +950,7 @@
                 navHome: "الرئيسية", navGps: "الموقع", navContacts: "الطوارئ", navNotes: "ملاحظاتي", navSettings: "الإعدادات"
             },
             en: {
-                docTitle: "SOS Global | Help me please",
+                docTitle: "SOS Global | A quick SOS and your location, shared",
                 subtitle: "A quick SOS and your location, shared",
                 sosTitle: "Emergency SOS Center",
                 levelHint: "Choose the danger level:",
@@ -1040,7 +1040,7 @@
                 navHome: "Home", navGps: "Location", navContacts: "Contacts", navNotes: "Notes", navSettings: "Settings"
             },
             fr: {
-                docTitle: "SOS Global | Aidez-moi",
+                docTitle: "SOS Global | Un SOS rapide et le partage de votre position",
                 subtitle: "Un SOS rapide et le partage de votre position",
                 sosTitle: "Centre d'urgence SOS",
                 levelHint: "Choisissez le niveau :",
@@ -1130,7 +1130,7 @@
                 navHome: "Accueil", navGps: "Position", navContacts: "Contacts", navNotes: "Notes", navSettings: "Réglages"
             },
             es: {
-                docTitle: "SOS Global | Ayúdame",
+                docTitle: "SOS Global | Un SOS rápido y compartir tu ubicación",
                 subtitle: "Un SOS rápido y compartir tu ubicación",
                 sosTitle: "Centro de emergencia SOS",
                 levelHint: "Elige el nivel de peligro:",
@@ -3503,7 +3503,7 @@
             Near.busy = true;
             $("nearList").textContent = "";
             setNearStatus("nearMapsHint");
-            Near.items = [{ name: t("pl_" + cat.key), mapsUrl: nearMapsUrl() }];
+            Near.items = [{ catKey: cat.key, name: t("pl_" + cat.key), mapsUrl: nearMapsUrl() }];
             Near.busy = false;
             paintNear(Near.items);
         }
@@ -3522,7 +3522,7 @@
                             row.appendChild(ar);
                         }
                         var main = el("div", "near-main");
-                        main.appendChild(el("div", "near-name", p.name));
+                        main.appendChild(el("div", "near-name", p.catKey ? t("pl_" + p.catKey) : p.name));
                         if (typeof p.d === "number") {
                             var meta = el("div", "near-meta");
                             var dist = el("span", "", distText(p.d));
