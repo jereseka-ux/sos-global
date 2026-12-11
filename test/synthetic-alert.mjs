@@ -84,6 +84,8 @@ function mockFetch(url, opts = {}) {
     if (op === "set") {
       const val = decodeURIComponent(parts[2] || "");
       const q = new URL(u).searchParams;
+      // the real store rejects NX written as a value, and the mock must too
+      if (q.get("NX") === "true" || q.get("NX") === "false") return reply(400, { error: "ERR syntax error" });
       const nx = q.get("NX") === "true";
       const ex = Number(q.get("EX") || 0);
       if (nx && kvGetRaw(key) !== null) return reply(200, { result: null });

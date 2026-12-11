@@ -6,7 +6,10 @@
     <meta name="theme-color" content="#0284c7">
     <title>SOS Global</title>
     <script src="https://sdk.minepi.com/pi-sdk.js"></script>
-    <link rel="manifest" href='data:application/manifest+json,{"name": "SOS Global", "short_name": "SOS", "start_url": "/", "display": "standalone", "background_color": "%23ffffff", "theme_color": "%230284c7"}'>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" href="/icon-192.png" type="image/png">
+    <link rel="apple-touch-icon" href="/icon-192.png">
+    <meta name="theme-color" content="#dc2626">
     <style>
         :root {
             --bg-gradient: linear-gradient(135deg, #f0fdf4 0%, #e0f2fe 100%);
@@ -223,15 +226,16 @@
         [data-theme="dark"] .overlay-cancel { color: #fecaca; border-color: #ef4444; }
 
         .tg-notice {
-            position: fixed; inset: 0; z-index: 600;
-            background: rgba(15, 23, 42, 0.55);
-            backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
-            display: flex; align-items: center; justify-content: center; padding: 20px;
+            position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 600;
+            display: flex; align-items: flex-end; justify-content: center; padding: 10px;
+            pointer-events: none;
         }
         .tg-notice[hidden] { display: none; }
         .tg-notice-card {
-            width: 100%; max-width: 430px; background: var(--card-bg); color: var(--text-color);
-            border-radius: 18px; padding: 20px; text-align: start;
+            pointer-events: auto;
+            width: 100%; max-width: 430px; max-height: 46vh; overflow-y: auto;
+            background: var(--card-bg); color: var(--text-color);
+            border-radius: 18px; padding: 16px; text-align: start;
             border: 1px solid rgba(148, 163, 184, 0.35);
             box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28);
         }
@@ -430,8 +434,6 @@
         }
         .nav-item span:first-child { font-size: 1.1rem; }
         .alert-fail {
-            position: sticky;
-            top: 0;
             z-index: 60;
             background: #fff1f0;
             border: 2px solid #d92d20;
@@ -454,7 +456,7 @@
         <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></symbol>
         <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.4 6-5.4s6 2.1 6 5.4"/><path d="M16 5.7a3.2 3.2 0 0 1 0 6.2"/><path d="M17.6 14.9c2 .6 3.4 2.3 3.4 5.1"/></symbol>
         <symbol id="i-help" viewBox="0 0 24 24"><path d="M8 13.5V6.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5V5.8a1.5 1.5 0 0 1 3 0V12"/><path d="M14 11.5V7.2a1.5 1.5 0 0 1 3 0V14c0 4-2.7 7-6.6 7C7 21 5 18.4 5 15v-2.4a1.6 1.6 0 0 1 3-.6"/></symbol>
-        <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.6M12 18.4V21M3 12h2.6M18.4 12H21M5.6 5.6l1.9 1.9M16.5 16.5l1.9 1.9M18.4 5.6l-1.9 1.9M7.5 16.5l-1.9 1.9"/></symbol>
+        <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 15.4a3.4 3.4 0 1 0 0-6.8 3.4 3.4 0 0 0 0 6.8Z"/><path d="M19.3 13.1a7.6 7.6 0 0 0 0-2.2l1.9-1.4-1.9-3.3-2.2.9a7.7 7.7 0 0 0-1.9-1.1L14.9 3.5h-3.8l-.3 2.5c-.7.3-1.3.6-1.9 1.1l-2.2-.9-1.9 3.3 1.9 1.4a7.6 7.6 0 0 0 0 2.2l-1.9 1.4 1.9 3.3 2.2-.9c.6.5 1.2.8 1.9 1.1l.3 2.5h3.8l.3-2.5c.7-.3 1.3-.6 1.9-1.1l2.2.9 1.9-3.3-1.9-1.4Z"/></symbol>
         <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 6-14 14-14 0 8-6 14-14 14z"/><path d="M5 19 15 9"/></symbol>
         <symbol id="i-car" viewBox="0 0 24 24"><path d="M4 16v-3.2l2-4.8h12l2 4.8V16"/><path d="M3 16h18"/><circle cx="7.5" cy="17.6" r="1.7"/><circle cx="16.5" cy="17.6" r="1.7"/></symbol>
         <symbol id="i-siren" viewBox="0 0 24 24"><path d="M6 20v-5a6 6 0 0 1 12 0v5"/><path d="M4 20h16"/><path d="M12 5.5V3M5.4 7.4 3.9 5.9M18.6 7.4 20.1 5.9"/></symbol>
@@ -557,7 +559,6 @@
                     <button class="action-btn small green" id="btnNearMaps" type="button">خرائط جوجل</button>
                     <button class="action-btn small grey" id="btnNearAgain" type="button">تحديث</button>
                 </div>
-                <p class="osm-credit" id="osmCredit">بيانات الأماكن © مساهمو OpenStreetMap</p>
             </div>
         </div>
 
@@ -647,6 +648,7 @@
                 <input type="text" id="contactName" autocomplete="off">
                 <input type="tel" id="contactPhone" inputmode="tel" dir="ltr" autocomplete="off">
             </div>
+            <p class="hint" id="phoneRule" style="margin-top:6px;"></p>
             <button class="action-btn green" id="btnAddContact" type="button">إضافة</button>
         </div>
 
@@ -832,7 +834,7 @@
         <button class="overlay-cancel" id="ovCancel" type="button"></button>
     </div>
 
-    <div class="tg-notice" id="tgNotice" hidden role="dialog" aria-modal="true" aria-labelledby="tgNoticeTitle">
+    <div class="tg-notice" id="tgNotice" hidden role="region" aria-labelledby="tgNoticeTitle">
         <div class="tg-notice-card">
             <h2 id="tgNoticeTitle">قبل ما تبدأ</h2>
             <p class="tg-notice-body" id="tgNoticeBody" dir="auto"></p>
@@ -870,7 +872,7 @@
                 descLow: "للتنبيه البسيط، زي حد عايز يستلف حاجة. نغمة واحدة قصيرة بصوت واطي.",
                 descMed: "تنبيه جاد بس مش إنذار. نغمة أوضح متكررة 3 مرات.",
                 descHigh: "إنذار كامل: صفارة عالية مستمرة لحد ما تدوس أنا بخير، بحد أقصى 3 دقايق، مع اهتزاز ونبض الكارت الأحمر.",
-                sosNote: "الاستغاثة وموقعك بيوصلوا على جروب تيليجرام بيديره صاحب التطبيق أول ما تدوس، من غير ما تدوس حاجة تانية.",
+                sosNote: "الاستغاثة وموقعك بيوصلوا على حسابك انت لوحدك على تيليجرام أول ما تدوس. لو حسابك مش مربوط، مفيش رسالة بتتبعت والتطبيق بيقولك.",
                 ovTitle: "الاستغاثة هتبدأ",
                 ovHint: "دوس إلغاء لو ضغطت بالغلط.",
                 cancel: "إلغاء",
@@ -916,7 +918,7 @@
                 cTitle: "👥 قايمة الطوارئ",
                 cHint: "أرقام بتتحفظ على جهازك بس، وبتستخدمها أزرار الاتصال والرسالة.",
                 cEmpty: "لسه مفيش أرقام. ضيف رقم واحد على الأقل.",
-                cName: "الاسم", cPhone: "الرقم مع كود البلد",
+                cName: "الاسم", cPhone: "الرقم",
                 cAdd: "إضافة", cCall: "اتصال", cSms: "رسالة", cDel: "حذف",
                 cMax: "الحد الأقصى 3 أرقام.",
                 cBadPhone: "اكتب رقم صحيح (6 أرقام على الأقل).",
@@ -950,7 +952,7 @@
             },
             en: {
                 docTitle: "SOS Global | Help me please",
-                subtitle: "Help me please",
+                subtitle: "A quick SOS and your location, shared",
                 sosTitle: "Emergency SOS Center",
                 levelHint: "Choose the danger level:",
                 lvlLow: "Help request", lvlMed: "Medium", lvlHigh: "Severe",
@@ -960,7 +962,7 @@
                 descLow: "For small things, like asking to borrow something. One short, quiet tone.",
                 descMed: "A serious alert, not a full alarm. A clearer tone, three times.",
                 descHigh: "Full alarm: a loud siren that keeps going until you press I'm safe, 3 minutes at most, with vibration and the red card pulsing.",
-                sosNote: "The alert and your location reach one Telegram group run by the app owner the moment you press, with no other tap needed.",
+                sosNote: "The alert and your location reach your own Telegram account, and nobody else's, the moment you press. If your account is not linked, nothing is sent and the app tells you so.",
                 ovTitle: "The SOS will start",
                 ovHint: "Press cancel if this was a mistake.",
                 cancel: "Cancel",
@@ -1006,7 +1008,7 @@
                 cTitle: "👥 Emergency contacts",
                 cHint: "Saved on this device only. The call and message buttons use these numbers.",
                 cEmpty: "No numbers yet. Add at least one.",
-                cName: "Name", cPhone: "Number with country code",
+                cName: "Name", cPhone: "Number",
                 cAdd: "Add", cCall: "Call", cSms: "SMS", cDel: "Delete",
                 cMax: "Three numbers maximum.",
                 cBadPhone: "Enter a valid number (at least 6 digits).",
@@ -1040,7 +1042,7 @@
             },
             fr: {
                 docTitle: "SOS Global | Aidez-moi",
-                subtitle: "Aidez-moi s'il vous plaît",
+                subtitle: "Un SOS rapide et le partage de votre position",
                 sosTitle: "Centre d'urgence SOS",
                 levelHint: "Choisissez le niveau :",
                 lvlLow: "Demande d'aide", lvlMed: "Moyen", lvlHigh: "Grave",
@@ -1050,7 +1052,7 @@
                 descLow: "Pour les petites choses, comme demander à emprunter quelque chose. Une note courte et discrète.",
                 descMed: "Une alerte sérieuse, pas une alarme complète. Une note plus claire, trois fois.",
                 descHigh: "Alarme complète : sirène forte qui continue jusqu'à ce que vous appuyiez sur Je vais bien, 3 minutes au plus, vibration et la carte rouge qui pulse.",
-                sosNote: "L'alerte et votre position arrivent à un seul groupe Telegram géré par le propriétaire de l'application dès que vous appuyez, sans aucun autre appui.",
+                sosNote: "L'alerte et votre position arrivent à votre propre compte Telegram, et à personne d'autre, dès que vous appuyez. Si votre compte n'est pas lié, rien n'est envoyé et l'application vous le dit.",
                 ovTitle: "L'alerte va démarrer",
                 ovHint: "Appuyez sur annuler en cas d'erreur.",
                 cancel: "Annuler",
@@ -1096,7 +1098,7 @@
                 cTitle: "👥 Contacts d'urgence",
                 cHint: "Enregistrés sur cet appareil uniquement. Les boutons d'appel et de message utilisent ces numéros.",
                 cEmpty: "Aucun numéro. Ajoutez-en au moins un.",
-                cName: "Nom", cPhone: "Numéro avec indicatif",
+                cName: "Nom", cPhone: "Numéro",
                 cAdd: "Ajouter", cCall: "Appeler", cSms: "SMS", cDel: "Supprimer",
                 cMax: "Trois numéros maximum.",
                 cBadPhone: "Entrez un numéro valide (6 chiffres au moins).",
@@ -1130,7 +1132,7 @@
             },
             es: {
                 docTitle: "SOS Global | Ayúdame",
-                subtitle: "Ayúdame por favor",
+                subtitle: "Un SOS rápido y compartir tu ubicación",
                 sosTitle: "Centro de emergencia SOS",
                 levelHint: "Elige el nivel de peligro:",
                 lvlLow: "Pedido de ayuda", lvlMed: "Medio", lvlHigh: "Grave",
@@ -1140,7 +1142,7 @@
                 descLow: "Para avisos pequeños, como pedir algo prestado. Un tono corto y suave.",
                 descMed: "Una alerta seria, no una alarma completa. Un tono más claro, tres veces.",
                 descHigh: "Alarma completa: sirena fuerte que sigue hasta que pulses Estoy bien, 3 minutos como máximo, con vibración y la tarjeta roja pulsando.",
-                sosNote: "La alerta y tu ubicación llegan a un solo grupo de Telegram administrado por el dueño de la app en el momento en que pulsas, sin pulsar nada más.",
+                sosNote: "La alerta y tu ubicación llegan a tu propia cuenta de Telegram, y a nadie más, en cuanto pulsas. Si tu cuenta no está vinculada, no se envía nada y la app te lo dice.",
                 ovTitle: "La alerta va a empezar",
                 ovHint: "Pulsa cancelar si fue un error.",
                 cancel: "Cancelar",
@@ -1186,7 +1188,7 @@
                 cTitle: "👥 Contactos de emergencia",
                 cHint: "Guardados solo en este dispositivo. Los botones de llamada y mensaje usan estos números.",
                 cEmpty: "Aún no hay números. Añade al menos uno.",
-                cName: "Nombre", cPhone: "Número con código de país",
+                cName: "Nombre", cPhone: "Número",
                 cAdd: "Añadir", cCall: "Llamar", cSms: "SMS", cDel: "Borrar",
                 cMax: "Máximo tres números.",
                 cBadPhone: "Escribe un número válido (al menos 6 dígitos).",
@@ -2130,7 +2132,7 @@
             renderGeo();
             renderSend();
             renderHomeStatus();
-            if (Near.pending) { Near.pending = false; setNearStatus(t("nearFail")); paintNear([]); }
+            if (Near.pending) { Near.pending = false; setNearStatus(t("nearNoFix")); paintNear([]); }
             if (Road.pending) { Road.pending = false; }
         }
 
@@ -2601,6 +2603,7 @@
 
         function pressStart() {
             if (Press.timer) return;
+            try { if ($("tgNotice") && !$("tgNotice").hidden) { $("tgNotice").hidden = true; try { localStorage.setItem(TG_NOTICE_KEY, "1"); } catch (e) {} } } catch (e) {}
             Press.fired = false;
             Press.timer = setTimeout(function () {
                 Press.timer = null;
@@ -2823,6 +2826,7 @@
             }
             $("contactName").placeholder = t("cName");
             $("contactPhone").placeholder = t("cPhone");
+            if ($("phoneRule")) $("phoneRule").textContent = t("cPhoneCc");
             $("btnAddContact").textContent = t("cAdd");
             $("contactsTitle").textContent = t("cTitle");
             $("contactsHint").textContent = t("cHint");
@@ -3159,13 +3163,14 @@
 
         function renderTg() {
             if (!$("tgCode")) return;
+            if (Pair.code && Pair.until && Date.now() >= Pair.until) { Pair.code = ""; Pair.until = 0; }
             $("tgTitle").textContent = t("tgTitle");
             $("tgHint").textContent = t("tgHint");
             $("tgCodeLabel").textContent = t("tgCodeLabel");
             if ($("tgCodeNote")) $("tgCodeNote").textContent = Pair.code ? t("tgCodeNote") : "";
             if ($("btnTgStart")) {
                 $("btnTgStart").textContent = Pair.busy ? t("tgStartBusy") : t("tgStart");
-                $("btnTgStart").disabled = Pair.busy || !!Pair.code;
+                $("btnTgStart").disabled = Pair.busy || (!!Pair.code && Date.now() < Pair.until);
             }
             var box = $("tgCodeBox");
             if (box) box.hidden = !Pair.code;
@@ -3187,7 +3192,9 @@
         }
 
         function tgStart() {
-            if (Pair.busy || Pair.code) return;
+            if (Pair.busy) return;
+            if (Pair.code && Pair.until && Date.now() >= Pair.until) { Pair.code = ""; Pair.until = 0; }
+            if (Pair.code) return;
             if (!authToken()) { toast(t("tgNeedPi")); renderTg(); return; }
             Pair.busy = true;
             renderTg();
@@ -3224,6 +3231,8 @@
             if (!Pair.code) { tgStart(); return; }
             var url = "https://t.me/" + (state.botUser || TG_BOT_FALLBACK) + "?start=" + encodeURIComponent(Pair.code);
             try { window.open(url, "_blank"); } catch (e) { window.location.href = url; }
+            var st = $("tgStatus");
+            if (st) { st.textContent = t("tgComeBack"); st.className = "hint"; }
         }
 
         function tgCheck() {
@@ -3455,46 +3464,6 @@
             loadNearby(false);
         }
 
-        function overpass(cat, lat, lng, done) {
-            var parts = [], i, tag;
-            var radius = 3500;
-            for (i = 0; i < cat.tags.length; i++) {
-                tag = cat.tags[i];
-                parts.push("node" + tag + "(around:" + radius + "," + lat + "," + lng + ");");
-                parts.push("way" + tag + "(around:" + radius + "," + lat + "," + lng + ");");
-            }
-            var q = "[out:json][timeout:12];(" + parts.join("") + ");out center 40;";
-            if (typeof fetch !== "function") { done(new Error("nofetch")); return; }
-            var finished = false;
-            var timer = setTimeout(function () { fin(new Error("timeout")); }, 12000);
-            function fin(err, j) {
-                if (finished) return;
-                finished = true;
-                clearTimeout(timer);
-                done(err, j);
-            }
-            var opts = {
-                method: "POST",
-                headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
-                body: "data=" + encodeURIComponent(q)
-            };
-            try {
-                if (typeof AbortController !== "undefined") {
-                    var ctrl = new AbortController();
-                    opts.signal = ctrl.signal;
-                    setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 11000);
-                }
-            } catch (e) {}
-            fetch("https://overpass-api.de/api/interpreter", opts).then(function (r) {
-                if (!r.ok) throw new Error("http " + r.status);
-                return r.json();
-            }).then(function (j) {
-                fin(null, j);
-            }, function (e) {
-                fin(e || new Error("fail"));
-            });
-        }
-
         function loadNearby(force) {
             var cat = catByKey(Near.cat);
             if (!cat) return;
@@ -3511,51 +3480,12 @@
                 requestFix();
                 return;
             }
-            var ck = Near.cat + "@" + f.lat.toFixed(2) + "," + f.lng.toFixed(2);
-            if (!force && Near.cache && Near.cache.key === ck && Date.now() - Near.cache.at < 300000) {
-                paintNear(Near.cache.items);
-                return;
-            }
             Near.busy = true;
             $("nearList").textContent = "";
-            setNearStatus(t("nearLoading"));
-            overpass(cat, f.lat, f.lng, function (err, j) {
-                Near.busy = false;
-                if (err || !j || !j.elements) {
-                    setNearStatus(t("nearFail"));
-                    paintNear([]);
-                    return;
-                }
-                var out = [], i;
-                for (i = 0; i < j.elements.length; i++) {
-                    var e = j.elements[i];
-                    var la = e.lat, lo = e.lon;
-                    if ((typeof la !== "number" || typeof lo !== "number") && e.center) {
-                        la = e.center.lat;
-                        lo = e.center.lon;
-                    }
-                    if (typeof la !== "number" || typeof lo !== "number") continue;
-                    var nm = "";
-                    if (e.tags) nm = e.tags["name:ar"] || e.tags.name || e.tags["name:en"] || e.tags.brand || "";
-                    out.push({
-                        name: nm || t("pl_" + cat.key),
-                        lat: la, lng: lo,
-                        d: haversine(f.lat, f.lng, la, lo),
-                        b: bearingTo(f.lat, f.lng, la, lo)
-                    });
-                }
-                out.sort(function (a, b) { return a.d - b.d; });
-                out = out.slice(0, 5);
-                Near.cache = { key: ck, at: Date.now(), items: out };
-                Near.items = out;
-                if (!out.length) {
-                    setNearStatus(t("nearEmpty"));
-                    paintNear([]);
-                    return;
-                }
-                setNearStatus(fill(t("nearCount"), { n: out.length, cat: t("pl_" + cat.key) }));
-                paintNear(out);
-            });
+            setNearStatus(t("nearMapsHint"));
+            Near.items = [{ name: t("pl_" + cat.key), mapsUrl: nearMapsUrl() }];
+            Near.busy = false;
+            paintNear(Near.items);
         }
 
         function paintNear(items) {
@@ -3566,22 +3496,27 @@
                 for (var i = 0; i < items.length; i++) {
                     (function (p) {
                         var row = el("div", "near-item");
-                        var ar = svgUse("i-arrow", "ico near-arrow");
-                        ar.setAttribute("style", "transform: rotate(" + Math.round(p.b) + "deg)");
-                        row.appendChild(ar);
+                        if (typeof p.b === "number") {
+                            var ar = svgUse("i-arrow", "ico near-arrow");
+                            ar.setAttribute("style", "transform: rotate(" + Math.round(p.b) + "deg)");
+                            row.appendChild(ar);
+                        }
                         var main = el("div", "near-main");
                         main.appendChild(el("div", "near-name", p.name));
-                        var meta = el("div", "near-meta");
-                        var dist = el("span", "", distText(p.d));
-                        dist.setAttribute("dir", "ltr");
-                        meta.appendChild(dist);
-                        meta.appendChild(el("span", "", "·"));
-                        meta.appendChild(el("span", "", dirText(p.b)));
-                        main.appendChild(meta);
+                        if (typeof p.d === "number") {
+                            var meta = el("div", "near-meta");
+                            var dist = el("span", "", distText(p.d));
+                            dist.setAttribute("dir", "ltr");
+                            meta.appendChild(dist);
+                            meta.appendChild(el("span", "", "·"));
+                            meta.appendChild(el("span", "", dirText(p.b)));
+                            main.appendChild(meta);
+                        }
                         row.appendChild(main);
                         var open = el("button", "near-open", t("nearOpen"));
                         open.type = "button";
                         open.addEventListener("click", function () {
+                            if (p.mapsUrl) { openExternal(p.mapsUrl); return; }
                             openExternal("https://www.google.com/maps/search/?api=1&query=" +
                                 p.lat.toFixed(5) + "," + p.lng.toFixed(5));
                         });
@@ -3689,7 +3624,6 @@
         function applyHomeTexts() {
             if ($("nearTitle")) $("nearTitle").textContent = t("nearTitle");
             if ($("nearSub")) $("nearSub").textContent = t("nearSub");
-            if ($("osmCredit")) $("osmCredit").textContent = t("osmCredit");
             if ($("btnNearMaps")) $("btnNearMaps").textContent = t("nearMaps");
             if ($("btnNearAgain")) $("btnNearAgain").textContent = t("nearAgain");
             if ($("roadTitle")) $("roadTitle").textContent = t("roadTitle");
@@ -3753,7 +3687,9 @@
                     dir4: "جنوب", dir5: "جنوب غرب", dir6: "غرب", dir7: "شمال غرب",
                     navNear: "قريب مني",
                     nearTitle: "قريب منك",
-                    nearSub: "اختار نوع المكان، والتطبيق يجيب أقرب الأماكن حواليك من خريطة OpenStreetMap المجانية. محتاج نت.",
+                    nearMapsHint: "بنفتحلك جوجل مابس على أقرب الأماكن. مفيش إحداثيات بتتبعت لأي خدمة أسماء.",
+                    nearNoFix: "مش قادرين نحدد موقعك، فمش هينفع نفتح الأماكن القريبة. جرّب تاني.",
+                    nearSub: "اختار نوع المكان، وهنفتحلك جوجل مابس على أقرب الأماكن حواليك. إحداثياتك مش بتتبعت لأي خدمة أسماء.",
                     nearPick: "اختار نوع المكان من فوق.",
                     nearLocating: "بندور على موقعك الأول...",
                     nearLoading: "بندور على أقرب الأماكن...",
@@ -3801,7 +3737,7 @@
                     geoLocating: "Finding your location", geoReady: "Location ready", geoOld: "Last fix",
                     alertChip: "Last alert", unitM: "m", unitKm: "km", unitMeter: "metres",
                     msgFrom: "From", msgAnon: "not signed in to Pi",
-                    whoOut: "not signed in to Pi", whoChecking: "checking your Pi account...",
+                    whoOut: "Not signed in to Pi", whoChecking: "Checking your Pi account...",
                     whoLine: "The message goes out as @{u}. Replies arrive in the same SMS or WhatsApp thread, not in the app.",
                     whoAnon: "You are not signed in to Pi, so the message carries no name. Tap the name above to sign in.",
                     chooseOpen: "Open the choices", chooseClose: "Close the choices",
@@ -3838,7 +3774,9 @@
                     dir4: "south", dir5: "south-west", dir6: "west", dir7: "north-west",
                     navNear: "Near me",
                     nearTitle: "Near you",
-                    nearSub: "Pick a place type and the app finds the nearest ones around you from the free OpenStreetMap map. Needs internet.",
+                    nearMapsHint: "Google Maps opens for the nearest places. No coordinates go to any place-name service.",
+                    nearNoFix: "We cannot read your location, so the nearby places cannot open. Try again.",
+                    nearSub: "Pick a place type and Google Maps opens on the nearest ones around you. Your coordinates are not sent to any place-name service.",
                     nearPick: "Pick a place type above.",
                     nearLocating: "Getting your location first...",
                     nearLoading: "Looking for the nearest places...",
@@ -3879,7 +3817,9 @@
                     nTitle: "Demandes d'aide (sur cet appareil)",
                     navNear: "Près de moi",
                     nearTitle: "Près de vous",
-                    nearSub: "Choisissez un type de lieu : l'application trouve les plus proches autour de vous sur la carte gratuite OpenStreetMap. Nécessite internet.",
+                    nearMapsHint: "Google Maps s'ouvre sur les lieux les plus proches. Aucune coordonnée n'est envoyée à un service de noms de lieux.",
+                    nearNoFix: "Nous ne pouvons pas lire votre position, donc les lieux proches ne peuvent pas s'ouvrir. Réessayez.",
+                    nearSub: "Choisissez un type de lieu et Google Maps s'ouvre sur les plus proches autour de vous. Vos coordonnées ne sont envoyées à aucun service de noms de lieux.",
                     roadTitle: "De quoi avez-vous besoin ?",
                     roadSub: "Choisissez le problème : l'application prépare un message avec votre position. C'est vous qui l'envoyez."
                     ,silentStatus: "L'alerte silencieuse est enregistrée. Le message et la position sont prêts. Envoyez quand vous êtes en sécurité."
@@ -3920,13 +3860,77 @@
                     ,contactNav: "Nous contacter"
                     ,lightChip: "Lumière"
                     ,lightChipDay: "Mode jour — appuyez pour la nuit"
-                    ,lightChipNight: "Mode nuit — appuyez pour le jour"
+                    ,lightChipNight: "Mode nuit — appuyez pour le jour",
+                
+                    lvlLowSub: "près de vous",
+                    lvlMedSub: "problème sur la route",
+                    lvlHighSub: "urgence",
+                    geoLocating: "Recherche de votre position",
+                    geoReady: "Position prête",
+                    geoOld: "Dernière position",
+                    alertChip: "Dernière alerte",
+                    unitM: "m",
+                    unitKm: "km",
+                    unitMeter: "mètres",
+                    msgFrom: "De",
+                    msgAnon: "non connecté à Pi",
+                    whoOut: "Non connecté à Pi",
+                    whoChecking: "Vérification de votre compte Pi...",
+                    whoLine: "Le message part sous @{u}. Les réponses arrivent dans le même fil SMS ou WhatsApp, pas dans l'application.",
+                    whoAnon: "Vous n'êtes pas connecté à Pi, donc le message ne porte aucun nom. Appuyez sur le nom ci-dessus pour vous connecter.",
+                    chooseOpen: "Ouvrir les choix",
+                    chooseClose: "Fermer les choix",
+                    extNote: "Aucun lien extérieur (cartes, WhatsApp, un appel) ne s'ouvre tout seul. Il s'ouvre seulement quand vous appuyez dessus, par la méthode officielle de Pi pour les liens externes. Tout le reste reste sur votre appareil.",
+                    dir0: "nord",
+                    dir1: "nord-est",
+                    dir2: "est",
+                    dir3: "sud-est",
+                    dir4: "sud",
+                    dir5: "sud-ouest",
+                    dir6: "ouest",
+                    dir7: "nord-ouest",
+                    nearPick: "Choisissez un type de lieu ci-dessus.",
+                    nearLocating: "On cherche d'abord votre position...",
+                    nearLoading: "Recherche des lieux les plus proches...",
+                    nearCount: "Les {n} plus proches ({cat}) :",
+                    nearEmpty: "Rien de ce type à moins de 3,5 km. Essayez un autre type ou ouvrez Google Maps.",
+                    nearFail: "La carte n'a pas répondu. Actualisez, ou ouvrez Google Maps.",
+                    nearOpen: "Ouvrir",
+                    nearMaps: "Google Maps",
+                    nearAgain: "Actualiser",
+                    osmCredit: "Données de lieux © contributeurs OpenStreetMap",
+                    pl_pharmacy: "Pharmacie",
+                    pl_nightpharm: "Pharmacie de garde",
+                    pl_hospital: "Hôpital",
+                    pl_police: "Police",
+                    pl_fuel: "Station-service",
+                    pl_atm: "Distributeur",
+                    pl_metro: "Métro",
+                    pl_bus: "Arrêt de bus",
+                    pl_restaurant: "Restaurant",
+                    pl_mosque: "Mosquée",
+                    pl_library: "Bibliothèque",
+                    pl_cinema: "Cinéma",
+                    roadReady: "Le message est prêt. Choisissez à qui l'envoyer.",
+                    roadMsgTitle: "🛠️ J'ai besoin d'aide sur la route - SOS Global",
+                    rd_fuel: "Panne de carburant",
+                    rd_tyre: "Pneu",
+                    rd_elec: "Électrique / batterie",
+                    rd_mech: "Mécanicien",
+                    rd_tow: "Dépanneuse",
+                    rdm_fuel: "Je n'ai plus de carburant et la voiture est arrêtée.",
+                    rdm_tyre: "J'ai un problème de pneu. Il me faut un cric ou une roue de secours.",
+                    rdm_elec: "Ma batterie est à plat et il me faut des câbles de démarrage.",
+                    rdm_mech: "J'ai besoin d'un mécanicien.",
+                    rdm_tow: "J'ai besoin d'une dépanneuse.",
                 },
                 es: {
                     nTitle: "Peticiones de ayuda (en este dispositivo)",
                     navNear: "Cerca de mí",
                     nearTitle: "Cerca de ti",
-                    nearSub: "Elige un tipo de lugar y la app busca los más cercanos a tu alrededor en el mapa gratuito OpenStreetMap. Necesita internet.",
+                    nearMapsHint: "Google Maps se abre con los lugares más cercanos. No se envía ninguna coordenada a un servicio de nombres de lugares.",
+                    nearNoFix: "No podemos leer tu ubicación, así que los lugares cercanos no pueden abrirse. Vuelve a intentar.",
+                    nearSub: "Elige un tipo de lugar y Google Maps se abre con los más cercanos a tu alrededor. Tus coordenadas no se envían a ningún servicio de nombres de lugares.",
                     roadTitle: "¿Qué necesitas?",
                     roadSub: "Elige el problema y la app prepara un mensaje con tu ubicación. Lo envías tú."
                     ,silentStatus: "La alerta silenciosa está registrada. El mensaje y la ubicación están listos. Envía cuando estés a salvo."
@@ -3967,7 +3971,69 @@
                     ,contactNav: "Contáctanos"
                     ,lightChip: "Luz"
                     ,lightChipDay: "Modo día — pulsa para la noche"
-                    ,lightChipNight: "Modo noche — pulsa para el día"
+                    ,lightChipNight: "Modo noche — pulsa para el día",
+                
+                    lvlLowSub: "cerca de ti",
+                    lvlMedSub: "problema en la carretera",
+                    lvlHighSub: "emergencia",
+                    geoLocating: "Buscando tu ubicación",
+                    geoReady: "Ubicación lista",
+                    geoOld: "Última posición",
+                    alertChip: "Última alerta",
+                    unitM: "m",
+                    unitKm: "km",
+                    unitMeter: "metros",
+                    msgFrom: "De",
+                    msgAnon: "sin sesión de Pi",
+                    whoOut: "Sin sesión de Pi",
+                    whoChecking: "Comprobando tu cuenta de Pi...",
+                    whoLine: "El mensaje sale como @{u}. Las respuestas llegan al mismo hilo de SMS o WhatsApp, no a la app.",
+                    whoAnon: "No has iniciado sesión en Pi, así que el mensaje no lleva ningún nombre. Pulsa el nombre de arriba para iniciar sesión.",
+                    chooseOpen: "Abrir las opciones",
+                    chooseClose: "Cerrar las opciones",
+                    extNote: "Ningún enlace externo (mapas, WhatsApp, una llamada) se abre solo. Se abre solo cuando lo pulsas, con el método oficial de Pi para enlaces externos. Todo lo demás se queda en tu dispositivo.",
+                    dir0: "norte",
+                    dir1: "noreste",
+                    dir2: "este",
+                    dir3: "sureste",
+                    dir4: "sur",
+                    dir5: "suroeste",
+                    dir6: "oeste",
+                    dir7: "noroeste",
+                    nearPick: "Elige un tipo de lugar arriba.",
+                    nearLocating: "Primero buscamos tu ubicación...",
+                    nearLoading: "Buscando los lugares más cercanos...",
+                    nearCount: "Los {n} más cercanos ({cat}):",
+                    nearEmpty: "No hay nada de este tipo a menos de 3,5 km. Prueba otro tipo o abre Google Maps.",
+                    nearFail: "El mapa no respondió. Actualiza o abre Google Maps.",
+                    nearOpen: "Abrir",
+                    nearMaps: "Google Maps",
+                    nearAgain: "Actualizar",
+                    osmCredit: "Datos de lugares © colaboradores de OpenStreetMap",
+                    pl_pharmacy: "Farmacia",
+                    pl_nightpharm: "Farmacia 24 horas",
+                    pl_hospital: "Hospital",
+                    pl_police: "Policía",
+                    pl_fuel: "Gasolinera",
+                    pl_atm: "Cajero automático",
+                    pl_metro: "Metro",
+                    pl_bus: "Parada de autobús",
+                    pl_restaurant: "Restaurante",
+                    pl_mosque: "Mezquita",
+                    pl_library: "Biblioteca",
+                    pl_cinema: "Cine",
+                    roadReady: "El mensaje está listo. Elige a quién enviarlo.",
+                    roadMsgTitle: "🛠️ Necesito ayuda en la carretera - SOS Global",
+                    rd_fuel: "Sin combustible",
+                    rd_tyre: "Neumático",
+                    rd_elec: "Eléctrico / batería",
+                    rd_mech: "Mecánico",
+                    rd_tow: "Grúa",
+                    rdm_fuel: "Me quedé sin combustible y el coche está parado.",
+                    rdm_tyre: "Tengo un problema con un neumático. Necesito un gato o una rueda de repuesto.",
+                    rdm_elec: "Mi batería está muerta y necesito cables de arranque.",
+                    rdm_mech: "Necesito un mecánico.",
+                    rdm_tow: "Necesito una grúa.",
                 }
             };
             for (var lg in MORE) {
@@ -4018,7 +4084,7 @@
                     data1: "موقعك بيتحدد على موبايلك، وبيتبعت مع رسالة الطوارئ بس.",
                     data2: "الرسالة بتروح على حسابك انت بس على تيليجرام، بعد ما تربطه بنفسك.",
                     data3: "لو لسه مربطتش حسابك، الرسالة مابعتتش خالص، والتطبيق بيقولك إنها مابعتتش.",
-                    data4: "مفيش أي خدمة خارجية بتاخد إحداثياتك. لينك الخريطة التطبيق بيبنيه بنفسه من الأرقام اللي جاله، ومفيش أي بحث عن اسم مكان.",
+                    data4: "موقعك مابيروحش لأي خدمة بتدور على اسم المكان. لينك الخريطة في الرسالة مبني من الأرقام اللي جاله، ولما حد يدوس عليه جوجل مابس بتفتح بالإحداثيات دي. وشاشة «قريب منك» بتفتحلك جوجل مابس على أقرب الأماكن، ومابتشيلش إحداثياتك ومابتبعتش حاجة عن مكانك.",
                     data5: "اسم Pi بتاعك بيظهر في الرسالة، والسيرفر بيتأكد منه قبل الإرسال.",
                     data6: "مفيش إعلانات، ومفيش بيع بيانات، ومفيش تسجيل لموقعك عندنا.",
                     data7: "تقدر تمسح كل حاجة من موبايلك من زرار «مسح كل البيانات من الجهاز» في الإعدادات.",
@@ -4045,7 +4111,9 @@
                     tgStart: "اعمل كود ربط",
                     tgStartBusy: "بجهّز الكود...",
                     tgNeedPi: "سجّل دخول Pi الأول عشان تقدر تربط حسابك.",
-                    tgCodeNote: "الكود صالح 10 دقايق، ومش هينفع غير مرة واحدة.",
+                    tgCodeNote: "الكود صالح 10 دقايق، ومش هينفع غير مرة واحدة. بعد ما تبعته للبوت على تيليجرام، ارجع هنا ودوس «تحقق».",
+                    tgComeBack: "ابعت الكود للبوت على تيليجرام، وبعدين ارجع هنا ودوس «تحقق».",
+                    piBrowserOnly: "تسجيل الدخول بيشتغل جوه Pi Browser بس. افتح التطبيق من هناك وجرّب تاني.",
                     tgRateLimited: "جربت كتير. استنى شوية وجرب تاني.",
                     failTitle: "الرسالة مابعتتش",
                     failNoIdentity: "مش قادرين نتأكد من حسابك، فمفيش رسالة اتبعتت. سجّل دخول Pi وجرب تاني.",
@@ -4088,7 +4156,7 @@
                     data1: "Your location is read on your phone and is sent only with the emergency message.",
                     data2: "The message goes to your own Telegram account only, after you link it yourself.",
                     data3: "If your account is not linked yet, the message is not sent at all, and the app tells you it was not sent.",
-                    data4: "No outside service receives your coordinates. The app builds the map link itself from the numbers it has, and no place name lookup happens.",
+                    data4: "Your location is never sent to a service that looks up a place name. The map link in the message is built from the numbers the app received, and when someone taps it Google Maps opens at those coordinates. The near-me screen opens Google Maps for a nearby search; it carries no coordinates of yours and sends nothing about your location.",
                     data5: "Your Pi username appears in the message, and the server confirms it before sending.",
                     data6: "No ads, no selling data, and no location history kept by us.",
                     data7: "You can erase everything on the phone with the erase button in Settings.",
@@ -4115,7 +4183,9 @@
                     tgStart: "Get a link code",
                     tgStartBusy: "Preparing the code...",
                     tgNeedPi: "Sign in with Pi first so you can link your account.",
-                    tgCodeNote: "The code works for 10 minutes and only once.",
+                    tgCodeNote: "The code works for 10 minutes and only once. After you send it to the bot on Telegram, come back here and press Check.",
+                    tgComeBack: "Send the code to the bot on Telegram, then come back here and press Check.",
+                    piBrowserOnly: "Signing in works only inside Pi Browser. Open the app there and try again.",
                     tgRateLimited: "Too many tries. Wait a little and try again.",
                     failTitle: "Message not sent",
                     failNoIdentity: "We could not confirm your account, so nothing was sent. Sign in with Pi and try again.",
@@ -4158,7 +4228,7 @@
                     data1: "Votre position est lue sur votre téléphone et n'est envoyée qu'avec le message d'urgence.",
                     data2: "Le message arrive uniquement à votre propre compte Telegram, après que vous l'avez lié.",
                     data3: "Si votre compte n'est pas encore lié, le message n'est pas envoyé du tout, et l'app vous le dit.",
-                    data4: "Aucun service extérieur ne reçoit vos coordonnées. L'app construit elle-même le lien de carte à partir des chiffres reçus, sans chercher de nom de lieu.",
+                    data4: "Votre position n'est jamais envoyée à un service qui cherche un nom de lieu. Le lien de carte dans le message est construit à partir des nombres reçus, et quand quelqu'un appuie dessus, Google Maps s'ouvre sur ces coordonnées. L'écran « Près de vous » ouvre Google Maps sur une recherche de proximité ; il ne contient aucune de vos coordonnées et n'envoie rien sur votre position.",
                     data5: "Votre nom d'utilisateur Pi apparaît dans le message, et le serveur le confirme avant l'envoi.",
                     data6: "Pas de publicité, pas de vente de données, et aucun historique de position gardé par nous.",
                     data7: "Vous pouvez tout effacer du téléphone avec le bouton d'effacement dans les réglages.",
@@ -4185,7 +4255,9 @@
                     tgStart: "Obtenir un code",
                     tgStartBusy: "Préparation du code...",
                     tgNeedPi: "Connectez-vous d'abord avec Pi pour pouvoir lier votre compte.",
-                    tgCodeNote: "Le code marche 10 minutes et une seule fois.",
+                    tgCodeNote: "Le code marche 10 minutes et une seule fois. Après l'avoir envoyé au bot sur Telegram, revenez ici et appuyez sur Vérifier.",
+                    tgComeBack: "Envoyez le code au bot sur Telegram, puis revenez ici et appuyez sur Vérifier.",
+                    piBrowserOnly: "La connexion ne marche que dans Pi Browser. Ouvrez l'application là-bas et réessayez.",
                     tgRateLimited: "Trop d'essais. Attendez un peu et réessayez.",
                     failTitle: "Message non envoyé",
                     failNoIdentity: "Impossible de confirmer votre compte, donc rien n'a été envoyé. Connectez-vous avec Pi et réessayez.",
@@ -4228,7 +4300,7 @@
                     data1: "Tu ubicación se lee en tu teléfono y solo se envía con el mensaje de emergencia.",
                     data2: "El mensaje llega solo a tu propia cuenta de Telegram, después de que la vincules tú.",
                     data3: "Si tu cuenta aún no está vinculada, el mensaje no se envía y la app te lo dice.",
-                    data4: "Ningún servicio externo recibe tus coordenadas. La app arma el enlace del mapa con los números que tiene, sin buscar nombres de lugares.",
+                    data4: "Tu ubicación nunca se envía a un servicio que busca el nombre de un lugar. El enlace del mapa en el mensaje se construye con los números que recibió la app, y cuando alguien lo pulsa Google Maps se abre en esas coordenadas. La pantalla «Cerca de ti» abre Google Maps en una búsqueda de cercanía; no lleva coordenadas tuyas y no envía nada sobre tu ubicación.",
                     data5: "Tu nombre de usuario de Pi aparece en el mensaje, y el servidor lo confirma antes de enviar.",
                     data6: "Sin anuncios, sin vender datos y sin historial de ubicación guardado por nosotros.",
                     data7: "Puedes borrar todo del teléfono con el botón de borrar en los ajustes.",
@@ -4255,7 +4327,9 @@
                     tgStart: "Sacar un código",
                     tgStartBusy: "Preparando el código...",
                     tgNeedPi: "Inicia sesión con Pi primero para poder vincular tu cuenta.",
-                    tgCodeNote: "El código vale 10 minutos y solo una vez.",
+                    tgCodeNote: "El código vale 10 minutos y solo una vez. Después de enviarlo al bot en Telegram, vuelve aquí y pulsa Comprobar.",
+                    tgComeBack: "Envía el código al bot en Telegram y luego vuelve aquí y pulsa Comprobar.",
+                    piBrowserOnly: "El inicio de sesión solo funciona dentro de Pi Browser. Abre la app allí y vuelve a intentar.",
                     tgRateLimited: "Demasiados intentos. Espera un poco y vuelve a intentar.",
                     failTitle: "Mensaje no enviado",
                     failNoIdentity: "No pudimos confirmar tu cuenta, así que no se envió nada. Inicia sesión con Pi y vuelve a intentar.",
@@ -4279,7 +4353,7 @@
         })();
 
         /* ---------------- Pi ---------------- */
-        var PiApp = { inited: false, auth: null, busy: false };
+        var PiApp = { inited: false, auth: null, busy: false, missing: false };
 
         function setPiBadge(txt) { $("piUser").textContent = txt; }
 
@@ -4294,7 +4368,7 @@
                 if (txid) {
                     fetch("/api/complete", {
                         method: "POST",
-                        headers: { "Content-Type": "application/json" },
+                        headers: authHeaders({ "Content-Type": "application/json" }),
                         body: JSON.stringify({ paymentId: id, txid: txid })
                     }).catch(function () {});
                 }
@@ -4302,7 +4376,7 @@
         }
 
         function initPi() {
-            if (!window.Pi) { setPiBadge(t("piUnavailable")); return; }
+            if (!window.Pi) { PiApp.missing = true; setPiBadge(t("piUnavailable")); setPiStatus(t("piBrowserOnly")); renderIdentity(); return; }
             try {
                 var p = window.Pi.init({ version: "2.0", sandbox: false });
                 if (p && typeof p.then === "function") {
@@ -4317,7 +4391,14 @@
         }
 
         function piSignIn() {
-            if (!PiApp.inited) { toast(t("piNeedBrowser")); return Promise.resolve(null); }
+            if (!PiApp.inited) {
+                PiApp.missing = true;
+                setPiBadge(t("piUnavailable"));
+                setPiStatus(t("piBrowserOnly"));
+                renderIdentity();
+                toast(t("piBrowserOnly"));
+                return Promise.resolve(null);
+            }
             try {
                 return window.Pi.authenticate(["username", "payments"], onIncompletePaymentFound).then(function (auth) {
                     PiApp.auth = auth;
@@ -4348,14 +4429,14 @@
                         onReadyForServerApproval: function (paymentId) {
                             fetch("/api/approve", {
                                 method: "POST",
-                                headers: { "Content-Type": "application/json" },
+                                headers: authHeaders({ "Content-Type": "application/json" }),
                                 body: JSON.stringify({ paymentId: paymentId })
                             }).catch(function () {});
                         },
                         onReadyForServerCompletion: function (paymentId, txid) {
                             fetch("/api/complete", {
                                 method: "POST",
-                                headers: { "Content-Type": "application/json" },
+                                headers: authHeaders({ "Content-Type": "application/json" }),
                                 body: JSON.stringify({ paymentId: paymentId, txid: txid })
                             }).then(function (res) {
                                 PiApp.busy = false;
@@ -4397,6 +4478,7 @@
         function identityLabel() {
             var u = piName();
             if (u) return "@" + u;
+            if (PiApp.missing) return t("piUnavailable");
             return t(PiApp.inited ? "whoOut" : "whoChecking");
         }
 
@@ -4442,6 +4524,11 @@
             }
             applyHomeTexts();
             renderIdentity();
+            if ($("nearSub")) $("nearSub").textContent = t("nearSub");
+            if (typeof renderNearGrid === "function") renderNearGrid();
+            if (typeof Near !== "undefined" && $("nearStatus") && !Near.cat) $("nearStatus").textContent = t("nearPick");
+            if (typeof renderTg === "function") renderTg();
+            if (typeof renderSetup === "function") renderSetup();
 
             var soundSel = $("soundSelect");
             soundSel.options[0].text = t("sOn");
