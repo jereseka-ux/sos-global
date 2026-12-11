@@ -424,13 +424,14 @@
 
         .footer-nav {
             position: fixed; bottom: 0; left: 0; right: 0; background: var(--card-bg);
-            display: flex; justify-content: space-around; padding: 8px 2px;
+            display: flex; justify-content: space-around; padding: 4px 0;
             border-top: 1px solid var(--border-color); backdrop-filter: blur(10px); z-index: 100;
         }
         .nav-item {
             background: none; border: none; color: var(--text-color); font-size: 0.66rem; font-weight: 600;
-            cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
-            padding: 4px 6px; -webkit-tap-highlight-color: transparent;
+            cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+            padding: 8px 2px; min-height: 56px; flex: 1 1 0; min-width: 0;
+            touch-action: manipulation; -webkit-tap-highlight-color: transparent;
         }
         .nav-item span:first-child { font-size: 1.1rem; }
         .alert-fail {
@@ -4651,9 +4652,19 @@
 
         function scrollToSec(id) {
             var e = $(id);
-            if (e) {
-                try { e.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (err) { e.scrollIntoView(); }
-            }
+            if (!e) { uiTone("tap"); return; }
+            if (e.hidden) e.hidden = false;
+            var bar = $("voiceBar");
+            var offset = 0;
+            if (bar && !bar.hidden) offset = bar.getBoundingClientRect().height + 8;
+            var y = e.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - offset - 4;
+            if (y < 0) y = 0;
+            try { window.scrollTo({ top: y, behavior: "smooth" }); }
+            catch (err) { window.scrollTo(0, y); }
+            setTimeout(function () {
+                var drift = Math.abs(e.getBoundingClientRect().top - offset);
+                if (drift > 40) { try { window.scrollTo(0, e.getBoundingClientRect().top + (window.pageYOffset || 0) - offset - 4); } catch (err) {} }
+            }, 700);
             uiTone("tap");
         }
 
@@ -4844,7 +4855,7 @@
                 (function (b) {
                     b.addEventListener("click", function () {
                         var target = b.getAttribute("data-goto");
-                        if (target === "panel-low") { selectLevel("low"); scrollToSec("sec-home"); return; }
+                        if (target === "panel-low") { selectLevel("low"); scrollToSec("panel-low"); return; }
                         scrollToSec(target);
                     });
                 })(navs[n]);
