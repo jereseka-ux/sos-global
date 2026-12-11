@@ -13,6 +13,12 @@
 const PI_API = process.env.PI_API_BASE || "https://api.minepi.com";
 const TELEGRAM_API = process.env.TELEGRAM_API_BASE || "https://api.telegram.org";
 
+// One deployment sends. A deployment with no bot token of its own relays the call to the
+// canonical one and returns its answer untouched, so the app on either domain shows the
+// true outcome. A relayed request is marked so it can never bounce back.
+const CANONICAL_ALERT_URL = process.env.ALERT_FORWARD_URL || "https://sos-global.vercel.app";
+const FORWARD_MARKER = "x-sos-relayed";
+
 const RATE_LIMIT = 6;          // alerts per user per minute
 const RATE_WINDOW_S = 60;
 const DEDUP_WINDOW_S = 20;     // identical alert inside this window is not sent twice
@@ -169,6 +175,36 @@ lines.push("الوقت: " + fmtTime(body.ts));
 return lines.join("\n");
 }
 
+function shouldForward(req) {
+const headers = req.headers || {};
+if (String(process.env.TELEGRAM_BOT_TOKEN || "")) return false;
+const marked = headers[FORWARD_MARKER] || headers["X-Sos-Relayed"] || "";
+if (String(marked) === "1") return false;
+return /^https:\/\/[^\s]+$/.test(String(CANONICAL_ALERT_URL || ""));
+}
+
+async function forwardAlert(req, res, body) {
+const base = String(CANONICAL_ALERT_URL || "").replace(/\/$/, "");
+const target = base + "/api/alert";
+const headers = { "Content-Type": "application/json" };
+headers[FORWARD_MARKER] = "1";
+const auth = req.headers && (req.headers.authorization || req.headers.Authorization);
+if (auth) headers.Authorization = String(auth);
+try {
+const r = await fetch(target, { method: "POST", headers: headers, body: JSON.stringify(body) });
+const text = await r.text();
+let data = null;
+try { data = JSON.parse(text); } catch (e) { data = null; }
+try { res.setHeader("x-sos-relayed", "1"); } catch (e) {}
+if (!data || typeof data !== "object" || typeof data.sent !== "boolean") {
+return res.status(200).json({ ok: false, sent: false, reason: "relay_unavailable" });
+}
+return res.status(r.status).json(data);
+} catch (e) {
+return res.status(200).json({ ok: false, sent: false, reason: "relay_unavailable" });
+}
+}
+
 async function verifyIdentity(req) {
 const header = String(req.headers && (req.headers.authorization || req.headers.Authorization) || "");
 const m = header.match(/^Bearer\s+([A-Za-z0-9._\-]{10,4096})$/);
@@ -201,6 +237,10 @@ if (typeof body === "string") {
 try { body = JSON.parse(body); } catch (e) { body = {}; }
 }
 if (!body || typeof body !== "object") body = {};
+
+if (shouldForward(req)) {
+return forwardAlert(req, res, body);
+}
 
 const who = await verifyIdentity(req);
 if (!who) {

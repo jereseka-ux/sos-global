@@ -20,6 +20,8 @@ for (const f of ["alert.js", "link-start.js", "link-status.js", "telegram-webhoo
 const kv = new Map(); // key -> {v, exp}
 const sends = [];
 const requests = [];
+const relayHits = [];
+let relayMode = "ok";
 let msgId = 100;
 
 function kvGetRaw(k) {
@@ -107,6 +109,25 @@ function mockFetch(url, opts = {}) {
     return reply(404, { ok: false });
   }
 
+  // The canonical deployment, reached by the relay on the domain that has no bot token.
+  if (u === "https://sos-global.vercel.app/api/alert") {
+    relayHits.push({
+      auth: (opts.headers && (opts.headers.Authorization || opts.headers.authorization)) || "",
+      marked: (opts.headers && (opts.headers["x-sos-relayed"] || opts.headers["X-Sos-Relayed"])) || ""
+    });
+    if (relayMode === "broken") {
+      return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(null), text: () => Promise.resolve("not json") });
+    }
+    return (async () => {
+      const saved = process.env.TELEGRAM_BOT_TOKEN;
+      process.env.TELEGRAM_BOT_TOKEN = "TESTBOT:token";
+      const out = await call(senderHandler, { method: "POST", headers: opts.headers || {}, body: JSON.parse(opts.body || "{}") });
+      if (saved === undefined) delete process.env.TELEGRAM_BOT_TOKEN;
+      else process.env.TELEGRAM_BOT_TOKEN = saved;
+      return { ok: out.status >= 200 && out.status < 300, status: out.status, json: () => Promise.resolve(out.body), text: () => Promise.resolve(JSON.stringify(out.body)) };
+    })();
+  }
+
   return reply(500, { error: "unexpected_host " + u });
 }
 
@@ -124,7 +145,8 @@ process.env.TELEGRAM_WEBHOOK_URL = "https://example.test/api/telegram-webhook";
 process.env.OPERATOR_SECRET = "operator-secret-456";
 delete process.env.TELEGRAM_DELIVERY;
 
-const alert = (await import("file://" + OUT + "/alert.mjs")).default;
+const senderHandler = (await import("file://" + OUT + "/alert.mjs")).default;
+const alert = senderHandler;
 const linkStart = (await import("file://" + OUT + "/link-start.mjs")).default;
 const linkStatus = (await import("file://" + OUT + "/link-status.mjs")).default;
 const webhook = (await import("file://" + OUT + "/telegram-webhook.mjs")).default;
@@ -318,6 +340,51 @@ r = await call(alertNoStore, { headers: ALICE, body: { mode: "silent", via: "tap
 check("a missing store is reported, not guessed", r.body.sent === false && r.body.reason === "store_unavailable", r);
 check("a missing store sends nothing", sends.length === beforeS, sends.length);
 process.env.KV_REST_API_URL = savedUrl;
+
+// ---------- relay: the domain without a bot token forwards to the one that sends ----------
+delete process.env.TELEGRAM_BOT_TOKEN;
+kv.set("sos:uid:uid-alice:chat", { v: "1001", exp: 0 });
+for (const k of [...kv.keys()]) if (k.startsWith("sos:rl:") || k.startsWith("sos:dedup:")) kv.delete(k);
+
+const beforeRelay = sends.length;
+const relayHitsBefore = relayHits.length;
+r = await call(alert, { headers: ALICE, body: { mode: "silent", via: "tap", lat: 30.5, lng: 31.5, accuracy: 12, fixTs: Date.now() } });
+check("a domain with no bot token relays the call", relayHits.length === relayHitsBefore + 1, relayHits);
+check("the relay carries the caller's Authorization header unchanged", relayHits[relayHits.length - 1].auth === ALICE.Authorization, relayHits[relayHits.length - 1]);
+check("the relay marks the request so it cannot bounce", relayHits[relayHits.length - 1].marked === "1", relayHits[relayHits.length - 1]);
+check("the relayed alert arrives exactly once", sends.length === beforeRelay + 1 && sends[sends.length - 1].chat_id === "1001", sends.slice(-2));
+check("the relayed answer says sent", r.status === 200 && r.body.sent === true, r);
+
+// a relayed request that comes back must not forward again
+const hitsNow = relayHits.length;
+const sendsNow = sends.length;
+r = await call(alert, { headers: { ...ALICE, "x-sos-relayed": "1" }, body: { mode: "silent", via: "tap", lat: 30.5, lng: 31.5, accuracy: 12, fixTs: Date.now() } });
+check("a marked request never forwards again", relayHits.length === hitsNow, relayHits.length);
+check("a marked request on a tokenless domain sends nothing", sends.length === sendsNow && r.body.sent === false && r.body.reason === "delivery_off", r);
+
+// anonymous through the relay is still refused, verbatim
+r = await call(alert, { body: { mode: "silent", via: "tap", lat: 30.5, lng: 31.5 } });
+check("an anonymous call relayed is refused", r.status === 401 && r.body.sent === false && r.body.reason === "no_identity", r);
+check("the anonymous refusal sends nothing", sends.length === sendsNow, sends.length);
+
+// unlinked identity through the relay
+kv.delete("sos:uid:uid-bob:chat");
+r = await call(alert, { headers: BOB, body: { mode: "silent", via: "tap", lat: 30.5, lng: 31.5 } });
+check("an unlinked identity relayed gets not_linked", r.body.sent === false && r.body.reason === "not_linked", r);
+check("the unlinked relayed call sends nothing", sends.length === sendsNow, sends.length);
+
+// relay breaks: never a success
+relayMode = "broken";
+r = await call(alert, { headers: ALICE, body: { mode: "silent", via: "tap", lat: 30.6, lng: 31.6 } });
+check("a broken relay reports a truthful failure", r.body.sent === false && r.body.reason === "relay_unavailable", r);
+relayMode = "ok";
+
+// the sending deployment never forwards
+process.env.TELEGRAM_BOT_TOKEN = "TESTBOT:token";
+const hitsBeforeSender = relayHits.length;
+r = await call(alert, { headers: ALICE, body: { mode: "silent", via: "tap", lat: 30.7, lng: 31.7, accuracy: 9, fixTs: Date.now() } });
+check("the sending deployment never forwards", relayHits.length === hitsBeforeSender, relayHits.length);
+check("the sending deployment sends directly", r.body.sent === true, r);
 
 console.log("\n" + pass + " passed, " + fail + " failed");
 console.log("telegram sends during the whole run: " + sends.length);
